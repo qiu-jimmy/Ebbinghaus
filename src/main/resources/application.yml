@@ -1,0 +1,39 @@
+ebh:
+  wechat:
+    appid: wxbf2613b9e6d42956
+    secret: 02e88c29ad81982053b6ffae6671d458
+  alioss:
+    endpoint: oss-cn-beijing.aliyuncs.com
+    access-key-id: LTAI5tNTuPoZhbRkmb1npUdt
+    access-key-secret: R6vi5hdTkevKSh1E1u1Uzt1ZPl70Hu
+    bucketName: am-images
+    urlPrefix: am-images.oss-cn-beijing.aliyuncs.com
+  mybatis:
+    #mapper配置文件
+    mapper-locations: classpath:mapper/*.xml
+    type-aliases-package: cn.zoom.ebh.entity
+    configuration:
+      #开启驼峰命名
+      map-underscore-to-camel-case: true
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/ebh?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: Andy_123
+  redis:
+    host: localhost
+    port: 6379
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    serialization:
+      # 禁用将日期序列化为时间戳
+      write-dates-as-timestamps: false
+server:
+  port: 8090
+
+
