@@ -20,4 +20,12 @@ public interface UserService{
     User wxLogin(UserLoginDTO userLoginDTO);
 
     MineVO getMineMessages();
+
+    void updateAvatarUrl(String avatarUrl);
+
+    void updateNickname(String nickname);
+
+    void updateSignature(String signature);
+
+    void updateEmail(String email);
 }

@@ -8,7 +8,6 @@ import cn.zoom.ebh.constant.RedisConstants;
 import cn.zoom.ebh.dto.UserLoginDTO;
 import cn.zoom.ebh.entity.User;
 import cn.zoom.ebh.exception.LoginFailedException;
-import cn.zoom.ebh.exception.NeverSignedException;
 import cn.zoom.ebh.exception.getUserBySaTokenException;
 import cn.zoom.ebh.mapper.CheckInRecordsMapper;
 import cn.zoom.ebh.mapper.EbbinghausPlanMapper;
@@ -98,7 +97,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         return user;
     }
 
-    @Override
+    /**
+     * 查看“我的”页面数据
+     * @return
+     */
     public MineVO getMineMessages() {
         // 检查是否已登录
 //        if (!StpUtil.isLogin()) {
@@ -120,6 +122,42 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 .memoryPlanned(userHourNums.getPlanedNums())
                 .todayReviewNumbers(userHourNums.getReviewNums()).build();
         return mineVO;
+    }
+
+    /**
+     * 更新用户头像
+     * @param avatarUrl
+     */
+    public void updateAvatarUrl(String avatarUrl) {
+        Long userId = getUserIdBySaToken();
+        userMapper.updateAvatarUrlByUserId(avatarUrl, userId);
+    }
+
+    /**
+     * 更新用户昵称
+     * @param nickname
+     */
+    public void updateNickname(String nickname) {
+        Long userId = getUserIdBySaToken();
+        userMapper.updateNicknameByUserId(nickname, userId);
+    }
+
+    /**
+     * 更新用户签名
+     * @param signature
+     */
+    public void updateSignature(String signature) {
+        Long userId = getUserIdBySaToken();
+        userMapper.updateSignatureByUserId(signature, userId);
+    }
+
+    /**
+     * 更新用户邮箱
+     * @param email
+     */
+    public void updateEmail(String email) {
+        Long userId = getUserIdBySaToken();
+        userMapper.updateEmailByUserId(email, userId);
     }
 
     private UserHourNumsBO getUserHourNumsFromCache(Long userId) {
@@ -244,19 +282,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         return openid;
     }
 
-    private User getUserBySaToken(){
+    private Long getUserIdBySaToken(){
         // 检查是否已登录
         if (!StpUtil.isLogin()) {
             throw new getUserBySaTokenException("用户未登录，请先登录");
         }
         Long userId = StpUtil.getLoginIdAsLong();
 
-        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(User::getId, userId);
-        User user = userMapper.selectOne(queryWrapper);
-        if (user == null){
-            throw new getUserBySaTokenException("通过sa-token获取user失败");
-        }
-        return user;
+        return userId;
     }
 }

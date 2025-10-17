@@ -17,4 +17,36 @@ public interface UserMapper extends BaseMapper<User> {
      */
     @Select("select * from users where openid = #{openId}")
     User selectByOpenId(String openId);
+
+    /**
+     * 根据用户id更新头像
+     * @param avatarUrl
+     * @param userId
+     */
+    @Select("update users set avatar_url = #{avatarUrl} where id = #{userId}")
+    void updateAvatarUrlByUserId(String avatarUrl, Long userId);
+
+    /**
+     * 根据用户id更新昵称
+     * @param nickname
+     * @param userId
+     */
+    @Select("update users set nickname = #{nickname} where id = #{userId}")
+    void updateNicknameByUserId(String nickname, Long userId);
+
+    /**
+     * 根据用户id更新签名
+     * @param signature
+     * @param userId
+     */
+    @Select("update users set signature = #{signature} where id = #{userId}")
+    void updateSignatureByUserId(String signature, Long userId);
+
+    /**
+     * 根据用户id更新邮箱
+     * @param email
+     * @param userId
+     */
+    @Select("update users set email = #{email} where id = #{userId}")
+    void updateEmailByUserId(String email, Long userId);
 }
