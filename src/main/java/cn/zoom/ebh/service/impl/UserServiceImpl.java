@@ -6,12 +6,11 @@ import cn.zoom.ebh.bo.UserInfo;
 import cn.zoom.ebh.bo.UserStatsBO;
 import cn.zoom.ebh.constant.RedisConstants;
 import cn.zoom.ebh.dto.UserLoginDTO;
-import cn.zoom.ebh.entity.EbbinghausPlan;
-import cn.zoom.ebh.entity.MemoryItem;
 import cn.zoom.ebh.entity.User;
 import cn.zoom.ebh.exception.LoginFailedException;
+import cn.zoom.ebh.exception.NeverSignedException;
 import cn.zoom.ebh.exception.getUserBySaTokenException;
-import cn.zoom.ebh.mapper.CheckInRecordMapper;
+import cn.zoom.ebh.mapper.CheckInRecordsMapper;
 import cn.zoom.ebh.mapper.EbbinghausPlanMapper;
 import cn.zoom.ebh.mapper.MemoryItemMapper;
 import cn.zoom.ebh.mapper.UserMapper;
@@ -54,7 +53,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Resource
     private RedisTemplate<String, Object> redisTemplate;
     @Resource
-    private CheckInRecordMapper checkInRecordMapper;
+    private CheckInRecordsMapper checkInRecordsMapper;
     @Resource
     private MemoryItemMapper memoryItemMapper;
     @Resource
@@ -102,10 +101,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public MineVO getMineMessages() {
         // 检查是否已登录
-        if (!StpUtil.isLogin()) {
-            throw new getUserBySaTokenException("用户未登录，请先登录");
-        }
-        Long userId = StpUtil.getLoginIdAsLong();
+//        if (!StpUtil.isLogin()) {
+//            throw new getUserBySaTokenException("用户未登录，请先登录");
+//        }
+        Long userId = 1L;  //StpUtil.getLoginIdAsLong();
         UserInfo userInfo = getUserInfoFromCache(userId);
 
         UserStatsBO userStats = getUserStatsFromCache(userId);
@@ -115,8 +114,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 .nickname(userInfo.getNickname())
                 .avatarUrl(userInfo.getAvatarUrl())
                 .signature(userInfo.getSignature())
-                .continuousDays(userStats.getContinuous_days())
-                .totalDays(userStats.getTotal_days())
+                .continuousDays(userStats.getContinuousDays())
+                .totalDays(userStats.getTotalDays())
                 .totalHours(userHourNums.getTotalHours())
                 .memoryPlanned(userHourNums.getPlanedNums())
                 .todayReviewNumbers(userHourNums.getReviewNums()).build();
@@ -127,12 +126,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         String key = RedisConstants.USER_DAILY_KEY + userId;
         UserHourNumsBO cached = (UserHourNumsBO) redisTemplate.opsForValue().get(key);
 
-        if (cached != null) {
+        if (cached == null) {
             UserHourNumsBO userHourNumsBO = new UserHourNumsBO();
             Integer MemoryItemTotalNums = memoryItemMapper.getTotalNumsByUserId(userId);
             userHourNumsBO.setPlanedNums(MemoryItemTotalNums);
-            BigDecimal totalHours = checkInRecordMapper.selectTotalHourByUserId(userId);
-            userHourNumsBO.setTotalHours(totalHours);
+            BigDecimal totalHour = checkInRecordsMapper.selectTotalHourByUserId(userId);
+            userHourNumsBO.setTotalHours(totalHour);
             Integer todayMemoryItems = getTodayMemoryItemNums(userId);
             userHourNumsBO.setReviewNums(todayMemoryItems);
             cached = userHourNumsBO;
@@ -163,6 +162,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                     // 比对逻辑
                     if (date.isEqual(today)) {
                         todayMemoryItemNums++;
+                        break;
                     }
                 } catch (Exception e) {
                     throw new RuntimeException(e);
@@ -177,8 +177,24 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         String key = RedisConstants.USER_STATS_KEY + userId;
         UserStatsBO cached = (UserStatsBO) redisTemplate.opsForValue().get(key);
 
-        if (cached != null) {
-            UserStatsBO userStatsBO = checkInRecordMapper.selectByUserId(userId);
+        if (cached == null) {
+            UserStatsBO userStatsBO = checkInRecordsMapper.selectByUserIdOrderByDate(userId);
+            if (userStatsBO != null){
+                LocalDate now = LocalDate.now();
+                LocalDate createdAt = userStatsBO.getCheckInDate();
+                if (createdAt.isEqual(now) || createdAt.plusDays(1).isEqual(now)) {
+                    userStatsBO.setContinuousDays(userStatsBO.getContinuousDays());
+                    userStatsBO.setTotalDays(userStatsBO.getTotalDays());
+                }else {
+                    userStatsBO.setContinuousDays(0);
+                    userStatsBO.setTotalDays(userStatsBO.getTotalDays());
+                }
+                cached = userStatsBO;
+                redisTemplate.opsForValue().set(key, cached, 1, TimeUnit.HOURS);
+                return cached;
+            }
+            userStatsBO.setContinuousDays(0);
+            userStatsBO.setTotalDays(0);
             cached = userStatsBO;
             redisTemplate.opsForValue().set(key, cached, 1, TimeUnit.HOURS);
             return cached;

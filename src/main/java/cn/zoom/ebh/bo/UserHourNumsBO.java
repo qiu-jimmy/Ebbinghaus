@@ -2,6 +2,7 @@ package cn.zoom.ebh.bo;
 
 import lombok.Data;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 
 /**
@@ -10,7 +11,7 @@ import java.math.BigDecimal;
  * @Date: 2025-10-16-16:30
  */
 @Data
-public class UserHourNumsBO {
+public class UserHourNumsBO  implements Serializable {
     // 总时长
     private BigDecimal totalHours;
     // 已规划记忆数
