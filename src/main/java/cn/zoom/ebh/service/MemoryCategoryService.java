@@ -1,0 +1,17 @@
+package cn.zoom.ebh.service;
+
+import cn.zoom.ebh.vo.MemoryCategoryVO;
+import cn.zoom.ebh.vo.PlanMessageVO;
+
+import java.util.List;
+
+/**
+ * @param
+ * @return
+ * @Date: 2025-10-18-14:56
+ */
+public interface MemoryCategoryService {
+    List<MemoryCategoryVO> getCategoryList();
+
+    PlanMessageVO getPlanMessage();
+}

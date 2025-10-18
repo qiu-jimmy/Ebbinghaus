@@ -166,10 +166,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         if (cached == null) {
             UserHourNumsBO userHourNumsBO = new UserHourNumsBO();
+            // 已规划数
             Integer MemoryItemTotalNums = memoryItemMapper.getTotalNumsByUserId(userId);
             userHourNumsBO.setPlanedNums(MemoryItemTotalNums);
+            // 总时长
             BigDecimal totalHour = checkInRecordsMapper.selectTotalHourByUserId(userId);
             userHourNumsBO.setTotalHours(totalHour);
+            // 预复习数
             Integer todayMemoryItems = getTodayMemoryItemNums(userId);
             userHourNumsBO.setReviewNums(todayMemoryItems);
             cached = userHourNumsBO;
@@ -179,7 +182,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         return cached;
     }
 
-    private Integer getTodayMemoryItemNums(Long userId) {
+    public Integer getTodayMemoryItemNums(Long userId) {
         List<String> plans = ebbinghausPlanMapper.getPlansByUserId(userId);
         Integer todayMemoryItemNums = 0;
         if (plans.size() == 0 || plans == null){
@@ -211,7 +214,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
 
-    private UserStatsBO getUserStatsFromCache(Long userId) {
+    public UserStatsBO getUserStatsFromCache(Long userId) {
         String key = RedisConstants.USER_STATS_KEY + userId;
         UserStatsBO cached = (UserStatsBO) redisTemplate.opsForValue().get(key);
 
