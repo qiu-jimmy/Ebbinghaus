@@ -33,6 +33,11 @@ spring:
     serialization:
       # 禁用将日期序列化为时间戳
       write-dates-as-timestamps: false
+  task:
+    scheduling:
+      pool:
+        size: 10  # 定时任务线程池大小
+      thread-name-prefix: "scheduled-task-"  # 线程名前缀
 server:
   port: 8090
 
