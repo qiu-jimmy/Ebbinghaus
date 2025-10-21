@@ -9,10 +9,7 @@ import cn.zoom.ebh.dto.UserLoginDTO;
 import cn.zoom.ebh.entity.User;
 import cn.zoom.ebh.exception.LoginFailedException;
 import cn.zoom.ebh.exception.getUserBySaTokenException;
-import cn.zoom.ebh.mapper.CheckInRecordsMapper;
-import cn.zoom.ebh.mapper.EbbinghausPlanMapper;
-import cn.zoom.ebh.mapper.MemoryItemMapper;
-import cn.zoom.ebh.mapper.UserMapper;
+import cn.zoom.ebh.mapper.*;
 import cn.zoom.ebh.properties.WeChatProperties;
 import cn.zoom.ebh.service.UserService;
 import cn.zoom.ebh.utils.HttpClientUtil;
@@ -29,9 +26,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -57,6 +52,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     private MemoryItemMapper memoryItemMapper;
     @Resource
     private EbbinghausPlanMapper ebbinghausPlanMapper;
+    @Resource
+    private DailyReviewPlanMapper dailyReviewPlanMapper;
 
 
     /**
@@ -160,7 +157,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         userMapper.updateEmailByUserId(email, userId);
     }
 
-    private UserHourNumsBO getUserHourNumsFromCache(Long userId) {
+    public UserHourNumsBO getUserHourNumsFromCache(Long userId) {
         String key = RedisConstants.USER_DAILY_KEY + userId;
         UserHourNumsBO cached = (UserHourNumsBO) redisTemplate.opsForValue().get(key);
 
@@ -183,34 +180,37 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     public Integer getTodayMemoryItemNums(Long userId) {
-        List<String> plans = ebbinghausPlanMapper.getPlansByUserId(userId);
-        Integer todayMemoryItemNums = 0;
-        if (plans.size() == 0 || plans == null){
-            return todayMemoryItemNums;
-        }
-        for (String plan : plans) {
-            // 2. 分割为日期数组（按逗号分割）
-            String[] datas = plan.split(",");
-            // 3. 获取今天的日期（LocalDate不包含时间，适合日期比对）
-            LocalDate today = LocalDate.now();
-            // 4. 定义日期格式（与字符串格式匹配：yyyy-MM-dd）
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-            for (String dateStrItem : datas) {
-                try {
-                    // 将字符串转换为LocalDate对象
-                    LocalDate date = LocalDate.parse(dateStrItem, formatter);
-
-                    // 比对逻辑
-                    if (date.isEqual(today)) {
-                        todayMemoryItemNums++;
-                        break;
-                    }
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }
-        }
-        return todayMemoryItemNums;
+//        List<String> plans = ebbinghausPlanMapper.getPlansByUserId(userId);
+//        Integer todayMemoryItemNums = 0;
+//
+//        if (plans.size() == 0 || plans == null){
+//            return todayMemoryItemNums;
+//        }
+//
+//        for (String plan : plans) {
+//            // 2. 分割为日期数组（按逗号分割）
+//            String[] datas = plan.split(",");
+//            // 3. 获取今天的日期（LocalDate不包含时间，适合日期比对）
+//            LocalDate today = LocalDate.now();
+//            // 4. 定义日期格式（与字符串格式匹配：yyyy-MM-dd）
+//            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+//            for (String dateStrItem : datas) {
+//                try {
+//                    // 将字符串转换为LocalDate对象
+//                    LocalDate date = LocalDate.parse(dateStrItem, formatter);
+//
+//                    // 比对逻辑
+//                    if (date.isEqual(today)) {
+//                        todayMemoryItemNums++;
+//                        break;
+//                    }
+//                } catch (Exception e) {
+//                    throw new RuntimeException(e);
+//                }
+//            }
+//        }
+        Integer planCount = dailyReviewPlanMapper.gatPlansByUserId(userId, LocalDate.now());
+        return planCount;
     }
 
 

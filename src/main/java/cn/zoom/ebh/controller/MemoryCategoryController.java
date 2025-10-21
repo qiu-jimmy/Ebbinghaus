@@ -41,4 +41,15 @@ public class MemoryCategoryController {
         return memoryCategoryService.getPlanMessage();
 
     }
+
+    /**
+     * 模糊搜索记忆内容分类
+     * @param keyword
+     * @return
+     */
+    @GetMapping("/searchCategory")
+    public List<MemoryCategoryVO> searchCategory(String keyword) {
+        log.info("搜索记忆内容分类：{}", keyword);
+        return memoryCategoryService.searchCategory(keyword);
+    }
 }

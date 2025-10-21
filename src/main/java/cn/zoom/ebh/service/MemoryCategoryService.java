@@ -14,4 +14,6 @@ public interface MemoryCategoryService {
     List<MemoryCategoryVO> getCategoryList();
 
     PlanMessageVO getPlanMessage();
+
+    List<MemoryCategoryVO> searchCategory(String keyword);
 }

@@ -1,22 +1,26 @@
 package cn.zoom.ebh.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
+import cn.zoom.ebh.bo.CategoryBO;
+import cn.zoom.ebh.bo.UserHourNumsBO;
+import cn.zoom.ebh.constant.RedisConstants;
 import cn.zoom.ebh.entity.MemoryCategory;
 import cn.zoom.ebh.entity.User;
 import cn.zoom.ebh.exception.getUserBySaTokenException;
-import cn.zoom.ebh.mapper.MemoryCategoryMapper;
-import cn.zoom.ebh.mapper.MemoryItemMapper;
-import cn.zoom.ebh.mapper.UserMapper;
+import cn.zoom.ebh.mapper.*;
 import cn.zoom.ebh.service.MemoryCategoryService;
 import cn.zoom.ebh.service.UserService;
 import cn.zoom.ebh.vo.MemoryCategoryVO;
 import cn.zoom.ebh.vo.PlanMessageVO;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @param
@@ -32,38 +36,99 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
     private MemoryItemMapper memoryItemMapper;
     @Resource
     private UserServiceImpl userServiceImpl;
+    @Resource
+    private DailyReviewPlanMapper dailyReviewPlanMapper;
+    @Resource
+    private MemoryCategoriesItemsMapper memoryCategoriesItemsMapper;
+    @Resource
+    private RedisTemplate<String, Object> redisTemplate;
     /**
      * 获取记忆内容分类列表
      * @return
      */
     public List<MemoryCategoryVO> getCategoryList() {
         Long userId = getUserIdBySaToken();
-        List<MemoryCategoryVO> memoryCategoryVOList = new ArrayList<MemoryCategoryVO>();
+        List<MemoryCategoryVO> memoryCategoryVOList = new ArrayList<>();
         List<MemoryCategory> memoryCategoryList = memoryCategoryMapper.getCategoryList(userId);
+
         for (MemoryCategory memoryCategory : memoryCategoryList) {
             MemoryCategoryVO memoryCategoryVO = new MemoryCategoryVO();
             memoryCategoryVO.setId(memoryCategory.getId());
             memoryCategoryVO.setName(memoryCategory.getName());
             memoryCategoryVO.setIconUrl(memoryCategory.getIconUrl());
-            // TODO: 获取收藏数量和复习数量 and 每天给用户推送今日要复习的内容得有一个每天预复习表，此表中记录了用户每天预复习的记忆内容，每天凌晨定时生成该表数据
-//            getUserStats
+
+            CategoryBO planCountAndCollectNum = gatPlansByUserIdAndCategoryId(userId, memoryCategory.getId());
+            // 待复习数量
+            Integer reviewNum = planCountAndCollectNum.getReviewNum();
+            // 已收藏数量
+            Integer collectNum = planCountAndCollectNum.getCollectNum();
+            memoryCategoryVO.setReviewNum(reviewNum);
+            memoryCategoryVO.setCollectNum(collectNum);
+            memoryCategoryVOList.add(memoryCategoryVO);
         }
+
         return memoryCategoryVOList;
     }
 
+    private CategoryBO gatPlansByUserIdAndCategoryId(Long userId, Long id) {
+        String key = RedisConstants.USER_CATEGORY_KEY + userId;
+        CategoryBO cached = (CategoryBO) redisTemplate.opsForValue().get(key);
+        if (cached == null) {
+        // 待复习数量
+        Integer planCount = dailyReviewPlanMapper.gatPlansByUserIdAndCategoryId(userId, LocalDate.now(), id);
+        Integer collectNum = memoryCategoriesItemsMapper.getCollectNum(userId, id);
+        CategoryBO categoryBO = new CategoryBO();
+        categoryBO.setReviewNum(planCount);
+        categoryBO.setCollectNum(collectNum);
+        cached = categoryBO;
+        redisTemplate.opsForValue().set(key, cached,30, TimeUnit.SECONDS);
+        return cached;
+    }
+        return cached;
+    }
+
     /**
-     * 获取计划页面信息
+     * 获取计划页面待复习，已规划数
      * @return
      */
     public PlanMessageVO getPlanMessage() {
-        PlanMessageVO planMessageVO = new PlanMessageVO();
         Long userId = getUserIdBySaToken();
+        PlanMessageVO planMessageVO = new PlanMessageVO();
+        UserHourNumsBO userHourNumsBO = userServiceImpl.getUserHourNumsFromCache(userId);
         // 已规划数
-        Integer MemoryItemTotalNums = memoryItemMapper.getTotalNumsByUserId(userId);
-        planMessageVO.setPlanedNums(MemoryItemTotalNums);
-        Integer todayMemoryItemNums = userServiceImpl.getTodayMemoryItemNums(userId);
-        planMessageVO.setReviewNums(todayMemoryItemNums);
+        planMessageVO.setPlanedNums(userHourNumsBO.getPlanedNums());
+        planMessageVO.setReviewNums(userHourNumsBO.getReviewNums());
         return planMessageVO;
+    }
+
+    /**
+     * 搜索记忆内容分类
+     * @param keyword
+     * @return
+     */
+    public List<MemoryCategoryVO> searchCategory(String keyword) {
+        Long userId = getUserIdBySaToken();
+        List<MemoryCategoryVO> memoryCategoryVOList = new ArrayList<>();
+        List<MemoryCategory> memoryCategoryList = memoryCategoryMapper.getCategoryListLikeName(userId, keyword);
+        if (memoryCategoryList == null && memoryCategoryList.size() == 0){
+            return memoryCategoryVOList;
+        }
+        for (MemoryCategory memoryCategory : memoryCategoryList) {
+            MemoryCategoryVO memoryCategoryVO = new MemoryCategoryVO();
+            memoryCategoryVO.setId(memoryCategory.getId());
+            memoryCategoryVO.setName(memoryCategory.getName());
+            memoryCategoryVO.setIconUrl(memoryCategory.getIconUrl());
+
+            CategoryBO planCountAndCollectNum = gatPlansByUserIdAndCategoryId(userId, memoryCategory.getId());
+            // 待复习数量
+            Integer reviewNum = planCountAndCollectNum.getReviewNum();
+            // 已收藏数量
+            Integer collectNum = planCountAndCollectNum.getCollectNum();
+            memoryCategoryVO.setReviewNum(reviewNum);
+            memoryCategoryVO.setCollectNum(collectNum);
+            memoryCategoryVOList.add(memoryCategoryVO);
+        }
+        return memoryCategoryVOList;
     }
 
     private Long getUserIdBySaToken(){

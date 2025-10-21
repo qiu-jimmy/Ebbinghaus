@@ -32,4 +32,5 @@ public class MemoryCategoryVO implements Serializable {
      */
     private Integer reviewNum;
 
+
 }
