@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.zoom.ebh.bo.CategoryBO;
 import cn.zoom.ebh.bo.UserHourNumsBO;
 import cn.zoom.ebh.constant.RedisConstants;
+import cn.zoom.ebh.dto.CategoryDTO;
 import cn.zoom.ebh.entity.MemoryCategory;
 import cn.zoom.ebh.entity.User;
 import cn.zoom.ebh.exception.getUserBySaTokenException;
@@ -18,6 +19,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -129,6 +131,21 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
             memoryCategoryVOList.add(memoryCategoryVO);
         }
         return memoryCategoryVOList;
+    }
+
+    /**
+     * 添加记忆内容分类
+     */
+    public void addCategory(CategoryDTO categoryDTO) {
+        Long userId = getUserIdBySaToken();
+        MemoryCategory memoryCategory = new MemoryCategory();
+        memoryCategory.setUserId(userId);
+        memoryCategory.setName(categoryDTO.getName());
+        memoryCategory.setIconUrl(categoryDTO.getIconUrl());
+        memoryCategory.setCreatedAt(LocalDateTime.now());
+        memoryCategory.setUpdatedAt(LocalDateTime.now());
+        memoryCategoryMapper.insert(memoryCategory);
+
     }
 
     private Long getUserIdBySaToken(){

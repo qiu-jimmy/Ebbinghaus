@@ -1,14 +1,13 @@
 package cn.zoom.ebh.controller;
 
+import cn.zoom.ebh.dto.CategoryDTO;
 import cn.zoom.ebh.service.MemoryCategoryService;
 import cn.zoom.ebh.service.impl.MemoryCategoryServiceImpl;
 import cn.zoom.ebh.vo.MemoryCategoryVO;
 import cn.zoom.ebh.vo.PlanMessageVO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -51,5 +50,10 @@ public class MemoryCategoryController {
     public List<MemoryCategoryVO> searchCategory(String keyword) {
         log.info("搜索记忆内容分类：{}", keyword);
         return memoryCategoryService.searchCategory(keyword);
+    }
+    @PostMapping("/addCategory")
+    public void addCategory(@RequestBody CategoryDTO categoryDTO) {
+        log.info("添加记忆内容分类");
+        memoryCategoryService.addCategory(categoryDTO);
     }
 }
