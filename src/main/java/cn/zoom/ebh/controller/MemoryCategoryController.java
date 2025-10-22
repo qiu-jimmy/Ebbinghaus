@@ -1,6 +1,8 @@
 package cn.zoom.ebh.controller;
 
 import cn.zoom.ebh.dto.CategoryDTO;
+import cn.zoom.ebh.entity.MemoryCategoriesItems;
+import cn.zoom.ebh.result.Result;
 import cn.zoom.ebh.service.MemoryCategoryService;
 import cn.zoom.ebh.service.impl.MemoryCategoryServiceImpl;
 import cn.zoom.ebh.vo.MemoryCategoryVO;
@@ -52,8 +54,16 @@ public class MemoryCategoryController {
         return memoryCategoryService.searchCategory(keyword);
     }
     @PostMapping("/addCategory")
-    public void addCategory(@RequestBody CategoryDTO categoryDTO) {
+    public Result addCategory(@RequestBody CategoryDTO categoryDTO) {
         log.info("添加记忆内容分类");
         memoryCategoryService.addCategory(categoryDTO);
+        return Result.success();
+    }
+
+    @GetMapping("/deleteCategory")
+    public Result<List<MemoryCategoriesItems>> deleteCategory(Long deleteCategoryID) {
+        log.info("删除记忆内容分类");
+        List<MemoryCategoriesItems> result = memoryCategoryService.deleteCategory(deleteCategoryID);
+        return Result.success(result);
     }
 }

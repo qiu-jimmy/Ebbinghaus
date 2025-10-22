@@ -5,6 +5,7 @@ import cn.zoom.ebh.bo.CategoryBO;
 import cn.zoom.ebh.bo.UserHourNumsBO;
 import cn.zoom.ebh.constant.RedisConstants;
 import cn.zoom.ebh.dto.CategoryDTO;
+import cn.zoom.ebh.entity.MemoryCategoriesItems;
 import cn.zoom.ebh.entity.MemoryCategory;
 import cn.zoom.ebh.entity.User;
 import cn.zoom.ebh.exception.getUserBySaTokenException;
@@ -146,6 +147,17 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
         memoryCategory.setUpdatedAt(LocalDateTime.now());
         memoryCategoryMapper.insert(memoryCategory);
 
+    }
+
+    @Override
+    public List<MemoryCategoriesItems> deleteCategory(Long deleteCategoryID) {
+        Long userId = getUserIdBySaToken();
+        List<MemoryCategoriesItems> memoryCategoriesItems = memoryCategoriesItemsMapper.selectByCaregoryId(userId,deleteCategoryID);
+        if (memoryCategoriesItems != null && memoryCategoriesItems.size() > 0) {
+            return memoryCategoriesItems;
+        }
+        memoryCategoryMapper.deleteById(deleteCategoryID);
+        return memoryCategoriesItems;
     }
 
     private Long getUserIdBySaToken(){

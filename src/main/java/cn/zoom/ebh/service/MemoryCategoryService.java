@@ -1,6 +1,7 @@
 package cn.zoom.ebh.service;
 
 import cn.zoom.ebh.dto.CategoryDTO;
+import cn.zoom.ebh.entity.MemoryCategoriesItems;
 import cn.zoom.ebh.vo.MemoryCategoryVO;
 import cn.zoom.ebh.vo.PlanMessageVO;
 
@@ -19,4 +20,6 @@ public interface MemoryCategoryService {
     List<MemoryCategoryVO> searchCategory(String keyword);
 
     void addCategory(CategoryDTO categoryDTO);
+
+    List<MemoryCategoriesItems> deleteCategory(Long deleteCategoryID);
 }
