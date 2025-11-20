@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.zoom.ebh.mapper.MemoryCategoriesItemsMapper">
+
+    <resultMap id="MemoryCategoriesItemsResultMap" type="cn.zoom.ebh.entity.MemoryCategoriesItems">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="itemsId" column="items_id"/>
+    </resultMap>
+
+
+    <insert id="batchAddMemoryItems" parameterType="java.util.List">
+        insert into memory_categories_items (user_id, category_id, items_id) values
+        <foreach collection="list" item="item" separator=",">
+            (#{userId},#{item.categoryId},#{item.id})
+        </foreach>
+    </insert>
+
+</mapper>
+
+
+
+
