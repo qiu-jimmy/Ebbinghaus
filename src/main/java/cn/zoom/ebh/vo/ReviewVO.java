@@ -18,4 +18,5 @@ public class ReviewVO implements Serializable {
     private Integer totalStages;
     // 复习记忆总数
     private Integer reviewNums;
+    private String memoryItemId;
 }

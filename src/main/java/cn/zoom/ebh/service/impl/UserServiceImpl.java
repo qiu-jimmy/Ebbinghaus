@@ -6,6 +6,9 @@ import cn.zoom.ebh.bo.UserInfo;
 import cn.zoom.ebh.bo.UserStatsBO;
 import cn.zoom.ebh.constant.RedisConstants;
 import cn.zoom.ebh.dto.UserLoginDTO;
+import cn.zoom.ebh.entity.MemoryCategoriesItems;
+import cn.zoom.ebh.entity.MemoryCategory;
+import cn.zoom.ebh.entity.MemoryCurve;
 import cn.zoom.ebh.entity.User;
 import cn.zoom.ebh.exception.LoginFailedException;
 import cn.zoom.ebh.exception.getUserBySaTokenException;
@@ -13,6 +16,7 @@ import cn.zoom.ebh.mapper.*;
 import cn.zoom.ebh.properties.WeChatProperties;
 import cn.zoom.ebh.service.UserService;
 import cn.zoom.ebh.utils.HttpClientUtil;
+import cn.zoom.ebh.vo.MineMessageVO;
 import cn.zoom.ebh.vo.MineVO;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
@@ -26,7 +30,10 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -51,10 +58,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Resource
     private MemoryItemMapper memoryItemMapper;
     @Resource
-    private EbbinghausPlanMapper ebbinghausPlanMapper;
+    private MemoryCurveMapper memoryCurveMapper;
     @Resource
     private DailyReviewPlanMapper dailyReviewPlanMapper;
-
+    @Resource
+    private MemoryCategoryMapper memoryCategoryMapper;
+    @Resource
+    private EbbinghausPlanMapper ebbinghausPlanMapper;
 
     /**
      * 微信登录
@@ -72,13 +82,14 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(User::getOpenid, openid);
         //判断当前用户是否为新用户
-        User user = userMapper.selectOne(queryWrapper);
+        User user1 = userMapper.selectOne(queryWrapper);
 
         //如果是新用户，自动完成注册
-        if (user == null) {
+        if (user1 == null) {
+            User user = new User();
             user.setOpenid(openid);
             user.setNickname("记忆小萌新");
-            user.setAvatarUrl("https://am-images.oss-cn-beijing.aliyuncs.com/2596ba82-154a-4688-b84a-ff00524a95cd.jpg");
+            user.setAvatarUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/aab330eb-b697-4e9b-839e-0ef823062508.jpg");
             user.setSignature("过于个性，没有签名");
             user.setEmail("");
             user.setStatus(1);
@@ -86,12 +97,58 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             user.setUpdatedAt(LocalDateTime.now());
             userMapper.insert(user);
         }
+        User user = userMapper.selectOne(queryWrapper);
         StpUtil.login(user.getId());
-        System.out.println("微信登录成功，用户ID: " + user.getId());
-        System.out.println("登录状态: " + StpUtil.isLogin());
-        System.out.println("Token: " + StpUtil.getTokenValue());
+        if (user1 == null){
+            MemoryCurve memoryCurve = new MemoryCurve();
+            memoryCurve.setUserId(user.getId());
+            memoryCurve.setName("标准艾宾浩斯曲线");
+            memoryCurve.setTotalStages(8);
+            memoryCurve.setCreatedAt(LocalDateTime.now());
+            memoryCurve.setUpdatedAt(LocalDateTime.now());
+            memoryCurve.setIntervalTime("1,2,4,7,15,30,60,120");
+            memoryCurveMapper.insert(memoryCurve);
+            List<MemoryCategory> memoryCategories = defaultCategory(user.getId());
+            memoryCategoryMapper.batchInsert(memoryCategories);
+        }
         //返回这个用户对象
         return user;
+    }
+
+    private List<MemoryCategory> defaultCategory(Long id) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        List<MemoryCategory> categoryList = new ArrayList<>();
+        MemoryCategory c1 = new MemoryCategory();
+        c1.setUserId(id);
+        c1.setName("错题集");
+        c1.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
+        c1.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
+        c1.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762244181040.png");
+        categoryList.add(c1);
+
+        MemoryCategory c2 = new MemoryCategory();
+        c2.setUserId(id);
+        c2.setName("政治");
+        c2.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
+        c2.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
+        c2.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762244339552.png");
+        categoryList.add(c2);
+
+        MemoryCategory c3 = new MemoryCategory();
+        c3.setUserId(id);
+        c3.setName("英语");
+        c3.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
+        c3.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
+        c3.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762244281352.png");
+        categoryList.add(c3);
+        MemoryCategory c4 = new MemoryCategory();
+        c4.setUserId(id);
+        c4.setName("专业课");
+        c4.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
+        c4.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
+        c4.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762237752718.png");
+        categoryList.add(c4);
+        return categoryList;
     }
 
     /**
@@ -99,11 +156,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
      * @return
      */
     public MineVO getMineMessages() {
-        // 检查是否已登录
-//        if (!StpUtil.isLogin()) {
-//            throw new getUserBySaTokenException("用户未登录，请先登录");
-//        }
-        Long userId = 1L;  //StpUtil.getLoginIdAsLong();
+        Long userId = StpUtil.getLoginIdAsLong();
         UserInfo userInfo = getUserInfoFromCache(userId);
 
         UserStatsBO userStats = getUserStatsFromCache(userId);
@@ -128,6 +181,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public void updateAvatarUrl(String avatarUrl) {
         Long userId = getUserIdBySaToken();
         userMapper.updateAvatarUrlByUserId(avatarUrl, userId);
+        String key = RedisConstants.USER_INFO_KEY + userId;
+        UserInfo cached = (UserInfo) redisTemplate.opsForValue().get(key);
+
+        if (cached != null) {
+            cached.setAvatarUrl(avatarUrl);
+            redisTemplate.opsForValue().set(key, cached, 2, TimeUnit.HOURS);
+        }
     }
 
     /**
@@ -137,6 +197,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public void updateNickname(String nickname) {
         Long userId = getUserIdBySaToken();
         userMapper.updateNicknameByUserId(nickname, userId);
+        String key = RedisConstants.USER_INFO_KEY + userId;
+        UserInfo cached = (UserInfo) redisTemplate.opsForValue().get(key);
+
+        if (cached != null) {
+            cached.setNickname(nickname);
+            redisTemplate.opsForValue().set(key, cached, 2, TimeUnit.HOURS);
+        }
     }
 
     /**
@@ -146,6 +213,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public void updateSignature(String signature) {
         Long userId = getUserIdBySaToken();
         userMapper.updateSignatureByUserId(signature, userId);
+        String key = RedisConstants.USER_INFO_KEY + userId;
+        UserInfo cached = (UserInfo) redisTemplate.opsForValue().get(key);
+
+        if (cached != null) {
+            cached.setSignature(signature);
+            redisTemplate.opsForValue().set(key, cached, 2, TimeUnit.HOURS);
+        }
     }
 
     /**
@@ -157,6 +231,25 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         userMapper.updateEmailByUserId(email, userId);
     }
 
+    /**
+     * 获取“我的”页面消息
+     * @return
+     */
+    public MineMessageVO getMineMessage() {
+        Long userId = getUserIdBySaToken();
+        MineMessageVO mineMessage = new MineMessageVO();
+        User user = userMapper.selectById(userId);
+        mineMessage.setNickname(user.getNickname());
+        mineMessage.setAvatarUrl(user.getAvatarUrl());
+        mineMessage.setSignature(user.getSignature());
+        if (user.getEmail() != null){
+            mineMessage.setEmail(user.getEmail());
+        }else{
+            mineMessage.setEmail("");
+        }
+        return mineMessage;
+    }
+
     public UserHourNumsBO getUserHourNumsFromCache(Long userId) {
         String key = RedisConstants.USER_DAILY_KEY + userId;
         UserHourNumsBO cached = (UserHourNumsBO) redisTemplate.opsForValue().get(key);
@@ -164,7 +257,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (cached == null) {
             UserHourNumsBO userHourNumsBO = new UserHourNumsBO();
             // 已规划数
-            Integer MemoryItemTotalNums = memoryItemMapper.getTotalNumsByUserId(userId);
+            Integer MemoryItemTotalNums = ebbinghausPlanMapper.getTotalNumsByUserId(userId);
             userHourNumsBO.setPlanedNums(MemoryItemTotalNums);
             // 总时长
             BigDecimal totalHour = checkInRecordsMapper.selectTotalHourByUserId(userId);
@@ -173,42 +266,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             Integer todayMemoryItems = getTodayMemoryItemNums(userId);
             userHourNumsBO.setReviewNums(todayMemoryItems);
             cached = userHourNumsBO;
-            redisTemplate.opsForValue().set(key, cached, 30, TimeUnit.MINUTES);
+            redisTemplate.opsForValue().set(key, cached, 5, TimeUnit.MINUTES);
             return cached;
         }
         return cached;
     }
 
     public Integer getTodayMemoryItemNums(Long userId) {
-//        List<String> plans = ebbinghausPlanMapper.getPlansByUserId(userId);
-//        Integer todayMemoryItemNums = 0;
-//
-//        if (plans.size() == 0 || plans == null){
-//            return todayMemoryItemNums;
-//        }
-//
-//        for (String plan : plans) {
-//            // 2. 分割为日期数组（按逗号分割）
-//            String[] datas = plan.split(",");
-//            // 3. 获取今天的日期（LocalDate不包含时间，适合日期比对）
-//            LocalDate today = LocalDate.now();
-//            // 4. 定义日期格式（与字符串格式匹配：yyyy-MM-dd）
-//            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-//            for (String dateStrItem : datas) {
-//                try {
-//                    // 将字符串转换为LocalDate对象
-//                    LocalDate date = LocalDate.parse(dateStrItem, formatter);
-//
-//                    // 比对逻辑
-//                    if (date.isEqual(today)) {
-//                        todayMemoryItemNums++;
-//                        break;
-//                    }
-//                } catch (Exception e) {
-//                    throw new RuntimeException(e);
-//                }
-//            }
-//        }
         Integer planCount = dailyReviewPlanMapper.gatPlansByUserId(userId, LocalDate.now());
         return planCount;
     }
@@ -234,6 +298,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 redisTemplate.opsForValue().set(key, cached, 1, TimeUnit.HOURS);
                 return cached;
             }
+            userStatsBO = new UserStatsBO();
             userStatsBO.setContinuousDays(0);
             userStatsBO.setTotalDays(0);
             cached = userStatsBO;

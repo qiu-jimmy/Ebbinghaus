@@ -13,7 +13,7 @@ import java.time.LocalDate;
 @Data
 public class MemoryItemsListVO implements Serializable {
     // id
-    private Long memoryItemId;
+    private String memoryItemId;
     // 标题
     private String title;
     // 创建 时间
@@ -22,4 +22,6 @@ public class MemoryItemsListVO implements Serializable {
     private Integer currentStage;
     // 总阶段
     private Integer totalStages;
+    // 状态
+    private Integer status;
 }

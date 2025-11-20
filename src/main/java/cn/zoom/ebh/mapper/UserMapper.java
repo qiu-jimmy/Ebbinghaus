@@ -5,6 +5,7 @@ package cn.zoom.ebh.mapper;
 import cn.zoom.ebh.entity.User;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 @Mapper
@@ -24,7 +25,7 @@ public interface UserMapper extends BaseMapper<User> {
      * @param userId
      */
     @Select("update users set avatar_url = #{avatarUrl} where id = #{userId}")
-    void updateAvatarUrlByUserId(String avatarUrl, Long userId);
+    void updateAvatarUrlByUserId(@Param("avatarUrl") String avatarUrl, @Param("userId") Long userId);
 
     /**
      * 根据用户id更新昵称
@@ -32,7 +33,7 @@ public interface UserMapper extends BaseMapper<User> {
      * @param userId
      */
     @Select("update users set nickname = #{nickname} where id = #{userId}")
-    void updateNicknameByUserId(String nickname, Long userId);
+    void updateNicknameByUserId(@Param("nickname") String nickname, @Param("userId") Long userId);
 
     /**
      * 根据用户id更新签名
@@ -40,7 +41,7 @@ public interface UserMapper extends BaseMapper<User> {
      * @param userId
      */
     @Select("update users set signature = #{signature} where id = #{userId}")
-    void updateSignatureByUserId(String signature, Long userId);
+    void updateSignatureByUserId(@Param("signature") String signature, @Param("userId") Long userId);
 
     /**
      * 根据用户id更新邮箱
@@ -48,5 +49,5 @@ public interface UserMapper extends BaseMapper<User> {
      * @param userId
      */
     @Select("update users set email = #{email} where id = #{userId}")
-    void updateEmailByUserId(String email, Long userId);
+    void updateEmailByUserId(@Param("email") String email, @Param("userId") Long userId);
 }

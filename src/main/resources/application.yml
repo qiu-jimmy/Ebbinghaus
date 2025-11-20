@@ -1,13 +1,13 @@
 ebh:
   wechat:
     appid: wxbf2613b9e6d42956
-    secret: 02e88c29ad81982053b6ffae6671d458
+    secret: d7a409e8e04de2ff81ab47d8e54840e8
   alioss:
     endpoint: oss-cn-beijing.aliyuncs.com
-    access-key-id: LTAI5tNTuPoZhbRkmb1npUdt
-    access-key-secret: R6vi5hdTkevKSh1E1u1Uzt1ZPl70Hu
-    bucketName: am-images
-    urlPrefix: am-images.oss-cn-beijing.aliyuncs.com
+    access-key-id: LTAI5tHBxJ9hJSbvoRAixTUh
+    access-key-secret: UQSxxcB6Y7fSWLsC5OWr1cYjzxTE8V
+    bucketName: recall-qzm
+    urlPrefix: recall-qzm.oss-cn-beijing.aliyuncs.com
   mybatis:
     #mapper配置文件
     mapper-locations: classpath:mapper/*.xml
@@ -36,9 +36,16 @@ spring:
   task:
     scheduling:
       pool:
-        size: 10  # 定时任务线程池大小
+        size: 7  # 定时任务线程池大小
       thread-name-prefix: "scheduled-task-"  # 线程名前缀
+  servlet:
+    multipart:
+      max-file-size: 10MB  # 单个文件最大大小
+      max-request-size: 50MB  # 整个请求最大大小
 server:
   port: 8090
-
+  address: 0.0.0.0
+sa-token:
+  active-timeout: -1
+  timeout: -1
 

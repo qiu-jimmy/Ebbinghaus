@@ -36,8 +36,6 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
     @Resource
     private MemoryCategoryMapper memoryCategoryMapper;
     @Resource
-    private MemoryItemMapper memoryItemMapper;
-    @Resource
     private UserServiceImpl userServiceImpl;
     @Resource
     private DailyReviewPlanMapper dailyReviewPlanMapper;
@@ -45,6 +43,8 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
     private MemoryCategoriesItemsMapper memoryCategoriesItemsMapper;
     @Resource
     private RedisTemplate<String, Object> redisTemplate;
+
+
     /**
      * 获取记忆内容分类列表
      * @return
@@ -73,13 +73,13 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
         return memoryCategoryVOList;
     }
 
-    private CategoryBO gatPlansByUserIdAndCategoryId(Long userId, Long id) {
-        String key = RedisConstants.USER_CATEGORY_KEY + userId;
+    private CategoryBO gatPlansByUserIdAndCategoryId(Long userId, Long categoryId) {
+        String key = RedisConstants.USER_CATEGORY_KEY + userId + categoryId;
         CategoryBO cached = (CategoryBO) redisTemplate.opsForValue().get(key);
         if (cached == null) {
         // 待复习数量
-        Integer planCount = dailyReviewPlanMapper.gatPlansByUserIdAndCategoryId(userId, LocalDate.now(), id);
-        Integer collectNum = memoryCategoriesItemsMapper.getCollectNum(userId, id);
+        Integer planCount = dailyReviewPlanMapper.gatPlansByUserIdAndCategoryId(userId, LocalDate.now(), categoryId);
+        Integer collectNum = memoryCategoriesItemsMapper.getCollectNum(userId, categoryId);
         CategoryBO categoryBO = new CategoryBO();
         categoryBO.setReviewNum(planCount);
         categoryBO.setCollectNum(collectNum);
@@ -158,6 +158,23 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
         }
         memoryCategoryMapper.deleteById(deleteCategoryID);
         return memoryCategoriesItems;
+    }
+
+    /**
+     * 批量删除
+     * @param deleteCategoryIDs
+     * @return
+     */
+    public List<MemoryCategoriesItems> deleteCategories(List<Long> deleteCategoryIDs) {
+        Long userId = getUserIdBySaToken();
+        for(Long deleteCategoryID: deleteCategoryIDs){
+            List<MemoryCategoriesItems> memoryCategoriesItems = memoryCategoriesItemsMapper.selectByCaregoryId(userId,deleteCategoryID);
+            if (memoryCategoriesItems != null && memoryCategoriesItems.size() > 0) {
+                return memoryCategoriesItems;
+            }
+            memoryCategoryMapper.deleteById(deleteCategoryID);
+        }
+        return new ArrayList<>();
     }
 
     private Long getUserIdBySaToken(){

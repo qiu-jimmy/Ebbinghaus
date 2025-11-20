@@ -22,4 +22,6 @@ public interface MemoryCategoryService {
     void addCategory(CategoryDTO categoryDTO);
 
     List<MemoryCategoriesItems> deleteCategory(Long deleteCategoryID);
+
+    List<MemoryCategoriesItems> deleteCategories(List<Long> deleteCategoryIDs);
 }

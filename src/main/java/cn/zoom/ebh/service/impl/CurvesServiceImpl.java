@@ -53,11 +53,6 @@ public class CurvesServiceImpl extends ServiceImpl<MemoryCurveMapper, MemoryCurv
     public List<CurvesAndIdVo> getCurves() {
         Long userId = getUserIdBySaToken();
         List<CurvesAndIdVo> curvesVOList =  memoryCurveMapper.getCurvesNameAndIntervalTime(userId);
-        CurvesAndIdVo curvesVO = new CurvesAndIdVo();
-        curvesVO.setName("标准艾宾浩斯曲线");
-        curvesVO.setIntervalTime("1,2,4,7,15,30,90,180");
-        curvesVO.setId(1);
-        curvesVOList.add(0, curvesVO);
         return curvesVOList;
     }
 

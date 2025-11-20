@@ -60,10 +60,25 @@ public class MemoryCategoryController {
         return Result.success();
     }
 
+
     @GetMapping("/deleteCategory")
     public Result<List<MemoryCategoriesItems>> deleteCategory(Long deleteCategoryID) {
         log.info("删除记忆内容分类");
         List<MemoryCategoriesItems> result = memoryCategoryService.deleteCategory(deleteCategoryID);
         return Result.success(result);
     }
+
+    /**
+     * 批量删除记忆内容分类
+     * @param deleteCategoryIDs
+     * @return
+     */
+    @DeleteMapping("/deleteCategories")
+    public Result<List<MemoryCategoriesItems>> deleteCategories(List<Long> deleteCategoryIDs){
+        log.info("批量删除记忆内容分类");
+        List<MemoryCategoriesItems> result = memoryCategoryService.deleteCategories(deleteCategoryIDs);
+        return Result.success(result);
+    }
+
+
 }
