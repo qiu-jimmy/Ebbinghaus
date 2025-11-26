@@ -50,7 +50,6 @@ public class MemoryItemController {
                 row.put("content", it.getContent()); // 规则拼好的内容（含 ### 和 /!&）
                 dto.add(row);
             }
-            log.info(dto.toString());
             return Result.success(dto);
         } catch (Exception e) {
             return Result.error(e.getMessage());
