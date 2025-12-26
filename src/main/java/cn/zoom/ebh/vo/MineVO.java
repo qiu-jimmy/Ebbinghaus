@@ -49,4 +49,9 @@ public class MineVO implements Serializable {
      * 今日复习数量
      */
     private Integer todayReviewNumbers;
+
+    /**
+     * 今日记忆数
+     */
+    private Integer todayMemoryNumbers;
 }

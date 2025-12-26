@@ -17,4 +17,8 @@ public class RedisConstants {
     public static final String USER_DAILY_KEY = "user:daily:";
     // 用户分类每日复习数和分类收藏数缓存键
     public static final String USER_CATEGORY_KEY = "user:category:";
+    // 今天学习时长
+    public static final String STUDY_TIME = "user:studyTime:";
+    // 今天记忆数
+    public static final String MEMORY_NUM = "user:memory:num";
 }

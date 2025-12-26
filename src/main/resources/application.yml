@@ -48,4 +48,14 @@ server:
 sa-token:
   active-timeout: -1
   timeout: -1
+logging:
+  file:
+    path: /root/abh/logs
+    name: /root/abh/logs/ebbinghaus.log
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+  level:
+    root: INFO
+    cn.zoom.ebh: DEBUG
 

@@ -38,6 +38,7 @@ public class CheckInRecordsServiceImpl extends ServiceImpl<CheckInRecordsMapper,
             CheckInRecords checkInRecords = checkInRecordsMapper.RecentCheck(userId);
             if (checkInRecords != null){
                 checkInRecords.setTotalHours(checkInRecords.getTotalHours().add(studyHours));
+                checkInRecords.setStudyHours(checkInRecords.getStudyHours().add(studyHours));
             }
             checkInRecordsMapper.updateById(checkInRecords);
             return;
@@ -45,7 +46,14 @@ public class CheckInRecordsServiceImpl extends ServiceImpl<CheckInRecordsMapper,
         CheckInRecords checkInRecords = new CheckInRecords();
         checkInRecords.setUserId(userId);
         checkInRecords.setStudyHours(studyHours);
-        checkInRecords.setCheckInDate(LocalDate.now());
+        LocalDateTime now = LocalDateTime.now();
+        // 如果now是凌晨0：00-2：00 则签昨天的日期
+        int hour = now.getHour();
+        if (hour >= 0 && hour < 2) {
+            checkInRecords.setCheckInDate(LocalDate.now().minusDays(1));
+        }else {
+            checkInRecords.setCheckInDate(LocalDate.now());
+        }
         checkInRecords.setCreatedAt(LocalDateTime.now());
         CheckInRecords checkInRecord = checkInRecordsMapper.selectAllByUserIdOrderByDate(userId);
         if(checkInRecord != null){
@@ -73,6 +81,18 @@ public class CheckInRecordsServiceImpl extends ServiceImpl<CheckInRecordsMapper,
         Long userId = getUserIdBySaToken();
         List<LocalDate> localDates = checkInRecordsMapper.allSign(userId);
         return localDates;
+    }
+
+    @Override
+    public Boolean todayIsSign() {
+        Long userId = getUserIdBySaToken();
+        LocalDateTime now = LocalDateTime.now();
+        // 如果now是凌晨0：00-2：00 看昨天2:00-今天2：00有无签到记录
+        int hour = now.getHour();
+        if (hour >= 0 && hour < 2) {
+        return checkInRecordsMapper.todayIsSignT(userId);
+        }
+        return checkInRecordsMapper.todayIsSign(userId);
     }
 
     private Long getUserIdBySaToken(){

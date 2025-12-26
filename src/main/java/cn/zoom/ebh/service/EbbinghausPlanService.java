@@ -1,5 +1,6 @@
 package cn.zoom.ebh.service;
 
+import cn.zoom.ebh.dto.ReviewButtonDTO;
 import cn.zoom.ebh.entity.EbbinghausPlan;
 import cn.zoom.ebh.vo.ReviewVO;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -21,15 +22,15 @@ public interface EbbinghausPlanService extends IService<EbbinghausPlan> {
 
     /**
      * 记得按钮
-     * @param memoryItemId
+     * @param
      */
-    void remember(Long memoryItemId);
+    Boolean remember(ReviewButtonDTO reviewButtonDTO);
 
     /**
      * 不记得按钮
-     * @param memoryItemId
+     * @param reviewButtonDTO
      */
-    void UnRemember(Long memoryItemId);
+    void UnRemember(ReviewButtonDTO reviewButtonDTO);
 
     void changeStatus(Long memoryItemId, Integer status);
 }

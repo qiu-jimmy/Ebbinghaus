@@ -60,6 +60,11 @@ public class DailyReviewPlan {
      * 更新时间
      */
     private LocalDateTime updatedAt;
+
+    /**
+     *  内容得分（记得 2分 不记得 1分 最后一次一定要是记得  完成逻辑： 是记得且大于等于5分）
+     */
+    private Integer score;
 }
 
 

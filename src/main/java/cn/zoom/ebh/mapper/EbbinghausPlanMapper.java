@@ -70,6 +70,21 @@ public interface EbbinghausPlanMapper extends BaseMapper<EbbinghausPlan> {
      */
     @Select("select count(*) from ebbinghaus_plans where user_id = #{userId}")
     Integer getTotalNumsByUserId(Long userId);
+
+    /**
+     * 获取今天新规划数
+     * @param userId
+     * @return
+     */
+    @Select("SELECT \n" +
+            "    count(*)\n" +
+            "FROM \n" +
+            "    ebbinghaus_plans\n" +
+            "WHERE \n" +
+            "    user_id = #{userId}  -- 替换为具体用户ID\n" +
+            "    AND created_at >= DATE_FORMAT(NOW(), '%Y-%m-%d 02:00:00')\n" +
+            "    AND created_at < DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 1 DAY), '%Y-%m-%d 02:00:00');")
+    Integer getTodayMemoryNumbers(Long userId);
 }
 
 

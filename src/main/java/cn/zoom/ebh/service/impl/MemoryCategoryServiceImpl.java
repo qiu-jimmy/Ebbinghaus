@@ -5,6 +5,7 @@ import cn.zoom.ebh.bo.CategoryBO;
 import cn.zoom.ebh.bo.UserHourNumsBO;
 import cn.zoom.ebh.constant.RedisConstants;
 import cn.zoom.ebh.dto.CategoryDTO;
+import cn.zoom.ebh.entity.CheckInRecords;
 import cn.zoom.ebh.entity.MemoryCategoriesItems;
 import cn.zoom.ebh.entity.MemoryCategory;
 import cn.zoom.ebh.entity.User;
@@ -19,6 +20,7 @@ import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -43,6 +45,8 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
     private MemoryCategoriesItemsMapper memoryCategoriesItemsMapper;
     @Resource
     private RedisTemplate<String, Object> redisTemplate;
+    @Resource
+    private CheckInRecordsMapper checkInRecordsMapper;
 
 
     /**
@@ -98,12 +102,31 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
         Long userId = getUserIdBySaToken();
         PlanMessageVO planMessageVO = new PlanMessageVO();
         UserHourNumsBO userHourNumsBO = userServiceImpl.getUserHourNumsFromCache(userId);
+        BigDecimal studyTime = getStudyTime(userId);
+
         // 已规划数
         planMessageVO.setPlanedNums(userHourNumsBO.getPlanedNums());
         planMessageVO.setReviewNums(userHourNumsBO.getReviewNums());
+        planMessageVO.setTodayTotalHours(studyTime);
         return planMessageVO;
     }
 
+    private BigDecimal getStudyTime(Long userId){
+        String key = RedisConstants.STUDY_TIME + userId;
+        BigDecimal cached = (BigDecimal) redisTemplate.opsForValue().get(key);
+        if (cached == null) {
+            CheckInRecords checkInRecords = checkInRecordsMapper.getTime(userId);
+            BigDecimal Time;
+            if (checkInRecords != null){
+                Time = checkInRecords.getStudyHours();
+            }else {
+                Time = BigDecimal.valueOf(0.0);
+            }
+            cached = Time;
+            redisTemplate.opsForValue().set(key, cached, 6, TimeUnit.MINUTES);
+        }
+        return cached;
+    }
     /**
      * 搜索记忆内容分类
      * @param keyword

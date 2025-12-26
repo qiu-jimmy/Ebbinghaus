@@ -32,6 +32,14 @@ public interface MemoryCurveMapper extends BaseMapper<MemoryCurve> {
      */
     @Update("update memory_curves set name = #{name}, interval_time = #{intervalTime}, updated_at = #{now} where id = #{id}")
     void updateNameAndIntervalTimeById(@Param("id") Integer id, @Param("name") String name, @Param("intervalTime") String intervalTime,@Param("now") LocalDateTime now);
+
+    /**
+     * 根据用户id拿到曲线id
+     * @param userId
+     * @return
+     */
+    @Select("select id from memory_curves where user_id = #{userId} ORDER BY created_at ASC limit 1")
+    Long getIdByUserId(Long userId);
 }
 
 

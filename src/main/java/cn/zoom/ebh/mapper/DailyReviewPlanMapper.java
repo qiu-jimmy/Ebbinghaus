@@ -71,7 +71,7 @@ public interface DailyReviewPlanMapper extends BaseMapper<DailyReviewPlan> {
      * @param now
      * @return
      */
-    @Select("select is_completed from daily_review_plans where memory_item_id = #{memoryItemId} and review_date = #{now}")
+    @Select("select * from daily_review_plans where memory_item_id = #{memoryItemId} and review_date = #{now}")
     DailyReviewPlan getIsCompletedByMemoryItemId(@Param("memoryItemId") Long memoryItemId, @Param("now") LocalDate now);
 
     /**
@@ -79,6 +79,15 @@ public interface DailyReviewPlanMapper extends BaseMapper<DailyReviewPlan> {
      * @param collect
      */
     void deleteByMemoryItemIds(@Param("collect") List<Long> collect);
+
+
+    /**
+     * 更新记忆分数
+     * @param id
+     * @param score
+     */
+    @Update("update daily_review_plans set score = #{score} where id = #{id}")
+    void updateScore(@Param("id") Long id, @Param("score") Integer score);
 }
 
 

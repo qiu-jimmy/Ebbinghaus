@@ -101,6 +101,12 @@ public class MemoryItemServiceImpl implements MemoryItemService {
             cached.setReviewNums(cached.getReviewNums() + ReviewNums);
             redisTemplate.opsForValue().set(key, cached, 5, TimeUnit.MINUTES);
         }
+        String key2 = RedisConstants.MEMORY_NUM + userId;
+        Integer cached2 = (Integer) redisTemplate.opsForValue().get(key2);
+        if (cached2 != null) {
+            redisTemplate.opsForValue().set(key2, cached2 + ReviewNums, 5, TimeUnit.MINUTES);
+        }
+
     }
 
     /**
@@ -242,6 +248,7 @@ public class MemoryItemServiceImpl implements MemoryItemService {
             memoryItemsListVO.setCreatedAt(memoryItem.getCreatedAt());
             MemoryItemsListBO memoryItemsListBO = ebbinghausPlanMapper.getCurrentStageAndTotalStages(userId, memoryItem.getId());
             if (memoryItemsListBO == null){
+                memoryItemsListVOS.add(memoryItemsListVO);
                 continue;
             }
             memoryItemsListVO.setCurrentStage(memoryItemsListBO.getCurrentStage());
@@ -293,9 +300,12 @@ public class MemoryItemServiceImpl implements MemoryItemService {
      * @param memoryItemId
      * @param status
      */
+    @Transactional
     public void changeStatus(Long memoryItemId, Integer status) {
        memoryItemMapper.updateStaxtus(memoryItemId, status);
-       ebbinghausPlanMapper.deleteByMemoryItemId(memoryItemId);
+       if(status == 0){
+           ebbinghausPlanMapper.deleteByMemoryItemId(memoryItemId);
+       }
     }
 
     /**

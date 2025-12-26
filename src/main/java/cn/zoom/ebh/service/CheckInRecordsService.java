@@ -25,6 +25,8 @@ public interface CheckInRecordsService extends IService<CheckInRecords> {
      * @return
      */
     List<LocalDate> allSign();
+
+    Boolean todayIsSign();
 }
 
 

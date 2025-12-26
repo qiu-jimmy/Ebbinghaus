@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 
@@ -37,7 +38,13 @@ public class DailyReviewPlanServiceImpl extends ServiceImpl<DailyReviewPlanMappe
      */
     @Transactional
     public void generateDailyReviewPlan() {
+        LocalDate today = LocalDate.now();
         Long userId = getUserIdBySaToken();
+        // 防止一天内重复请求
+        Integer numsPlan = dailyReviewPlanMapper.getReviewNumsPlan(userId, today);
+        if (numsPlan != 0){
+            return;
+        }
         List<EbbinghausPlan> ebbinghausPlanList = ebbinghausPlanMapper.getEbbinghausPlanByUserId(userId);
         for (EbbinghausPlan ebbinghausPlan : ebbinghausPlanList) {
             String revDate = "";
@@ -45,7 +52,6 @@ public class DailyReviewPlanServiceImpl extends ServiceImpl<DailyReviewPlanMappe
             // 2. 分割为日期数组（按逗号分割）
             String[] datas = reviewDates.split(",");
             // 3. 获取今天的日期（LocalDate不包含时间，适合日期比对）
-            LocalDate today = LocalDate.now();
             // 4. 定义日期格式（与字符串格式匹配：yyyy-MM-dd）
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
             for (int i = 0; i < datas.length; i++) {
@@ -59,13 +65,16 @@ public class DailyReviewPlanServiceImpl extends ServiceImpl<DailyReviewPlanMappe
                     insertDailyReview(ebbinghausPlan, i);
                     break;
                 }
-                // 要复习的天是昨天，而且昨天没复习，继续安排复习 而且计划表中复习日子都往后推一天
-                if (date.isEqual(today.minusDays(1)) && ebbinghausPlan.getCurrentStage() < (i + 1)) {
+                // 错误逻辑：要复习的天是昨天，而且昨天没复习，继续安排复习 而且计划表中复习日子都往后推一天（缺陷：如果前几天都没登录，则检测不出来）
+                // 正确逻辑：要复习的日子在今天之前，而且当前阶段数小于该阶段数，继续安排复习 而且计划表中复习日子都往后推相隔的这些天
+//                if (date.isEqual(today.minusDays(1)) && ebbinghausPlan.getCurrentStage() < (i + 1)) {
+                if (date.isBefore(today) && ebbinghausPlan.getCurrentStage() < (i + 1)) {
+                    long unReviewDays = ChronoUnit.DAYS.between(date, today);
                     // Arrays.copyOfRange(原数组, 起始索引（包含）, 结束索引（不包含）)
                     String[] updateDatas = Arrays.copyOfRange(datas, i, datas.length);
                     for (String updateData : updateDatas) {
                         LocalDate newDate = LocalDate.parse(updateData, formatter);
-                        newDate = newDate.plusDays(1);
+                        newDate = newDate.plusDays(unReviewDays);
                         updateData = newDate.format(formatter);
                         revDate = revDate + updateData + ",";
                     }

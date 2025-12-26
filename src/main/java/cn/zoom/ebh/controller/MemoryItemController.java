@@ -2,6 +2,7 @@ package cn.zoom.ebh.controller;
 
 import cn.zoom.ebh.dto.*;
 import cn.zoom.ebh.entity.MemoryItem;
+import cn.zoom.ebh.mapper.EbbinghausPlanMapper;
 import cn.zoom.ebh.result.Result;
 import cn.zoom.ebh.result.WordParseResult;
 import cn.zoom.ebh.service.MemoryItemService;
@@ -31,6 +32,9 @@ import java.util.Map;
 public class MemoryItemController {
     @Resource
     private MemoryItemService memoryItemService;
+    @Resource
+    private EbbinghausPlanMapper ebbinghausPlanMapper;
+
     // TODO: ， 前端添加记忆需要有样式
     @PostMapping(value = "/memory/import-docx", 
                  consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
@@ -140,6 +144,7 @@ public class MemoryItemController {
     public Result<MemoryItemVO> getMemoryDetailsItems(Long memoryItemId){
         return Result.success(memoryItemService.getMemoryDetailsItems(memoryItemId));
     }
+
     /**
      * 更改状态(status传更改后的状态 0/1)
      */

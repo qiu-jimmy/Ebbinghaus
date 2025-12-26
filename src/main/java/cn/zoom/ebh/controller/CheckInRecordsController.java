@@ -36,6 +36,10 @@ public class CheckInRecordsController {
         return Result.success(localDates);
     }
 
+    @GetMapping("/todayIsSign")
+    public Result<Boolean> todayIsSign(){
+        return Result.success(checkInRecordsService.todayIsSign());
+    }
 }
 
 

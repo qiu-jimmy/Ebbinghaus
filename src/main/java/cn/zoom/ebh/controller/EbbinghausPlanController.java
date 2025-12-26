@@ -1,13 +1,11 @@
 package cn.zoom.ebh.controller;
 
+import cn.zoom.ebh.dto.ReviewButtonDTO;
 import cn.zoom.ebh.result.Result;
 import cn.zoom.ebh.service.EbbinghausPlanService;
 import cn.zoom.ebh.vo.ReviewVO;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -24,6 +22,7 @@ public class EbbinghausPlanController {
     private EbbinghausPlanService ebbinghausPlanService;
 
 
+
     /**
      * 获取复习计划
      * @return
@@ -36,21 +35,21 @@ public class EbbinghausPlanController {
 
     /**
      * 记得按钮
-     * @param memoryItemId
+     * @param reviewButtonDTO
      */
-    @GetMapping("/remember")
-    public Result remember(Long memoryItemId) {
-        ebbinghausPlanService.remember(memoryItemId);
-        return Result.success();
+    @PostMapping("/remember")
+    public Result<Boolean> remember(@RequestBody ReviewButtonDTO reviewButtonDTO) {
+        Boolean isOver = ebbinghausPlanService.remember(reviewButtonDTO);
+        return Result.success(isOver);
     }
 
     /**
      * 不记得按钮
-     * @param memoryItemId
+     * @param reviewButtonDTO
      */
-    @GetMapping("/UnRemember")
-    public Result UnRemember(Long memoryItemId) {
-        ebbinghausPlanService.UnRemember(memoryItemId);
+    @PostMapping("/UnRemember")
+    public Result UnRemember(@RequestBody ReviewButtonDTO reviewButtonDTO) {
+        ebbinghausPlanService.UnRemember(reviewButtonDTO);
         return Result.success();
     }
     /**

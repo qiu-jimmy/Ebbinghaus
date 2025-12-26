@@ -158,7 +158,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public MineVO getMineMessages() {
         Long userId = StpUtil.getLoginIdAsLong();
         UserInfo userInfo = getUserInfoFromCache(userId);
-
+        Integer todayMemoryNumbers = getTodayMemoryNumbers(userId);
         UserStatsBO userStats = getUserStatsFromCache(userId);
 
         UserHourNumsBO userHourNums = getUserHourNumsFromCache(userId);
@@ -170,8 +170,20 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 .totalDays(userStats.getTotalDays())
                 .totalHours(userHourNums.getTotalHours())
                 .memoryPlanned(userHourNums.getPlanedNums())
+                .todayMemoryNumbers(todayMemoryNumbers)
                 .todayReviewNumbers(userHourNums.getReviewNums()).build();
         return mineVO;
+    }
+
+    private Integer getTodayMemoryNumbers(Long userId) {
+        String key = RedisConstants.MEMORY_NUM + userId;
+        Integer cached = (Integer) redisTemplate.opsForValue().get(key);
+        if (cached == null) {
+            Integer num = ebbinghausPlanMapper.getTodayMemoryNumbers(userId);
+            cached = num;
+            redisTemplate.opsForValue().set(key, cached, 5, TimeUnit.MINUTES);
+        }
+        return cached;
     }
 
     /**

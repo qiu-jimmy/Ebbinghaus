@@ -3,6 +3,7 @@ package cn.zoom.ebh.vo;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 /**
  * @param
@@ -15,4 +16,6 @@ public class PlanMessageVO implements Serializable {
     private Integer PlanedNums;
     // 预复习记忆数
     private Integer reviewNums;
+    // 今日学习时长
+    private BigDecimal todayTotalHours;
 }
