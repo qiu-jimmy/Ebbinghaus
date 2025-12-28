@@ -50,4 +50,7 @@ public interface UserMapper extends BaseMapper<User> {
      */
     @Select("update users set email = #{email} where id = #{userId}")
     void updateEmailByUserId(@Param("email") String email, @Param("userId") Long userId);
+
+    @Select("select nickname from users where id = #{userId}")
+    String getUserNameById(Long userId);
 }

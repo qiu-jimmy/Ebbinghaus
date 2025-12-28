@@ -3,6 +3,7 @@ package cn.zoom.ebh.mapper;
 import cn.zoom.ebh.bo.MemoryItemsBO;
 import cn.zoom.ebh.dto.EditMemoryItemDTO;
 import cn.zoom.ebh.entity.MemoryItem;
+import cn.zoom.ebh.vo.CategoryDetailVO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -57,10 +58,68 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
 
     void batchAddMemoryItems(@Param("list") List<MemoryItemsBO> memoryItemsDTO, @Param("userId") Long userId);
 
-    @Select("SELECT * FROM memory_items WHERE user_id = #{userId}")
+    @Select("SELECT *,\n" +
+            "    IF(\n" +
+            "        title REGEXP '^[0-9]+',\n" +
+            "        CAST(SUBSTRING(title, 1, REGEXP_INSTR(title, '[^0-9]') - 1) AS UNSIGNED),\n" +
+            "        0\n" +
+            "    ) AS num_prefix -- 非数字开头的标题，数字前缀记为0\n" +
+            "FROM memory_items WHERE user_id = #{userId}\n" +
+            "ORDER BY\n" +
+            "    -- 场景1：纯中文标题（优先级最高）- 中文拼音排序\n" +
+            "    CASE\n" +
+            "        WHEN title REGEXP '^[\\u4e00-\\u9fa5]+$' THEN CONVERT(title USING gbk) COLLATE gbk_chinese_ci\n" +
+            "    END DESC,\n" +
+            "    -- 场景2：混合内容（优先级中间）- 先数字前缀数值排序，再后续内容拼音排序\n" +
+            "    -- 2.1 先按数字前缀数值升序（1<2<...<10<11<111）\n" +
+            "    num_prefix ASC,\n" +
+            "    -- 2.2 再按完整标题拼音排序（处理数字前缀相同的场景，如「1、A」<「1、B」）\n" +
+            "    CONVERT(title USING gbk) COLLATE gbk_chinese_ci ASC,\n" +
+            "    -- 场景3：纯数字标题（优先级最低）- 数值大小排序\n" +
+            "    CASE\n" +
+            "        WHEN title REGEXP '^[0-9]+(\\.[0-9]+)?$' THEN CAST(title AS DECIMAL(20, 6))\n" +
+            "    END ASC;")
     List<MemoryItem> getAllMemoryItem(Long userId);
 
     void updateStatusBatch(@Param("ids") List<Long> ids);
+
+    /**
+     * 根据分类ID获取所有记忆内容 排序规则：根据标题名称智能排序（如果全都是中文则按中文拼音排序，前面几个字一样则依次用后面的中文拼音排序，如果数字则用数字排序等）
+     * @param categoryId
+     * @return
+     */
+
+    @Select("SELECT\n" +
+            "    id,\n" +
+            "    title,\n" +
+            "    -- 辅助列：提取标题开头的连续数字前缀，转换为无符号整数（用于数值排序）\n" +
+            "    IF(\n" +
+            "        title REGEXP '^[0-9]+',\n" +
+            "        CAST(SUBSTRING(title, 1, REGEXP_INSTR(title, '[^0-9]') - 1) AS UNSIGNED),\n" +
+            "        0\n" +
+            "    ) AS num_prefix -- 非数字开头的标题，数字前缀记为0\n" +
+            "FROM\n" +
+            "    memory_items\n" +
+            "WHERE\n" +
+            "    (category_id = #{categoryId} OR #{categoryId} IS NULL)\n" +
+            "ORDER BY\n" +
+            "    -- 场景1：纯中文标题（优先级最高）- 中文拼音排序\n" +
+            "    CASE\n" +
+            "        WHEN title REGEXP '^[\\u4e00-\\u9fa5]+$' THEN CONVERT(title USING gbk) COLLATE gbk_chinese_ci\n" +
+            "    END DESC,\n" +
+            "    -- 场景2：混合内容（优先级中间）- 先数字前缀数值排序，再后续内容拼音排序\n" +
+            "    -- 2.1 先按数字前缀数值升序（1<2<...<10<11<111）\n" +
+            "    num_prefix ASC,\n" +
+            "    -- 2.2 再按完整标题拼音排序（处理数字前缀相同的场景，如「1、A」<「1、B」）\n" +
+            "    CONVERT(title USING gbk) COLLATE gbk_chinese_ci ASC,\n" +
+            "    -- 场景3：纯数字标题（优先级最低）- 数值大小排序\n" +
+            "    CASE\n" +
+            "        WHEN title REGEXP '^[0-9]+(\\.[0-9]+)?$' THEN CAST(title AS DECIMAL(20, 6))\n" +
+            "    END ASC;")
+    List<CategoryDetailVO> getAllMemoryItemByCategoryId(Long categoryId);
+
+    @Select("SELECT * FROM memory_items WHERE category_id = #{categoryId}")
+    List<MemoryItem> selectAllMemoryItemByCategoryId(Long categoryId);
 }
 
 

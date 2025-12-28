@@ -13,4 +13,5 @@ import java.io.Serializable;
 public class CategoryDTO implements Serializable {
     private String name;
     private String iconUrl;
+    private String details;
 }

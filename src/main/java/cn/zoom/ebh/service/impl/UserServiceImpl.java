@@ -124,6 +124,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         c1.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
         c1.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
         c1.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762244181040.png");
+        c1.setIsOriginal(1);
         categoryList.add(c1);
 
         MemoryCategory c2 = new MemoryCategory();
@@ -132,11 +133,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         c2.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
         c2.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
         c2.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762244339552.png");
+        c2.setIsOriginal(1);
         categoryList.add(c2);
 
         MemoryCategory c3 = new MemoryCategory();
         c3.setUserId(id);
         c3.setName("英语");
+        c3.setIsOriginal(1);
         c3.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
         c3.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
         c3.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762244281352.png");
@@ -144,6 +147,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         MemoryCategory c4 = new MemoryCategory();
         c4.setUserId(id);
         c4.setName("专业课");
+        c4.setIsOriginal(1);
         c4.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
         c4.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
         c4.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762237752718.png");

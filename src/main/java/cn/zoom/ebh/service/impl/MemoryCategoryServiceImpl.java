@@ -5,20 +5,26 @@ import cn.zoom.ebh.bo.CategoryBO;
 import cn.zoom.ebh.bo.UserHourNumsBO;
 import cn.zoom.ebh.constant.RedisConstants;
 import cn.zoom.ebh.dto.CategoryDTO;
-import cn.zoom.ebh.entity.CheckInRecords;
-import cn.zoom.ebh.entity.MemoryCategoriesItems;
-import cn.zoom.ebh.entity.MemoryCategory;
-import cn.zoom.ebh.entity.User;
+import cn.zoom.ebh.dto.MemoryItemsDTO;
+import cn.zoom.ebh.dto.UpdateCategoryDTO;
+import cn.zoom.ebh.entity.*;
 import cn.zoom.ebh.exception.getUserBySaTokenException;
 import cn.zoom.ebh.mapper.*;
+import cn.zoom.ebh.result.Result;
 import cn.zoom.ebh.service.MemoryCategoryService;
+import cn.zoom.ebh.service.MemoryItemService;
 import cn.zoom.ebh.service.UserService;
+import cn.zoom.ebh.vo.AllMemoryCategoryVO;
+import cn.zoom.ebh.vo.CategoryDetailVO;
 import cn.zoom.ebh.vo.MemoryCategoryVO;
 import cn.zoom.ebh.vo.PlanMessageVO;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -47,7 +53,12 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
     private RedisTemplate<String, Object> redisTemplate;
     @Resource
     private CheckInRecordsMapper checkInRecordsMapper;
-
+    @Resource
+    private UserMapper userMapper;
+    @Resource
+    private MemoryItemMapper memoryItemMapper;
+    @Resource
+    private MemoryItemService memoryItemService;
 
     /**
      * 获取记忆内容分类列表
@@ -168,6 +179,8 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
         memoryCategory.setIconUrl(categoryDTO.getIconUrl());
         memoryCategory.setCreatedAt(LocalDateTime.now());
         memoryCategory.setUpdatedAt(LocalDateTime.now());
+        memoryCategory.setIsOriginal(1);
+        memoryCategory.setDetails(categoryDTO.getDetails());
         memoryCategoryMapper.insert(memoryCategory);
 
     }
@@ -198,6 +211,76 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
             memoryCategoryMapper.deleteById(deleteCategoryID);
         }
         return new ArrayList<>();
+    }
+
+    public List<AllMemoryCategoryVO> searchAllCategory(String keyword) {
+        // sql:根据分类名加分类详情去查分类表
+        List<MemoryCategory> memoryCategoryList = memoryCategoryMapper.searchAllCategory(keyword);
+        if (memoryCategoryList == null && memoryCategoryList.isEmpty()){
+            return null;
+        }
+        List<AllMemoryCategoryVO> allMemoryCategoryVOS = new ArrayList<>();
+        for (MemoryCategory memoryCategory : memoryCategoryList) {
+            AllMemoryCategoryVO allMemoryCategoryVO = new AllMemoryCategoryVO();
+            allMemoryCategoryVO.setCollectionNum(memoryCategory.getCollectionNum());
+            allMemoryCategoryVO.setDetails(memoryCategory.getDetails());
+            allMemoryCategoryVO.setId(memoryCategory.getId());
+            allMemoryCategoryVO.setName(memoryCategory.getName());
+            Long userId = memoryCategory.getUserId();
+            String userName = userMapper.getUserNameById(userId);
+            allMemoryCategoryVO.setUserName(userName);
+            allMemoryCategoryVOS.add(allMemoryCategoryVO);
+        }
+
+        return allMemoryCategoryVOS;
+    }
+
+    /**
+     * 获取分类详情
+     * @param categoryId
+     * @return
+     */
+    public List<CategoryDetailVO> getCategoryDetail(Long categoryId) {
+        List<CategoryDetailVO> categoryDetailVOList = memoryItemMapper.getAllMemoryItemByCategoryId(categoryId);
+        return categoryDetailVOList;
+    }
+
+    @Transactional
+    public Result addOtherCategory(Long categoryId) {
+        MemoryCategory memoryCategory1 = memoryCategoryMapper.selectById(categoryId);
+        Long userId = getUserIdBySaToken();
+        MemoryCategory memoryCategory = new MemoryCategory();
+        memoryCategory.setUserId(userId);
+        memoryCategory.setName(memoryCategory1.getName());
+        memoryCategory.setIconUrl(memoryCategory1.getIconUrl());
+        memoryCategory.setCreatedAt(LocalDateTime.now());
+        memoryCategory.setUpdatedAt(LocalDateTime.now());
+        memoryCategory.setIsOriginal(0);
+        memoryCategory.setDetails(memoryCategory1.getDetails());
+        // 添加分类
+        memoryCategoryMapper.insertMemoryCategory(memoryCategory);
+        Long categoryMapperId = memoryCategory.getId();
+        // 拿到原创categoryId对应的所有memoryItem
+        List<MemoryItem> memoryItemList = memoryItemMapper.selectAllMemoryItemByCategoryId(categoryId);
+        if(memoryItemList == null || memoryItemList.size() == 0){
+            return Result.error("没有内容");
+        }
+        List<MemoryItemsDTO> memoryItemsDTOList = new ArrayList<>();
+        for (MemoryItem memoryItem : memoryItemList) {
+            MemoryItemsDTO memoryItemsDTO = new MemoryItemsDTO();
+            memoryItemsDTO.setCategoryId(categoryMapperId);
+            memoryItemsDTO.setContent(memoryItem.getContent());
+            memoryItemsDTO.setHint(memoryItem.getHint());
+            memoryItemsDTO.setTitle(memoryItem.getTitle());
+            memoryItemsDTOList.add(memoryItemsDTO);
+        }
+        // 批量添加
+        memoryItemService.batchAddMemoryItems(memoryItemsDTOList);
+        return Result.success();
+    }
+
+    public void updateCategory(UpdateCategoryDTO updateCategoryDTO) {
+        memoryCategoryMapper.updateCategory(updateCategoryDTO);
     }
 
     private Long getUserIdBySaToken(){

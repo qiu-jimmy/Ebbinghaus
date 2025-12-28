@@ -1,10 +1,13 @@
 package cn.zoom.ebh.controller;
 
 import cn.zoom.ebh.dto.CategoryDTO;
+import cn.zoom.ebh.dto.UpdateCategoryDTO;
 import cn.zoom.ebh.entity.MemoryCategoriesItems;
 import cn.zoom.ebh.result.Result;
 import cn.zoom.ebh.service.MemoryCategoryService;
 import cn.zoom.ebh.service.impl.MemoryCategoryServiceImpl;
+import cn.zoom.ebh.vo.AllMemoryCategoryVO;
+import cn.zoom.ebh.vo.CategoryDetailVO;
 import cn.zoom.ebh.vo.MemoryCategoryVO;
 import cn.zoom.ebh.vo.PlanMessageVO;
 import jakarta.annotation.Resource;
@@ -53,6 +56,34 @@ public class MemoryCategoryController {
         log.info("搜索记忆内容分类：{}", keyword);
         return memoryCategoryService.searchCategory(keyword);
     }
+
+    /**
+     * 搜索所有记忆内容分类
+     * @param keyword
+     * @return
+     */
+    @GetMapping("/searchAllCategory")
+    public List<AllMemoryCategoryVO> searchAllCategory(String keyword) {
+        log.info("搜索所有记忆内容分类：{}", keyword);
+        return memoryCategoryService.searchAllCategory(keyword);
+    }
+
+    @GetMapping("/addOtherCategory")
+    public Result addOtherCategory(Long categoryId) {
+        log.info("添加其他人的分类");
+        return memoryCategoryService.addOtherCategory(categoryId);
+    }
+    /**
+     * 知识库 点击查看分类详情
+     * @param categoryId
+     * @return
+     */
+    @GetMapping("/getCategoryDetail")
+    public Result<List<CategoryDetailVO>> getCategoryDetail(Long categoryId) {
+        log.info("查看分类详情");
+        return Result.success(memoryCategoryService.getCategoryDetail(categoryId));
+    }
+
     @PostMapping("/addCategory")
     public Result addCategory(@RequestBody CategoryDTO categoryDTO) {
         log.info("添加记忆内容分类");
@@ -60,6 +91,17 @@ public class MemoryCategoryController {
         return Result.success();
     }
 
+    /**
+     * 更新记忆内容分类
+     * @param updateCategoryDTO
+     * @return
+     */
+    @PostMapping("/updateCategory")
+    public Result updateCategory(@RequestBody UpdateCategoryDTO updateCategoryDTO) {
+        log.info("更新记忆内容分类");
+        memoryCategoryService.updateCategory(updateCategoryDTO);
+        return Result.success();
+    }
 
     @GetMapping("/deleteCategory")
     public Result<List<MemoryCategoriesItems>> deleteCategory(Long deleteCategoryID) {

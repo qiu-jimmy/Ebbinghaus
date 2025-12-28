@@ -32,8 +32,17 @@ public class MemoryCategory implements Serializable {
     @TableField("name")
     private String name;
 
+    @TableField("is_original")
+    private Integer isOriginal;
+
     @TableField("icon_url")
     private String iconUrl;
+
+    @TableField("details")
+    private String details;
+
+    @TableField("collection_num")
+    private Integer collectionNum;
 
     @TableField("created_at")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
