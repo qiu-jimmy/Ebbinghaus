@@ -137,12 +137,13 @@ public class MemoryItemController {
 
     /**
      * 获取记忆内容详情
-     * @param memoryItemId
+     * @param memoryItemIdDTO
      * @return
      */
     @PostMapping("/getMemoryDetailsItem")
-    public Result<MemoryItemVO> getMemoryDetailsItems(Long memoryItemId){
-        return Result.success(memoryItemService.getMemoryDetailsItems(memoryItemId));
+    public Result<MemoryItemVO> getMemoryDetailsItems(@RequestBody MemoryItemIdDTO memoryItemIdDTO){
+        String memoryItemId = memoryItemIdDTO.getMemoryItemId();
+        return Result.success(memoryItemService.getMemoryDetailsItems(Long.valueOf(memoryItemId)));
     }
 
     /**

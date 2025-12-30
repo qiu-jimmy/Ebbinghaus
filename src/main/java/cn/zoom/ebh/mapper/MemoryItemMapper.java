@@ -1,6 +1,7 @@
 package cn.zoom.ebh.mapper;
 
 import cn.zoom.ebh.bo.MemoryItemsBO;
+import cn.zoom.ebh.dto.CategoryDetailsVO;
 import cn.zoom.ebh.dto.EditMemoryItemDTO;
 import cn.zoom.ebh.entity.MemoryItem;
 import cn.zoom.ebh.vo.CategoryDetailVO;
@@ -90,7 +91,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
      */
 
     @Select("SELECT\n" +
-            "    id,\n" +
+            "    CAST(id AS CHAR) as id,\n" +
             "    title,\n" +
             "    -- 辅助列：提取标题开头的连续数字前缀，转换为无符号整数（用于数值排序）\n" +
             "    IF(\n" +
@@ -116,7 +117,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
             "    CASE\n" +
             "        WHEN title REGEXP '^[0-9]+(\\.[0-9]+)?$' THEN CAST(title AS DECIMAL(20, 6))\n" +
             "    END ASC;")
-    List<CategoryDetailVO> getAllMemoryItemByCategoryId(Long categoryId);
+    List<CategoryDetailsVO> getAllMemoryItemByCategoryId(Long categoryId);
 
     @Select("SELECT * FROM memory_items WHERE category_id = #{categoryId}")
     List<MemoryItem> selectAllMemoryItemByCategoryId(Long categoryId);

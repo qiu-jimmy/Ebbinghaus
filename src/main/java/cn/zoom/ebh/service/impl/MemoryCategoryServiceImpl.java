@@ -4,9 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.zoom.ebh.bo.CategoryBO;
 import cn.zoom.ebh.bo.UserHourNumsBO;
 import cn.zoom.ebh.constant.RedisConstants;
-import cn.zoom.ebh.dto.CategoryDTO;
-import cn.zoom.ebh.dto.MemoryItemsDTO;
-import cn.zoom.ebh.dto.UpdateCategoryDTO;
+import cn.zoom.ebh.dto.*;
 import cn.zoom.ebh.entity.*;
 import cn.zoom.ebh.exception.getUserBySaTokenException;
 import cn.zoom.ebh.mapper.*;
@@ -14,10 +12,7 @@ import cn.zoom.ebh.result.Result;
 import cn.zoom.ebh.service.MemoryCategoryService;
 import cn.zoom.ebh.service.MemoryItemService;
 import cn.zoom.ebh.service.UserService;
-import cn.zoom.ebh.vo.AllMemoryCategoryVO;
-import cn.zoom.ebh.vo.CategoryDetailVO;
-import cn.zoom.ebh.vo.MemoryCategoryVO;
-import cn.zoom.ebh.vo.PlanMessageVO;
+import cn.zoom.ebh.vo.*;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
@@ -240,13 +235,19 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
      * @param categoryId
      * @return
      */
-    public List<CategoryDetailVO> getCategoryDetail(Long categoryId) {
-        List<CategoryDetailVO> categoryDetailVOList = memoryItemMapper.getAllMemoryItemByCategoryId(categoryId);
-        return categoryDetailVOList;
+    public TureCategoryDetailsVO getCategoryDetail(Long categoryId) {
+        List<CategoryDetailsVO> categoryDetailVOList = memoryItemMapper.getAllMemoryItemByCategoryId(categoryId);
+        TureCategoryDetailsVO categoryDetailVO = new TureCategoryDetailsVO();
+        categoryDetailVO.setCategoryDetailsVOList(categoryDetailVOList);
+        MemoryCategory memoryCategory = memoryCategoryMapper.selectById(categoryId);
+        categoryDetailVO.setName(memoryCategory.getName());
+        categoryDetailVO.setCollectionNum(memoryCategory.getCollectionNum());
+        categoryDetailVO.setDetails(memoryCategory.getDetails());
+        return categoryDetailVO;
     }
 
     @Transactional
-    public Result addOtherCategory(Long categoryId) {
+    public Result addOtherCategory(Long categoryId) throws Exception {
         MemoryCategory memoryCategory1 = memoryCategoryMapper.selectById(categoryId);
         Long userId = getUserIdBySaToken();
         MemoryCategory memoryCategory = new MemoryCategory();
@@ -263,7 +264,7 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
         // 拿到原创categoryId对应的所有memoryItem
         List<MemoryItem> memoryItemList = memoryItemMapper.selectAllMemoryItemByCategoryId(categoryId);
         if(memoryItemList == null || memoryItemList.size() == 0){
-            return Result.error("没有内容");
+            throw new Exception();
         }
         List<MemoryItemsDTO> memoryItemsDTOList = new ArrayList<>();
         for (MemoryItem memoryItem : memoryItemList) {
@@ -281,6 +282,15 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
 
     public void updateCategory(UpdateCategoryDTO updateCategoryDTO) {
         memoryCategoryMapper.updateCategory(updateCategoryDTO);
+    }
+
+    public Result<EditCategoryDetailVO> getEditCategoryDetail(Long categoryId) {
+        MemoryCategory memoryCategory = memoryCategoryMapper.selectById(categoryId);
+        EditCategoryDetailVO editCategoryDetailVO = new EditCategoryDetailVO();
+        editCategoryDetailVO.setName(memoryCategory.getName());
+        editCategoryDetailVO.setDetails(memoryCategory.getDetails());
+        editCategoryDetailVO.setIconUrl(memoryCategory.getIconUrl());
+        return Result.success(editCategoryDetailVO);
     }
 
     private Long getUserIdBySaToken(){

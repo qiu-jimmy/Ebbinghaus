@@ -1,13 +1,12 @@
 package cn.zoom.ebh.service;
 
 import cn.zoom.ebh.dto.CategoryDTO;
+import cn.zoom.ebh.dto.CategoryDetailsVO;
+import cn.zoom.ebh.dto.TureCategoryDetailsVO;
 import cn.zoom.ebh.dto.UpdateCategoryDTO;
 import cn.zoom.ebh.entity.MemoryCategoriesItems;
 import cn.zoom.ebh.result.Result;
-import cn.zoom.ebh.vo.AllMemoryCategoryVO;
-import cn.zoom.ebh.vo.CategoryDetailVO;
-import cn.zoom.ebh.vo.MemoryCategoryVO;
-import cn.zoom.ebh.vo.PlanMessageVO;
+import cn.zoom.ebh.vo.*;
 
 import java.util.List;
 
@@ -31,9 +30,11 @@ public interface MemoryCategoryService {
 
     List<AllMemoryCategoryVO> searchAllCategory(String keyword);
 
-    List<CategoryDetailVO> getCategoryDetail(Long categoryId);
+    TureCategoryDetailsVO getCategoryDetail(Long categoryId);
 
-    Result addOtherCategory(Long categoryId);
+    Result addOtherCategory(Long categoryId) throws Exception;
 
     void updateCategory(UpdateCategoryDTO updateCategoryDTO);
+
+    Result<EditCategoryDetailVO> getEditCategoryDetail(Long categoryId);
 }

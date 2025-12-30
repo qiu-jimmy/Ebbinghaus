@@ -10,9 +10,8 @@ import lombok.Data;
 @Data
 public class MemoryItemsDTO {
         // 标题
-        private String title;
-        // 分类id
         private Long categoryId;
+        private String title;
         // 内容
         private String content;
         // 提示
