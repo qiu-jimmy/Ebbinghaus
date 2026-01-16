@@ -17,7 +17,7 @@
 
     <insert id="batchInsert" parameterType="java.util.List">
         INSERT INTO memory_categories (
-        user_id, name, created_at, updated_at, icon_url
+        user_id, name, created_at, updated_at, icon_url,is_original
         ) VALUES
         <foreach collection="list" item="item" separator=",">
             (
@@ -25,7 +25,8 @@
             #{item.name},
             #{item.createdAt},
             #{item.updatedAt},
-            #{item.iconUrl}
+            #{item.iconUrl},
+            #{item.isOriginal}
             )
         </foreach>
     </insert>

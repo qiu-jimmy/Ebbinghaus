@@ -73,6 +73,9 @@ public interface MemoryCategoryMapper extends BaseMapper<MemoryCategory> {
 
     @Update("UPDATE memory_categories SET name = #{name}, icon_url = #{iconUrl}, details = #{details} Where id = #{id}")
     void updateCategory(UpdateCategoryDTO updateCategoryDTO);
+
+    @Update("UPDATE memory_categories SET collection_num = collection_num + 1 WHERE id = #{categoryId}")
+    void updateCollectionNum(Long categoryId);
 }
 
 

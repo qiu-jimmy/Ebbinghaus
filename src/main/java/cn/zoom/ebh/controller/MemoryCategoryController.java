@@ -30,7 +30,7 @@ public class MemoryCategoryController {
 
 
     @GetMapping("/getEditCategoryDetail")
-    public Result<EditCategoryDetailVO> getEditCategoryDetail(Long categoryId){
+    public Result<EditCategoryDetailVO> getEditCategoryDetail(@RequestParam Long categoryId){
         return memoryCategoryService.getEditCategoryDetail(categoryId);
     }
 
@@ -58,7 +58,7 @@ public class MemoryCategoryController {
      * @return
      */
     @GetMapping("/searchCategory")
-    public List<MemoryCategoryVO> searchCategory(String keyword) {
+    public List<MemoryCategoryVO> searchCategory(@RequestParam String keyword) {
         log.info("搜索记忆内容分类：{}", keyword);
         return memoryCategoryService.searchCategory(keyword);
     }
@@ -69,13 +69,13 @@ public class MemoryCategoryController {
      * @return
      */
     @GetMapping("/searchAllCategory")
-    public List<AllMemoryCategoryVO> searchAllCategory(String keyword) {
+    public List<AllMemoryCategoryVO> searchAllCategory(@RequestParam String keyword) {
         log.info("搜索所有记忆内容分类：{}", keyword);
         return memoryCategoryService.searchAllCategory(keyword);
     }
 
     @GetMapping("/addOtherCategory")
-    public Result addOtherCategory(Long categoryId) throws Exception {
+    public Result addOtherCategory(@RequestParam Long categoryId) throws Exception {
         log.info("添加其他人的分类");
         return memoryCategoryService.addOtherCategory(categoryId);
     }
@@ -85,7 +85,7 @@ public class MemoryCategoryController {
      * @return
      */
     @GetMapping("/getCategoryDetail")
-    public Result<TureCategoryDetailsVO> getCategoryDetail(Long categoryId) {
+    public Result<TureCategoryDetailsVO> getCategoryDetail(@RequestParam Long categoryId) {
         log.info("查看分类详情");
         TureCategoryDetailsVO categoryDetail = memoryCategoryService.getCategoryDetail(categoryId);
         return Result.success(categoryDetail);
@@ -111,7 +111,7 @@ public class MemoryCategoryController {
     }
 
     @GetMapping("/deleteCategory")
-    public Result<List<MemoryCategoriesItems>> deleteCategory(Long deleteCategoryID) {
+    public Result<List<MemoryCategoriesItems>> deleteCategory(@RequestParam Long deleteCategoryID) {
         log.info("删除记忆内容分类");
         List<MemoryCategoriesItems> result = memoryCategoryService.deleteCategory(deleteCategoryID);
         return Result.success(result);
@@ -123,7 +123,7 @@ public class MemoryCategoryController {
      * @return
      */
     @DeleteMapping("/deleteCategories")
-    public Result<List<MemoryCategoriesItems>> deleteCategories(List<Long> deleteCategoryIDs){
+    public Result<List<MemoryCategoriesItems>> deleteCategories(@RequestParam List<Long> deleteCategoryIDs){
         log.info("批量删除记忆内容分类");
         List<MemoryCategoriesItems> result = memoryCategoryService.deleteCategories(deleteCategoryIDs);
         return Result.success(result);

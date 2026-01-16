@@ -6,6 +6,7 @@ import cn.zoom.ebh.service.CheckInRecordsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
@@ -25,7 +26,7 @@ public class CheckInRecordsController {
     private CheckInRecordsService checkInRecordsService;
 
     @GetMapping("/sign")
-    public Result sign(BigDecimal studyHours, Boolean isFirstSign) {
+    public Result sign(@RequestParam BigDecimal studyHours, @RequestParam Boolean isFirstSign) {
         checkInRecordsService.sign(studyHours, isFirstSign);
         return Result.success();
     }

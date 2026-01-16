@@ -88,6 +88,13 @@ public interface DailyReviewPlanMapper extends BaseMapper<DailyReviewPlan> {
      */
     @Update("update daily_review_plans set score = #{score} where id = #{id}")
     void updateScore(@Param("id") Long id, @Param("score") Integer score);
+
+    /**
+     * 修改用户今日预复习计划 tomorrow_review_flag
+     * @param memoryItemId
+     */
+    @Update("update daily_review_plans set is_tomorrow_review = 1 where memory_item_id = #{memoryItemId}")
+    void updateIsTomorrowReview(Long memoryItemId);
 }
 
 

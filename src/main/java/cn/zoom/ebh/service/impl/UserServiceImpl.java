@@ -5,6 +5,7 @@ import cn.zoom.ebh.bo.UserHourNumsBO;
 import cn.zoom.ebh.bo.UserInfo;
 import cn.zoom.ebh.bo.UserStatsBO;
 import cn.zoom.ebh.constant.RedisConstants;
+import cn.zoom.ebh.dto.MemoryItemDTO;
 import cn.zoom.ebh.dto.UserLoginDTO;
 import cn.zoom.ebh.entity.MemoryCategoriesItems;
 import cn.zoom.ebh.entity.MemoryCategory;
@@ -14,6 +15,7 @@ import cn.zoom.ebh.exception.LoginFailedException;
 import cn.zoom.ebh.exception.getUserBySaTokenException;
 import cn.zoom.ebh.mapper.*;
 import cn.zoom.ebh.properties.WeChatProperties;
+import cn.zoom.ebh.service.MemoryItemService;
 import cn.zoom.ebh.service.UserService;
 import cn.zoom.ebh.utils.HttpClientUtil;
 import cn.zoom.ebh.vo.MineMessageVO;
@@ -65,6 +67,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     private MemoryCategoryMapper memoryCategoryMapper;
     @Resource
     private EbbinghausPlanMapper ebbinghausPlanMapper;
+    @Resource
+    private MemoryItemService memoryItemService;
 
     /**
      * 微信登录
@@ -96,10 +100,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             user.setCreatedAt(LocalDateTime.now());
             user.setUpdatedAt(LocalDateTime.now());
             userMapper.insert(user);
+
         }
         User user = userMapper.selectOne(queryWrapper);
         StpUtil.login(user.getId());
         if (user1 == null){
+            addMemoryItems();
             MemoryCurve memoryCurve = new MemoryCurve();
             memoryCurve.setUserId(user.getId());
             memoryCurve.setName("标准艾宾浩斯曲线");
@@ -115,41 +121,62 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         return user;
     }
 
+    private void addMemoryItems() {
+        MemoryItemDTO memoryItemDTO = new MemoryItemDTO();
+        memoryItemDTO.setTitle("bb呀，这是一个教程示例内容💓");
+        memoryItemDTO.setHint("以后你添加的记忆内容都会这样的形式呈现呢bb😘~ " +
+                "\n" +
+                "并且我是按照艾宾浩斯遗忘曲线自动给你推送的哟~你只要找时间来我这复习就好了啦~✋");
+        memoryItemDTO.setContent("bb我已经帮你创建了一些基本的分类，bb你点击底部”计划“就可以看见的！希望你会喜欢！\uD83E\uDD7A以后你要记的东西都可以放在那里面整理好，就不会乱啦\uD83D\uDC7B~\n" +
+                "\n" +
+                "而且那里bb你点击顶部搜索框还可以看看知识库里有没有你想要的资料呢\uD83D\uDE1C~/!&点击俺给你创建的分类，右下角有个”＋“，点击就可以添加要记的内容嘞！俺是支持❗批量上传❗滴bb~\n" +
+                "\n" +
+                "或者点击底部“我的”那里有个“内容管理”丫，也可以添加要记的内容\uD83D\uDE3C~/!&作者是大学生，等俺放假了\uD83D\uDE2Dai功能就上线嘞，到时候不懂的就可以在俺这问ai了，不用切来切去了！\uD83D\uDE43\n" +
+                "\n" +
+                "剩下的功能bb自己去探索吧~有啥不懂的问题，或者你发现了bug、有啥建议都欢迎来找我呀~✋（联系方式在”我的“使用教程里）/!&\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C长按一下我试试\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C");
+        memoryItemDTO.setCurveId(1L);
+        memoryItemDTO.setCategoryId(1L);
+        memoryItemDTO.setNeedReview(true);
+        memoryItemDTO.setCreatedAt(LocalDate.from(LocalDateTime.now()));
+        memoryItemService.AddMemoryItems(memoryItemDTO);
+
+    }
+
     private List<MemoryCategory> defaultCategory(Long id) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         List<MemoryCategory> categoryList = new ArrayList<>();
         MemoryCategory c1 = new MemoryCategory();
         c1.setUserId(id);
         c1.setName("错题集");
-        c1.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
-        c1.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
         c1.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762244181040.png");
         c1.setIsOriginal(1);
+        c1.setCreatedAt(LocalDateTime.now());
+        c1.setUpdatedAt(LocalDateTime.now());
         categoryList.add(c1);
 
         MemoryCategory c2 = new MemoryCategory();
         c2.setUserId(id);
         c2.setName("政治");
-        c2.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
-        c2.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
         c2.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762244339552.png");
         c2.setIsOriginal(1);
+        c2.setCreatedAt(LocalDateTime.now());
+        c2.setUpdatedAt(LocalDateTime.now());
         categoryList.add(c2);
 
         MemoryCategory c3 = new MemoryCategory();
         c3.setUserId(id);
         c3.setName("英语");
         c3.setIsOriginal(1);
-        c3.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
-        c3.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
+        c3.setCreatedAt(LocalDateTime.now());
+        c3.setUpdatedAt(LocalDateTime.now());
         c3.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762244281352.png");
         categoryList.add(c3);
         MemoryCategory c4 = new MemoryCategory();
         c4.setUserId(id);
         c4.setName("专业课");
+        c4.setCreatedAt(LocalDateTime.now());
+        c4.setUpdatedAt(LocalDateTime.now());
         c4.setIsOriginal(1);
-        c4.setCreatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
-        c4.setUpdatedAt(LocalDateTime.parse("2025-11-04 16:37:03", formatter));
         c4.setIconUrl("https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/1762237752718.png");
         categoryList.add(c4);
         return categoryList;

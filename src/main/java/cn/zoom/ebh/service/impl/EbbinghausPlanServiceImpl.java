@@ -114,6 +114,16 @@ public class EbbinghausPlanServiceImpl extends ServiceImpl<EbbinghausPlanMapper,
         }
         Integer score = oldScore + 2;
         if(score >= 5 && dailyReviewPlan.getIsCompleted() == false){
+            // 说明第一次就不记得 那么明天也推送复习
+            if(dailyReviewPlan.getIsTomorrowReview() == 1 && dailyReviewPlan.getReviewStage() > 0){
+                UpdateRedisAndDailyReviewPlan(userId, reviewButtonDTO);
+                UpdateWrapper<EbbinghausPlan> updateWrapper = new UpdateWrapper<>();
+                updateWrapper.lambda()
+                        .set(EbbinghausPlan::getUpdatedAt, LocalDate.now())
+                        .eq(EbbinghausPlan::getMemoryItemId, reviewButtonDTO.getMemoryItemId());
+                ebbinghausPlanMapper.update(null,updateWrapper);
+                return true;
+            }
             UpdateRedisAndDailyReviewPlan(userId, reviewButtonDTO);
             UpdateEbbinghausPlanCurrentStage(reviewButtonDTO);
             return true;
@@ -146,6 +156,10 @@ public class EbbinghausPlanServiceImpl extends ServiceImpl<EbbinghausPlanMapper,
         }
         // 轮询记忆模式
         Integer score = dailyReviewPlan.getScore() + 1;
+        // 说明第一次就不记得 那么明天也推送复习 先标记一下
+        if(score == 1){
+            dailyReviewPlanMapper.updateIsTomorrowReview(reviewButtonDTO.getMemoryItemId());
+        }
         dailyReviewPlanMapper.updateScore(dailyReviewPlan.getId(),score);
 
     }

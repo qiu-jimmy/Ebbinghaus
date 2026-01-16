@@ -123,7 +123,7 @@ public class MemoryItemController {
      * @return
      */
     @GetMapping("/getMemoryItems")
-    public Result<List<MemoryItemsListVO>> getMemoryItems(Long categoryId){
+    public Result<List<MemoryItemsListVO>> getMemoryItems(@RequestParam Long categoryId){
         return Result.success(memoryItemService.getMemoryItems(categoryId));
     }
     /**
@@ -150,7 +150,7 @@ public class MemoryItemController {
      * 更改状态(status传更改后的状态 0/1)
      */
     @GetMapping("/changeStatus")
-    public Result changeStatus(Long memoryItemId,Integer status){
+    public Result changeStatus(@RequestParam Long memoryItemId,@RequestParam Integer status){
         memoryItemService.changeStatus(memoryItemId,status);
         return Result.success();
     }
@@ -158,7 +158,7 @@ public class MemoryItemController {
      * 删除记忆内容
      */
     @DeleteMapping("/deleteMemoryItem")
-    public Result deleteMemoryItem(Long memoryItemId){
+    public Result deleteMemoryItem(@RequestParam Long memoryItemId){
         memoryItemService.deleteMemoryItem(memoryItemId);
         return Result.success();
     }

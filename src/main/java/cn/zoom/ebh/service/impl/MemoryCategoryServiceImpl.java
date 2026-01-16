@@ -249,6 +249,7 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
     @Transactional
     public Result addOtherCategory(Long categoryId) throws Exception {
         MemoryCategory memoryCategory1 = memoryCategoryMapper.selectById(categoryId);
+        memoryCategoryMapper.updateCollectionNum(categoryId);
         Long userId = getUserIdBySaToken();
         MemoryCategory memoryCategory = new MemoryCategory();
         memoryCategory.setUserId(userId);
@@ -264,7 +265,7 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
         // 拿到原创categoryId对应的所有memoryItem
         List<MemoryItem> memoryItemList = memoryItemMapper.selectAllMemoryItemByCategoryId(categoryId);
         if(memoryItemList == null || memoryItemList.size() == 0){
-            throw new Exception();
+            return Result.error("该分类下的没有记忆内容");
         }
         List<MemoryItemsDTO> memoryItemsDTOList = new ArrayList<>();
         for (MemoryItem memoryItem : memoryItemList) {

@@ -65,6 +65,12 @@ public class DailyReviewPlan {
      *  内容得分（记得 2分 不记得 1分 最后一次一定要是记得  完成逻辑： 是记得且大于等于5分）
      */
     private Integer score;
+
+    /**
+     *  标记一下如果第一次就点“不记得”按钮 则明天接着复习
+     */
+    private Integer isTomorrowReview;
+
 }
 
 

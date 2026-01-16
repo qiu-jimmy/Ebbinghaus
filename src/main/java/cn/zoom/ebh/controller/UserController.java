@@ -55,7 +55,7 @@ public class UserController {
      * @return
      */
     @GetMapping("/updateEmail")
-    public Result updateEmail(String email){
+    public Result updateEmail(@RequestParam String email){
         userService.updateEmail(email);
         return Result.success();
     }
@@ -65,7 +65,7 @@ public class UserController {
      * @return
      */
     @GetMapping("/updateSignature")
-    public Result updateSignature(String signature){
+    public Result updateSignature(@RequestParam String signature){
         userService.updateSignature(signature);
         return Result.success();
     }
@@ -75,7 +75,7 @@ public class UserController {
      * @return
      */
     @GetMapping("/updateNickname")
-    public Result updateNickname(String nickname){
+    public Result updateNickname(@RequestParam String nickname){
         userService.updateNickname(nickname);
         return Result.success();
     }
@@ -85,7 +85,7 @@ public class UserController {
      * @return
      */
     @GetMapping("/updateAvatarUrl")
-    public Result updateAvatarUrl(String avatarUrl){
+    public Result updateAvatarUrl(@RequestParam String avatarUrl){
         userService.updateAvatarUrl(avatarUrl);
         return Result.success();
     }

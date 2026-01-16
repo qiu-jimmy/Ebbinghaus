@@ -56,7 +56,7 @@ public class EbbinghausPlanController {
      * 删除按钮(status传更改后的状态 0/1)
      */
     @GetMapping("/changeStatus")
-    public Result changeStatus(Long memoryItemId,Integer status){
+    public Result changeStatus(@RequestParam Long memoryItemId,@RequestParam Integer status){
         ebbinghausPlanService.changeStatus(memoryItemId,status);
         return Result.success();
     }
