@@ -1,0 +1,18 @@
+server:
+  port: ${REPAIR_AGENT_PORT:8091}
+
+repair-agent:
+  workspace-root: ${REPAIR_AGENT_WORKSPACE_ROOT:./workspaces}
+  command-timeout: ${REPAIR_AGENT_COMMAND_TIMEOUT:5m}
+  max-patch-files: 6
+  allow-patch-apply: ${REPAIR_AGENT_ALLOW_PATCH_APPLY:false}
+  allow-commit: ${REPAIR_AGENT_ALLOW_COMMIT:false}
+  allow-remote-publish: ${REPAIR_AGENT_ALLOW_REMOTE_PUBLISH:false}
+  model:
+    base-url: ${REPAIR_AGENT_MODEL_BASE_URL:}
+    api-key: ${REPAIR_AGENT_MODEL_API_KEY:}
+    name: ${REPAIR_AGENT_MODEL_NAME:}
+  github:
+    repository: ${REPAIR_AGENT_GITHUB_REPOSITORY:}
+    token: ${REPAIR_AGENT_GITHUB_TOKEN:}
+    base-branch: ${REPAIR_AGENT_GITHUB_BASE_BRANCH:main}

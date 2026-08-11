@@ -61,5 +61,9 @@ EbbinghausView/mcp_config.json
 /fix_nginx_config.py
 /verify_deploy.py
 
+# AI repair agent sandboxes and local credentials
+/ai-repair-agent/workspaces/
+/ai-repair-agent/.env
+
 ### VS Code ###
 .vscode/
