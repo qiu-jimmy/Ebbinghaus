@@ -1,0 +1,1065 @@
+/* 复习页面WXSS 文件，单位全部为rpx，详细注释 */
+/* 顶部导航栏（固定核心样式） */
+.status-bar {
+  position: fixed; /* 固定在顶部 */
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #18191B; /* 按需求设置的导航栏背景色 */
+  z-index: 999; /* 确保在最上层，不被其他元素覆盖 */
+  box-sizing: border-box;
+}
+.review-root {
+  width: 100vw;
+  min-height: 100vh;
+  background: #1F2022;
+  position: relative;
+  /* 确保内容可以滚动，且不会被固定按钮遮挡 */
+  padding-bottom: 0; /* 由 content-safe-area 提供底部间距 */
+}
+
+/* 顶部导航栏，参考任务内容页面样式，固定定位 */
+.nav-bar {
+  position: fixed;
+  left: 0; top: 0;
+  width: 100vw;
+  height: 98rpx; /* 与taskDetail页面一致，大约状态栏+导航栏 */
+  background: #18191B; /* taskDetail导航栏bg色 */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  z-index: 99;
+  box-sizing: border-box;
+  padding: 0 40rpx;
+}
+.nav-back {
+  width: 60rpx; height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  margin-right: 8rpx;
+  flex-shrink: 0; /* 不允许收缩 */
+}
+.nav-title {
+  font-family: 'Inter';
+  font-weight: 400;
+  color: #FFFFFF;
+  line-height: 36rpx;
+  margin-top: 50rpx;
+  flex: 1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0; /* 允许flex子元素收缩 */
+  max-width: calc(100vw - 200rpx); /* 预留返回键和计时器的空间 */
+  padding: 0 20rpx; /* 左右内边距，避免贴边 */
+  box-sizing: border-box;
+  /* 自适应字体大小：基础40rpx，当内容过长时自动缩小 */
+  font-size: 40rpx;
+  transform: translateX(10rpx) translateY(70rpx);
+}
+.nav-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24rpx;
+}
+.nav-operate-entry {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 80rpx;
+  margin-top: -12rpx;
+  transform: translateY(0rpx);
+}
+.nav-timer {
+  font-size: 31rpx;
+  font-family: 'Inter';
+  font-weight: 400;
+  color: rgba(37, 189, 157, 0.95);
+  line-height: 36rpx;
+  margin-top: 50rpx;
+  cursor: pointer;
+  min-width: 80rpx; /* 确保隐藏时也有可点击区域 */
+  text-align: center;
+  outline: none; /* 移除点击时的边框 */
+  -webkit-tap-highlight-color: transparent; /* 移除点击高亮 */
+  flex-shrink: 0; /* 不允许收缩 */
+  margin-left: 20rpx; /* 与标题保持间距 */
+  transform: translateX(-20rpx) translateY(230rpx);
+}
+.timer-placeholder {
+  width: 80rpx; /* 占位，确保点击区域 */
+  height: 36rpx;
+}
+/* 分隔线 */
+.divider-line {
+  width: 680rpx;
+  height: 0rpx;
+  border: 0.1px solid #404040;
+  margin: 0 auto 20rpx;
+  box-sizing: border-box;
+  transform: translateY(-20rpx);
+}
+
+/* 内容区整体下移导航栏高度，避免导航挡住内容 */
+.progress-info {
+  width: 680rpx;
+  margin: 130rpx auto 0 auto; /* 顶部留出导航栏高度 */
+  font-size: 23rpx;
+  color: #A0A1A3;
+  text-align: left;
+  margin-top: 20rpx;
+  display: flex;
+}
+.operate-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+}
+.operate-panel {
+  position: fixed;
+  right: 20rpx;
+  min-width: 240rpx;
+  background: #2a2b2e;
+  border-radius: 20rpx;
+  box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.4);
+  z-index: 1001;
+  padding: 12rpx 0;
+  display: flex;
+  flex-direction: column;
+}
+.operate-item {
+  padding: 24rpx 30rpx;
+  font-size: 28rpx;
+  color: #f5f5f5;
+}
+.operate-item-edit {
+  color: #25bd9d;
+}
+.operate-item-stop {
+  color: #d59b47;
+}
+.operate-item-delete {
+  color: #ce3e12;
+}
+.operate-item:active {
+  background: rgba(255, 255, 255, 0.05);
+}
+.operate-separator {
+  height: 1rpx;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 0 20rpx;
+}
+
+/* 主卡片结构（卡片背景+内容） */
+.card {
+  width: 722rpx;
+  height: 184rpx;
+  margin: 30rpx auto 0 auto;
+  background: rgba(37,189,157,0.7);
+  border-radius: 18rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding-left: 24rpx;
+}
+.card-tip { margin-top: 30rpx; }
+.card-content { margin-top: 30rpx; }
+.card-more { margin-top: 30rpx; }
+.card-tip-text,
+.card-content-text,
+.card-more-text {
+  font-size: 30rpx;
+  color: #454647;
+}
+
+/* 底部操作栏-按钮组（固定在底部导航栏上方） */
+.footer-bar {
+  position: fixed;
+  left: 0; 
+  bottom: -2rpx; /* 固定在底部，留出底部导航栏的空间（tabBar 高度约 98rpx） */
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 30rpx; /* 增加上下内边距，使按钮更美观 */
+  background-color: #1F2022; /* 添加背景色，避免内容透过按钮显示 */
+  box-sizing: border-box;
+  z-index: 100; /* 确保在内容之上，但在底部导航栏之下 */
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.1); /* 添加轻微阴影，增强视觉层次 */
+}
+.btn-primary {
+  width: 260rpx !important;
+  height: 80rpx;
+  background: transparent;
+  border: 2rpx solid #38856e;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-right: 18rpx;
+  filter: brightness(1.6); 
+}
+.btn-warning {
+  width: 260rpx !important;
+  height: 80rpx;
+  background: transparent;
+  border: 3rpx solid #D59B47;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-right: 18rpx;
+}
+.btn-delete {
+  height: 80rpx;
+  background: transparent;
+  border: 3rpx solid #ce3e12;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-label {
+  font-size: 26rpx;
+  font-weight: 500;
+}
+.btn-primary .btn-label,
+.btn-primary .btn-desc {
+  color: #38856e;
+}
+.btn-warning .btn-label,
+.btn-warning .btn-desc {
+  color: #D59B47;
+}
+.btn-delete .btn-label {
+  color: #D59B47;
+}
+.btn-desc {
+  font-size: 16rpx;
+  font-weight: 200;
+  line-height: 20rpx;
+}
+
+/* 只让“删除”按钮变窄，不影响其它按钮和样式，强力锁定宽度 */
+.btn-delete {
+  width: 70rpx !important;
+  min-width: 0 !important;
+  max-width: 100rpx !important;
+  flex: 0 0 70rpx !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box;
+}
+
+/* 遮布样式：绿色半透明盖住内容，只在未点击时出现，卡片内结构只需加一层这个 */
+.mask-cover {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(37, 189, 157); /* 绿色、半透明 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1f8b78;
+  font-size: 30rpx;
+  font-weight: 400;
+  border-radius: 18rpx;
+  z-index: 2;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* --- 参考taskDetail.wxss，以下为提示词和内容专用样式 --- */
+.hint-section {
+  width: 100%;
+  padding: 10rpx 30rpx;
+  box-sizing: border-box;
+}
+.hint-label {
+  font-family: 'Inter';
+  font-weight: 600;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #FFFFFF;
+  margin-bottom: 28rpx;
+  display: block;
+}
+.hint-content {
+  font-family: 'Inter';
+  font-weight: 400;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #BCB7B7;
+  display: block;
+}
+.memory-content-section {
+  width: 100%;
+  padding: 20rpx 30rpx;
+  box-sizing: border-box;
+}
+.content-label {
+  font-family: 'Inter';
+  font-weight: 400;
+  font-size: 26rpx;
+  line-height: 32rpx;
+  color: #C6C4C4;
+  margin-bottom: 20rpx;
+  display: block;
+}
+.content-card {
+  width: 100%;
+  background: #222325;
+  border-radius: 20rpx;
+  padding: 15rpx 16rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.card-text-content {
+  font-family: 'Inter';
+  font-weight: 400;
+  font-size: 34rpx;
+  line-height: 48rpx;
+  color: #FFFFFF;
+  word-wrap: break-word;
+  word-break: break-word;
+  white-space: pre-line;
+  text-indent: 0;
+  width: 100%;
+  flex: 0 0 auto;
+}
+.content-item {
+  margin-bottom: 30rpx; /* 每个内容模块之间的间隔 */
+}
+.content-safe-area {
+  width: 100%;
+  height: 220rpx; /* 增加预留空间（按钮高度80rpx + 间距），确保内容不会被底部固定按钮遮挡 */
+  flex-shrink: 0; /* 防止被压缩 */
+}
+
+/* 自定义可爱提示弹窗样式 */
+.custom-toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.custom-toast.toast-show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+
+.toast-content {
+  background:  transparent; /* 使用与页面遮布相同的青色，更柔和 */
+  border-radius: 32rpx;
+  padding: 40rpx 60rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 400rpx;
+  max-width: 600rpx;
+  box-sizing: border-box;
+}
+
+.toast-icon {
+  font-size: 80rpx;
+  line-height: 80rpx;
+  margin-bottom: 20rpx;
+  animation: bounce 0.6s ease-in-out;
+}
+
+.toast-text {
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #FFFFFF;
+  text-align: center;
+  line-height: 44rpx;
+  letter-spacing: 2rpx;
+}
+
+/* 弹窗出现动画 */
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20rpx);
+  }
+}
+
+/* 弹窗淡入淡出动画 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* 自定义可爱确认弹窗样式 */
+.custom-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.custom-modal.modal-show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  width: 600rpx;
+  background: #222325;
+  border-radius: 32rpx;
+  padding: 50rpx 40rpx 30rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: scale(0.8);
+  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  border: 2rpx solid rgba(37, 189, 157, 0.3);
+  box-shadow: 0 12rpx 48rpx rgba(0, 0, 0, 0.5);
+}
+
+.custom-modal.modal-show .modal-content {
+  transform: scale(1);
+}
+
+.modal-icon {
+  font-size: 100rpx;
+  line-height: 100rpx;
+  margin-bottom: 30rpx;
+  animation: bounce 0.6s ease-in-out;
+}
+
+.modal-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 30rpx;
+  text-align: center;
+  letter-spacing: 2rpx;
+}
+
+.modal-message {
+  font-size: 28rpx;
+  font-weight: 400;
+  color: #BCB7B7;
+  line-height: 44rpx;
+  text-align: center;
+  margin-bottom: 40rpx;
+  padding: 0 20rpx;
+  word-break: break-word;
+}
+
+.modal-buttons {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+  padding-top: 20rpx;
+}
+
+.modal-btn {
+  flex: 1;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 500;
+  border: none;
+  border-radius: 20rpx;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  position: relative;
+}
+
+.modal-btn::after {
+  border: none;
+}
+
+.modal-btn-cancel {
+  color: #A0A1A3;
+  margin-right: 20rpx;
+}
+
+.modal-btn-cancel:active {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.modal-btn-confirm {
+  color: rgba(37, 189, 157, 0.95);
+  background-color: rgba(37, 189, 157, 0.15);
+  margin-left: 20rpx;
+}
+
+.modal-btn-confirm:active {
+  background-color: rgba(37, 189, 157, 0.25);
+}
+
+.modal-btn-divider {
+  width: 1rpx;
+  height: 60rpx;
+  background-color: rgba(255, 255, 255, 0.1);
+  margin: 14rpx 0;
+}
+
+/* 空页面样式 */
+.empty-page-container {
+  position: absolute;
+  width: 100%;
+  background: #18191B;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 确保覆盖整个内容区域，相对于 review-root */
+  min-height: 100vh;
+  z-index: 1; /* 确保在内容之上 */
+}
+
+.empty-page-text {
+  width: 294rpx; /* 147px 转换为 rpx */
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 30rpx; /* 15px 转换为 rpx */
+  line-height: 36rpx; /* 18px 转换为 rpx */
+  color: #A0A1A3;
+  text-align: center;
+  /* 文字允许换行 */
+  white-space: normal;
+  word-break: break-all;
+}
+
+/* 签到覆盖层样式 */
+.checkin-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #18191B;
+  z-index: 1000; /* 确保在最上层，覆盖复习页面内容 */
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding-bottom: 120rpx; /* 底部留出空间避免被 tabBar 遮挡 */
+  box-sizing: border-box;
+}
+
+.checkin-overlay.show {
+  display: flex;
+}
+
+/* 签到覆盖层顶部状态栏 */
+.checkin-status-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #18191B;
+  z-index: 1001; /* 确保在签到内容之上 */
+  box-sizing: border-box;
+}
+
+.checkin-overlay-content {
+  width: 100%;
+  padding: 40rpx 30rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 顶部日期显示区域 */
+.checkin-top-date-section {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40rpx;
+}
+
+.checkin-date-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+
+
+
+/* 签到按钮区域 */
+.checkin-button-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30rpx;
+  margin-bottom: 50rpx;
+}
+
+/* 签到按钮 */
+.checkin-button {
+  width: 420rpx;
+  height: 110rpx;
+  background: linear-gradient(135deg, #1E967D 0%, #25BD9D 100%);
+  border-radius: 55rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 32rpx rgba(30, 150, 125, 0.4);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* 按钮点击动画效果 */
+.checkin-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.checkin-button:active::before {
+  width: 600rpx;
+  height: 600rpx;
+}
+
+.checkin-button:active {
+  transform: scale(0.96);
+  box-shadow: 0 6rpx 16rpx rgba(30, 150, 125, 0.5);
+}
+
+/* 已签到状态 */
+.checkin-button.checked-in {
+  background: #222325;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.3);
+  border: 2rpx solid rgba(30, 150, 125, 0.3);
+  cursor: default;
+}
+
+.checkin-button.checked-in:active {
+  transform: scale(1);
+}
+
+.checkin-button-text {
+  font-size: 42rpx;
+  color: #FFFFFF;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+  position: relative;
+  z-index: 1;
+}
+
+/* 签到提示 */
+.checkin-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.checkin-hint-text {
+  font-size: 30rpx;
+  color: #1E967D;
+  font-weight: 400;
+}
+/* 提示词输入框 */
+.input-field-hint {
+  font-weight: 400;
+  color: #BCB7B7;
+}
+/* 再签一次按钮 */
+.checkin-button-again {
+  width: 280rpx;
+  height: 80rpx;
+  background: linear-gradient(135deg, rgba(16, 161, 197, 0.2) 0%, rgba(16, 161, 197, 0.35) 100%);
+  border: 2rpx solid rgba(16, 161, 197, 0.6);
+  border-radius: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(16, 161, 197, 0.3);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* 再签一次按钮点击动画效果 */
+.checkin-button-again::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  transform: translate(-50%, -50%);
+  transition: width 0.5s, height 0.5s;
+}
+
+.checkin-button-again:active::before {
+  width: 400rpx;
+  height: 400rpx;
+}
+
+.checkin-button-again:active {
+  transform: scale(0.95);
+  box-shadow: 0 4rpx 12rpx rgba(16, 161, 197, 0.4);
+  background: linear-gradient(135deg, rgba(16, 161, 197, 0.3) 0%, rgba(16, 161, 197, 0.45) 100%);
+}
+
+/* 再签一次按钮加载中状态 */
+.checkin-button-again.checking {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.checkin-button-again.checking:active {
+  transform: scale(1);
+}
+
+.checkin-hint-text-again {
+  font-size: 32rpx;
+  color: #10a1c5;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+  position: relative;
+  z-index: 1;
+}
+
+/* 日历展示区域 */
+.checkin-calendar-section {
+  width: 100%;
+  background-color: #222325;
+  border-radius: 24rpx;
+  padding: 32rpx 24rpx;
+  margin-bottom: 40rpx;
+  box-sizing: border-box;
+}
+
+.checkin-calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+  padding: 0 20rpx;
+}
+
+.checkin-calendar-arrow-left,
+.checkin-calendar-arrow-right {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.checkin-calendar-arrow-left:active,
+.checkin-calendar-arrow-right:active {
+  transform: scale(0.9);
+  opacity: 0.7;
+}
+
+.checkin-calendar-title {
+  font-size: 36rpx;
+  color: #FFFFFF;
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+}
+
+/* 星期标题 */
+.checkin-calendar-weekdays {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+  padding: 0 8rpx;
+}
+
+.checkin-weekday-item {
+  flex: 1;
+  text-align: center;
+  font-size: 26rpx;
+  color: #9FA0A3;
+  font-weight: 400;
+}
+
+/* 日历日期网格 */
+.checkin-calendar-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.checkin-calendar-day {
+  width: calc(100% / 7);
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.checkin-calendar-day.empty {
+  visibility: hidden;
+}
+
+.checkin-day-number {
+  font-size: 28rpx;
+  color: #D6D6D8;
+  font-weight: 400;
+  position: relative;
+  z-index: 1;
+}
+
+/* 今天 */
+.checkin-calendar-day.today .checkin-day-number {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.checkin-calendar-day.today {
+  background: linear-gradient(135deg, rgba(30, 150, 125, 0.3) 0%, rgba(37, 189, 157, 0.3) 100%);
+  border-radius: 50%;
+  width: 68rpx;
+  height: 68rpx;
+}
+
+/* 已签到 */
+.checkin-calendar-day.checked-in .checkin-day-number {
+  color: #1E967D;
+  font-weight: 600;
+}
+
+.checkin-dot {
+  position: absolute;
+  bottom: 8rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8rpx;
+  height: 8rpx;
+  background-color: #1E967D;
+  border-radius: 50%;
+  z-index: 2;
+}
+
+/* 今天且已签到 */
+.checkin-calendar-day.today.checked-in {
+  background: linear-gradient(135deg, #1E967D 0%, #25BD9D 100%);
+}
+
+.checkin-calendar-day.today.checked-in .checkin-day-number {
+  color: #FFFFFF;
+}
+
+.checkin-calendar-day.today.checked-in .checkin-dot {
+  background-color: #FFFFFF;
+  width: 10rpx;
+  height: 10rpx;
+}
+
+/* AI 助手弹出框样式 */
+.ai-popup-overlay {
+  position: fixed;
+  top: 0rpx;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 10000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.ai-popup-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ai-popup-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ai-popup-overlay.show .ai-popup-content {
+  transform: translateY(0);
+}
+
+.ai-popup-main {
+  /* Rectangle 31 - 主容器 */
+  width: 732rpx; /* 366px * 2 */
+  max-height: 70vh; /* 限制最大高度，避免超出屏幕 */
+  background: #1F2022;
+  border-radius: 30rpx 30rpx 0 0; /* 顶部圆角，去掉底部圆角 */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx 30rpx;
+  box-sizing: border-box;
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.3);
+  margin-bottom: 0; /* 确保贴底 */
+  overflow-y: auto; /* 如果内容过多，允许滚动 */
+}
+
+.ai-popup-toggle {
+  /* Rectangle 35 - 切换按钮 */
+  position: absolute;
+  top: 30rpx;
+  right: 30rpx;
+  width: 146rpx; /* 73px * 2 */
+  height: 58rpx; /* 29px * 2 */
+  background: #FBFBF9;
+  border-radius: 60rpx; /* 30px * 2 */
+}
+
+.ckls{
+  color: #A0A1A3;
+  
+}
+.ai-popup-icon {
+  /* ai 1 - AI 图标容器 */
+  width: 282rpx; /* 141px * 2 */
+  height: 310rpx; /* 155px * 2 */
+  margin-top: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-icon-image {
+  width: 282rpx;
+  height: 310rpx;
+  transform: translateY(-60rpx) translateX(35rpx);
+}
+
+.ai-popup-input {
+  /* Rectangle 32, 34, 33 - 输入框通用样式 */
+  width: 418rpx; /* 209px * 2 */
+  height: 78rpx; /* 39px * 2 */
+  background: #FBFBF9;
+  border-radius: 20rpx; /* 10px * 2 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20rpx;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ai-popup-input:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+.ai-popup-input-text {
+  /* 帮我生成助记、看不懂思密达、针对该内容提问 文本样式 */
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 540;
+  font-size: 26rpx; /* 13px * 2 */
+  line-height: 32rpx; /* 16px * 2 */
+  color: #1F2022;
+  text-align: center;
+}
+
+.ai-popup-close {
+  /* Vector 19 - 关闭按钮 */
+  position: absolute;
+  top: 30rpx;
+  left: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ai-popup-close:active {
+  transform: scale(0.9);
+  opacity: 0.7;
+}
+
+.ai-popup-close-text {
+  /* 退下 文本样式 */
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 440;
+  font-size: 28rpx; /* 13px * 2 */
+  line-height: 32rpx; /* 16px * 2 */
+  color: #1F2022;
+  text-align: center;
+  display: inline-block;
+  transform: translateX(15rpx) translateY(-10rpx);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ai-popup-close-text:active {
+  transform: scale(0.95);
+  opacity: 0.8;
+}
+

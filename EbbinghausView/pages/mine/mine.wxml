@@ -1,0 +1,128 @@
+<!--我的页面 - 严格按照Figma设计还原-->
+<view class="mine-container">
+ <!-- 状态栏占位 -->
+<view class="status-bar" style="height: {{navBarHeight}}px; background-color: #18191B;">
+</view>
+
+  <!-- 用户信息区域 -->
+  <view class="user-info-section" >
+    <!-- 用户头像和基本信息 -->
+    <view class="user-basic-info" bindtap="onAvatarTap">
+      <view class="avatar-container" >
+        <image class="avatar" 
+               src="{{userInfo.avatarUrl}}" 
+               mode="aspectFill">
+        </image>
+      </view>
+      <view class="user-details">
+        <text class="nickname">{{userInfo.nickname}}</text>
+        <text class="signature">{{userInfo.signature}}</text>
+      </view>
+      <fui-icon name="arrowright" size="{{70}}" color="#a0a0a0" style="margin-top: 12rpx;"></fui-icon>
+    </view>
+    
+    <!-- 统计数据卡片 -->
+    <view class="stats-card">
+      <view class="stats-item">
+        <text class="stats-number">{{userStats.continuousDays}}</text>
+        <text class="stats-label">连续签到</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-number">{{userStats.totalDays}}</text>
+        <text class="stats-label">累计签到</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-number">{{userStats.totalHours}}</text>
+        <text class="stats-label">累计记忆小时</text>
+      </view>
+    </view>
+        <!-- 已规划记忆数 -->
+    <view class="menu-item">
+      <view class="menu-content">
+        <text class="menu-label">已规划记忆数</text>
+      </view>
+      <view class="menu-value-badge green">{{userStats.memoryPlanned}}</view>
+    </view>
+    <view class="divider-line" style="transform: translateY(10rpx);"></view>
+    
+    <!-- 今日需复习数 -->
+    <view class="menu-item">
+      <view class="menu-content">
+        <text class="menu-label" style="transform: translateY(-20rpx);">今日需复习数</text>
+      </view>
+      <view class="menu-value-badge green" style="transform: translateY(-20rpx);">{{userStats.todayReviewNumbers}}</view>
+    </view>
+    <view class="divider-line" style="transform: translateY(-10rpx);"></view>
+
+    <!-- 今日已记忆数 -->
+    <view class="menu-item" style="transform: translateY(-15rpx);">
+      <view class="menu-content">
+        <text class="menu-label" style="transform: translateY(-20rpx);">今日新规划数</text>
+      </view>
+      <view class="menu-value-badge green" style="transform: translateY(-20rpx);">{{userStats.todayMemoryNumbers}}</view>
+    </view>
+  </view>
+  
+  <view class="menu-fqt" style="transform: translateY(0rpx);">
+      <!-- 复习频率管理 -->
+      <view class="menu-item" bindtap="navigateToFrequencyManagement">
+      <view class="menu-content">
+        <text class="menu-label">复习频率管理</text>
+      </view>
+      <view class="menu-arrow" style="transform: translateX(-17rpx);">></view>
+    </view>
+    <view class="divider-line" style="transform: translateY(rpx);"></view>
+    
+    <!-- 权限管理 -->
+    <view class="menu-item" bindtap="navigateToPermissionManagement">
+      <view class="menu-content">
+        <text class="menu-label" style="transform: translateY(-20rpx);">内容管理</text>
+      </view>
+      <view class="menu-arrow" style="transform: translateY(-25rpx) translateX(-17rpx);">></view>
+    </view>
+    <view class="divider-line" style="transform: translateY(-10rpx);"></view>
+    
+    <!-- 复习模式管理 -->
+    <view class="menu-item" bindtap="navigateToReviewMode">
+      <view class="menu-content">
+        <text class="menu-label" style="transform: translateY(-35rpx);">复习模式管理</text>
+      </view>
+      <view class="menu-arrow" style="transform: translateY(-35rpx) translateX(-17rpx);">></view>
+    </view>
+  </view>
+
+  <!-- 功能菜单区域 -->
+  <view class="menu-section"  style="transform: translateY(0rpx);">
+    <view class="menu-item" bindtap="navigateToReminderService">
+      <view class="menu-content">
+        <text class="menu-label">提醒服务</text>
+      </view>
+      <view class="menu-arrow">></view>
+    </view>
+    <view class="divider-line" style="transform: translateY(10rpx);"></view>
+    <!-- 使用教程 -->
+    <view class="menu-item" bindtap="navigateToTutorial">
+      <view class="menu-content">
+        <text class="menu-label">使用教程</text>
+      </view>
+      <view class="menu-arrow">></view>
+    </view>
+    <view class="divider-line" style="transform: translateY(10rpx);"></view>
+    <!-- 反馈建议 -->
+    <button class="menu-item feedback-button" open-type="feedback">
+      <view class="menu-content">
+        <text class="menu-label" style="transform: translateY(-15rpx);">反馈建议</text>
+      </view>
+      <view class="menu-arrow" style="transform: translateY(-15rpx) translateX(-50rpx);">></view>
+    </button>
+    <!-- <view class="divider-line" style="transform: translateY(0rpx);"></view>
+    
+    <view class="menu-item coffee-item" bindtap="navigateToCoffee">
+      <view class="menu-content">
+        <text class="menu-label"  style="transform: translateY(-15rpx);">请作者喝杯coffee</text>
+      </view>
+      <view class="menu-arrow"  style="transform: translateY(-15rpx) translateX(-25rpx);">></view>
+    </view> -->
+  </view>
+  
+</view>

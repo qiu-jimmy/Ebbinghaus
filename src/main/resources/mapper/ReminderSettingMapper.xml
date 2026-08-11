@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.zoom.ebh.mapper.ReminderSettingMapper">
+
+    <resultMap id="ReminderSettingResultMap" type="cn.zoom.ebh.entity.ReminderSetting">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="isEnabled" column="is_enabled"/>
+        <result property="reminderTime" column="reminder_time"/>
+        <result property="reminderDays" column="reminder_days"/>
+        <result property="messageTemplate" column="message_template"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, is_enabled, reminder_time, reminder_days, message_template, created_at, updated_at
+    </sql>
+
+</mapper>
+
+
+

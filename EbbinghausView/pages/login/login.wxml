@@ -1,0 +1,20 @@
+<!--登录页面 - 严格按照Figma设计稿实现-->
+<view class="login-container">
+  <!-- Rectangle 28 - 背景容器 -->
+  <view class="background-rectangle"></view>
+  
+  <!-- login 1 - 登录图标 -->
+  <view class="login-icon">
+    <image src="/images/URL/login.png" class="login-image" mode="aspectFit"></image>
+  </view>
+  
+  <!-- image 1 - Memorize 品牌图标 -->
+  <view class="memorize-icon">
+    <image src="/images/URL/Memorize.png" class="memorize-image" mode="aspectFit"></image>
+  </view>
+  
+  <!-- Rectangle 29 - 微信一键登录按钮 -->
+  <view class="login-button" bindtap="handleWechatLogin">
+    <text class="login-text">微信一键登录</text>
+  </view>
+</view>

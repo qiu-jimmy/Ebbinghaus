@@ -1,0 +1,13 @@
+{
+  "usingComponents": {
+    "fui-icon": "/components/firstui/fui-icon/fui-icon"
+  },
+  "navigationBarTitleText": "修改昵称",
+  "navigationBarBackgroundColor": "#1D1F1E",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#1D1F1E",
+  "backgroundTextStyle": "light",
+  "navigationStyle": "custom"
+}
+
+

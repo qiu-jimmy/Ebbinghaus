@@ -1,0 +1,198 @@
+<!-- 添加记忆内容页面 -->
+<view class="container" style="padding-top: calc({{navBarHeight}}px + 20rpx);">
+  <!-- 顶部导航栏（固定，不随页面滚动） -->
+  <view class="status-bar" style="height: {{navBarHeight}}px;">
+    <view class="nav-container">
+      <!-- 返回按钮 -->
+      <view class="nav-back" bindtap="goBack">
+        <fui-icon name="arrowleft" size="50" color="#FAFCFB" style="transform: translateY(53rpx);"></fui-icon>
+      </view>
+
+      <!-- 标题 -->
+      <text class="nav-title">添加记忆内容</text>
+
+      <!-- 右侧空白占位 -->
+      <view class="nav-right"></view>
+    </view>
+  </view>
+
+  <!-- 页面内容区域 -->
+  <scroll-view class="content-container" scroll-y="true">
+    
+    <!-- 记忆信息卡片 -->
+    <view class="info-card">
+      <text class="card-label">记忆信息</text>
+      
+      <!-- 标题行 -->
+      <view class="info-row">
+        <text class="label">标题</text>
+        <textarea 
+          class="input-field textarea-field" 
+          placeholder="填写标题" 
+          placeholder-class="placeholder-text"
+          value="{{title}}"
+          bindinput="onTitleInput"
+          placeholder-style="transform: translateX(50rpx);"
+          maxlength="500"
+          auto-height
+          show-confirm-bar="{{false}}"
+        />
+      </view>
+      <view class="divider"></view>
+
+      <!-- 内容提示词行 -->
+      <view class="info-row">
+        <text class="label">提示词</text>
+        <textarea 
+          class="input-field input-field-hint textarea-field" 
+          placeholder="提示词将用来复习时主动回忆的提示" 
+          placeholder-class="placeholder-text"
+          value="{{contentPrompt}}"
+          bindinput="onContentPromptInput"
+          placeholder-style="transform: translateX(50rpx);"
+          maxlength="500"
+          auto-height
+          show-confirm-bar="{{false}}"
+        />
+      </view>
+      <view class="divider"></view>
+
+      <!-- 开始日期行 -->
+      <view class="info-row">
+        <text class="label">开始日期</text>
+        <picker mode="date" value="{{startDate}}" start="{{startDate}}" bindchange="onDateChange">
+          <view class="picker-container">
+            <view class="picker-text">{{startDate}}</view>
+            <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="transform: translateX(300rpx);"></fui-icon>
+          </view>
+        </picker>
+      </view>
+      <view class="divider"></view>
+
+      <!-- 选择曲线行 -->
+      <view class="info-row">
+        <text class="label">选择曲线</text>
+        <picker mode="selector" range="{{curveList}}" value="{{selectedCurveIndex}}" bindchange="onCurveChange">
+          <view class="picker-container">
+            <view class="picker-text">{{selectedCurve || '标准艾宾浩斯曲线'}}</view>
+            <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="position: absolute; right: 40rpx;"></fui-icon>
+          </view>
+        </picker>
+      </view>
+      <view class="divider"></view>
+
+      <!-- 选择分类行（仅从内容管理页面进入时显示） -->
+      <view class="info-row" wx:if="{{fromContentManage}}">
+        <text class="label">选择分类</text>
+        <picker mode="selector" range="{{categoryListNames}}" value="{{selectedCategoryIndex}}" bindchange="onCategoryChange">
+          <view class="picker-container">
+            <view class="picker-text">{{selectedCategoryName || '请选择分类'}}</view>
+            <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="position: absolute; right: 40rpx;"></fui-icon>
+          </view>
+        </picker>
+      </view>
+      <view class="divider" wx:if="{{fromContentManage}}"></view>
+
+      <!-- 今日是否需要推送复习行 -->
+      <view class="info-row">
+        <text class="labellast">今日是否需要推送复习</text>
+        <picker mode="selector" range="{{needReviewList}}" value="{{needReviewIndex}}" bindchange="onNeedReviewChange">
+          <view class="picker-container">
+            <view class="picker-textlast">{{needReviewText || '是'}}</view>
+            <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="transform: translateX(228rpx);"></fui-icon>
+          </view>
+        </picker>
+      </view>
+      
+    </view>
+
+    <!-- 记忆内容卡片 -->
+    <view class="content-card">
+      <text class="card-label">记忆内容</text>
+      
+      <!-- 内容模块区域 -->
+      <view class="content-area">
+        <!-- 显示已有模块 -->
+        <view wx:if="{{contentModules.length > 0}}" class="module-list">
+          <view class="module-item" wx:for="{{contentModules}}" wx:key="id" wx:for-index="index" wx:for-item="module">
+            <!-- 模块操作按钮组（固定在右上角） -->
+            <view class="module-actions">
+              <view class="action-btn up-btn" bindtap="moveModuleUp" data-index="{{index}}" wx:if="{{index > 0}}">
+                <text class="action-icon">↑</text>
+              </view>
+              <view class="action-btn down-btn" bindtap="moveModuleDown" data-index="{{index}}" wx:if="{{index < contentModules.length - 1}}">
+                <text class="action-icon">↓</text>
+              </view>
+              <view class="action-btn delete-btn" bindtap="deleteModule" data-index="{{index}}">
+                <text class="action-icon">×</text>
+              </view>
+            </view>
+            
+            <!-- 文本模块输入框 -->
+            <textarea 
+              wx:if="{{module.type === 'text'}}"
+              class="module-input" 
+              placeholder="在此输入记忆内容..." 
+              placeholder-class="module-placeholder"
+              value="{{module.content}}"
+              data-index="{{index}}"
+              bindinput="onModuleInput"
+              auto-height
+              maxlength="500"
+            />
+            
+            <!-- 图片模块 -->
+            <view wx:if="{{module.type === 'image'}}" class="module-image-container">
+              <image 
+                class="module-image" 
+                src="{{module.imageUrl}}" 
+                mode="widthFix"
+                bindtap="previewImage"
+                data-url="{{module.imageUrl}}"
+                data-urls="{{[module.imageUrl]}}"
+              />
+            </view>
+            
+            <!-- 模块编号 -->
+            <view class="module-number">模块{{index + 1}}</view>
+          </view>
+        </view>
+        
+        <!-- 空状态提示 -->
+        <view wx:else>
+          <text class="placeholder-content">点击下方“添加模块”按钮添加内容模块</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部区域 -->
+    <view class="bottom-section">
+      
+      <!-- 添加模块 -->
+      <view class="add-module" bindtap="addModule">
+        <text class="add-module-text">添加模块</text>
+      </view>
+
+      <!-- 图片列表 -->
+      <view class="images-container" wx:if="{{images.length > 0}}">
+        <view class="image-item" wx:for="{{images}}" wx:key="index" wx:for-item="image">
+          <image class="preview-image" src="{{image}}" mode="aspectFill" bindtap="previewImage" data-url="{{image}}" data-urls="{{images}}"></image>
+          <view class="delete-btn" bindtap="deleteImage" data-index="{{index}}">
+            <text class="delete-icon">×</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 添加图片按钮 -->
+      <view class="add-image" bindtap="addImage">
+        <text class="add-image-text">添加图片</text>
+      </view>
+
+      <!-- 保存按钮 -->
+      <view class="save-btn" bindtap="saveMemory">
+        <text class="save-btn-text">保存</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>
+

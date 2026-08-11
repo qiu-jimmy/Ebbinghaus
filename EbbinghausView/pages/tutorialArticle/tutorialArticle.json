@@ -1,0 +1,11 @@
+{
+  "usingComponents": {
+    "fui-icon": "/components/firstui/fui-icon/fui-icon"
+  },
+  "navigationBarTitleText": "使用教程",
+  "navigationBarBackgroundColor": "#1F2022",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#1F2022",
+  "disableScroll": true
+}
+

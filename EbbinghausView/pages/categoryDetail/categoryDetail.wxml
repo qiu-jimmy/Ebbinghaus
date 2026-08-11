@@ -1,0 +1,77 @@
+<!-- 分类详情页面（严格按 Figma 视觉还原，使用 rpx 响应式单位） -->
+<!-- 顶部导航栏高度由 navBarHeight 动态控制，避免硬编码 -->
+<view class="category-root" style="padding-top: {{navBarHeight}}px;">
+
+  <!-- 状态栏（导航栏容器） -->
+  <view class="status-bar" style="height: {{navBarHeight}}px;">
+    <view class="nav-container" style="transform: translateY(90rpx);">
+      <!-- 返回按钮 -->
+      <view class="nav-back" bindtap="goBack">
+        <fui-icon name="arrowleft" size="50" color="#A0A1A3" bindtap="goBack" style="transform: translateY(10rpx);"></fui-icon>
+      </view>
+
+      <!-- 中间标题（分类名称） -->
+      <view class="nav-title">{{categoryName}}</view>
+
+      <!-- 右侧操作：预览 / 添加（视觉样式按设计稿为绿色文字） -->
+      <view class="nav-actions" wx:if="{{!fromPlanDetail}}">
+        <text class="nav-action add" style="transform: translateX(-60rpx);" bindtap="onAddTap">添加分类</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 页面主体内容区域 -->
+  <view class="content-wrapper">
+    <!-- 分类名称（大） -->
+    <view class="category-title">{{categoryName}}</view>
+    
+    <!-- 分类说明（若无显示占位） -->
+    <view class="category-desc">{{categoryDetails || '暂无描述'}}</view>
+
+    <!-- 用户信息与徽章 -->
+      <view class="user-row">
+      <view class="badge-box">
+        <view class="kb-count-text">★</view>
+        <view class="badge-icon">{{collectionNum}}</view>
+      </view>
+      <view class="user-name" wx:if="{{!fromPlanDetail}}">{{categoryUserName || '未知用户'}}</view>
+    </view>
+
+    <!-- 分隔线 -->
+    <view class="divider" style="width: 1000rpx; transform: translateX(-10rpx);"></view>
+
+    <!-- 列表区：按 Figma 分块显示若干内容标题 -->
+    <view class="section" wx:for="{{sections}}" wx:for-item="sec" wx:key="index">
+      <view class="section-row" bindtap="onSectionRowTap" data-index="{{index}}">
+        <text class="section-title">{{sec.title}}</text>
+        <fui-icon name="arrowright" size="45" color="#A0A1A3" bindtap="goBack" style="transform: translateY(10rpx);"></fui-icon>
+      </view>
+      <view class="section-divider"></view>
+    </view>
+
+    <!-- 内容底部安全区，避免被 TabBar 遮挡 -->
+    <view class="content-safe-area"></view>
+  </view>
+  
+<!-- 核心：添加position: fixed，用top/bottom/left/right定位，替代transform平移 -->
+<view style="position: absolute; /* 相对于父容器定位 */ right: 50rpx; top: 250rpx; z-index: 999;">
+    <fui-icon name="arrowright" size="80" color="#A0A1A3" bindtap="goToEditCategory" wx:if="{{fromPlanDetail}}"></fui-icon>
+  </view>
+  <!-- <view style="transform: translateX(650rpx) translateY(-320rpx);">
+  <fui-icon name="arrowright"  size="80" color="#A0A1A3" bindtap="" style="transform: translateX(100rpx);" wx:if="{{fromPlanDetail}}"></fui-icon>
+  </view> -->
+</view>
+
+<!-- 自定义添加分类确认框（与整体配色一致） -->
+<view wx:if="{{showAddCategoryModal}}" class="add-category-modal-overlay">
+  <view class="add-category-modal">
+    <view class="add-category-title">添加分类</view>
+    <view class="add-category-content">确定要添加这个分类吗？</view>
+    <view class="add-category-actions">
+      <view class="add-category-btn cancel" bindtap="onCancelAddCategory">取消</view>
+      <view class="add-category-btn confirm" bindtap="onConfirmAddCategory">确定</view>
+    </view>
+  </view>
+</view>
+
+

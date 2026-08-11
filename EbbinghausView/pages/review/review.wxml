@@ -1,0 +1,240 @@
+<!-- 复习页面主结构，顶部导航栏固定 -->
+<!-- 自定义可爱提示弹窗 -->
+<view class="custom-toast {{toastShow ? 'toast-show' : ''}}" wx:if="{{toastShow && reviewMode === 'single'}}">
+  <view class="toast-content">
+    <view class="toast-icon">❤️</view>
+    <view class="toast-text">{{toastMessage}}</view>
+  </view>
+</view>
+
+<!-- 自定义可爱确认弹窗 -->
+<view class="custom-modal {{modalShow ? 'modal-show' : ''}}" wx:if="{{modalShow}}" catchtap="onModalMaskTap">
+  <view class="modal-content" catchtap="stopPropagation">
+    <view class="modal-icon">🤔</view>
+    <view class="modal-title">提示</view>
+    <view class="modal-message">你确定不在复习该内容吗？（内容不会被删除，但不会在安排复习，可在我的页面内容管理里修改状态）</view>
+    <view class="modal-buttons">
+      <button class="modal-btn modal-btn-cancel" bindtap="onModalCancel">取消</button>
+      <view class="modal-btn-divider"></view>
+      <button class="modal-btn modal-btn-confirm" bindtap="onModalConfirm">确定</button>
+    </view>
+  </view>
+</view>
+
+<view class="review-root" style="padding-top: {{showEmptyPage ? 0 : navBarHeight}}px;">
+  <!-- 顶部导航栏（固定）- 只在有内容时显示 -->
+  <view class="status-bar" style="height: {{navBarHeight}}px;" wx:if="{{!showEmptyPage}}">
+    <!-- 导航栏内容容器：统一控制内部元素布局 -->
+    <view class="nav-container">
+      <!-- 返回按钮 -->
+      <view class="nav-back" bindtap="goBack" wx:if="{{reviewMode === 'single'}}">
+        <fui-icon name="arrowleft" size="55" color="#FAFCFB" style="transform: translateX(30rpx) translateY(98rpx);"></fui-icon>
+      </view>
+      <!-- 复习标题：自动显示后端数据 -->
+      <view class="nav-title" style="font-size: {{titleFontSize}}rpx;"><!--{{reviewTitle}}--></view>
+      <!-- 计时器显示（点击可隐藏/显示） -->
+      <view class="nav-timer" bindtap="toggleTimer">
+        <view wx:if="{{timerVisible}}">{{timerText}}</view>
+        <view wx:else class="timer-placeholder"></view>
+      </view>
+
+    </view>
+  </view>
+
+  <!-- 空页面：当没有记忆内容时显示 -->
+  <view class="empty-page-container" wx:if="{{showEmptyPage}}" bindtap="navigateToPlan">
+    <view class="empty-page-text">你当前还没有任务呢快去添加任务叭~</view>
+  </view>
+
+  <!-- 正常复习内容：当有数据时显示 -->
+  <block wx:if="{{!showEmptyPage}}">
+    <!-- 复习进度信息（全部由后端数据驱动） -->
+    <view class="progress-info">
+      已复习{{reviewCurrentStage}}次 内容复习进度{{reviewCurrentStage}}/{{reviewTotalStages}} 今日复习总进度 {{completedCount}}/{{originalReviewCount}}
+    <!-- <image src="https://recall-qzm.oss-cn-beijing.aliyuncs.com/ai_icon.png" style="height: 50rpx; width: 50rpx; transform: translateX(120rpx) translateY(-10rpx); position: relative; z-index: 9999;" bindtap="showAIPopup"></image> -->
+
+      <!-- 操作菜单入口 -->
+      <view class="nav-operate-entry">
+        <fui-icon bindtap="toggleOperateMenu" name="operate" color="#919294" size="{{40}}" style="transform: translateX(50rpx) translateY(-10rpx);" fontWeight="bold"></fui-icon>
+      </view>
+    </view>
+    <view wx:if="{{showOperateMenu}}">
+      <view class="operate-mask" catchtap="hideOperateMenu"></view>
+      <view class="operate-panel" style="top: {{navBarHeight + 40}}px;">
+        <view class="operate-item operate-item-edit" bindtap="onOperateEdit">编辑内容</view>
+        <view class="operate-separator"></view>
+        <view class="operate-item operate-item-stop" bindtap="onOperateStopReview">停止复习</view>
+        <view class="operate-separator"></view>
+        <view class="operate-item operate-item-delete" bindtap="onOperateDeleteContent">删除内容</view>
+      </view>
+    </view>
+    <view class="progress-info"></view>
+    <view class="divider-line"></view>
+
+    <!-- 提示词部分：@taskDetail 卡片样式+遮布 -->
+    <view class="hint-section">
+      <view class="hint-label">标题</view>
+      <view 
+        class="content-card"
+        style="position:relative;"
+        bindlongpress="onResetTipMask"
+      >
+        <!-- 始终渲染提示词文本，让遮布高度随内容自适应 -->
+        <view class="hint-content" style="color: #FFFFFF;">{{reviewTitle}}</view>
+
+      </view>
+    </view>
+    <!-- 提示词部分：@taskDetail 卡片样式+遮布 -->
+    <view class="hint-section">
+      <view class="hint-label">提示词</view>
+      <view 
+        class="content-card"
+        style="position:relative;"
+        bindlongpress="onResetTipMask"
+      >
+        <!-- 始终渲染提示词文本，让遮布高度随内容自适应 -->
+        <view class="hint-content">{{reviewHint}}</view>
+        <view class="mask-cover" wx:if="{{maskTipShow}}" catchtap="onShowTip">
+          点击显示提示词
+        </view>
+      </view>
+    </view>
+    <view class="memory-content-section">
+      <view class="hint-label">内容</view>
+      <view class="content-card">
+        <block wx:for="{{reviewContentArr}}" wx:key="index">
+          <view class="content-item" style="position:relative;" data-idx="{{index}}" bindlongpress="onResetContentMask">
+            <!-- 始终渲染真实内容，遮布只作为覆盖层，保证高度自适应 -->
+            <image wx:if="{{item.type==='img'}}" src="{{item.value}}" mode="widthFix" class="card-image-content" data-src="{{item.value}}" bindtap="onPreviewImage"/>
+            <view wx:elif="{{item.type==='text'}}" class="card-text-content"><rich-text nodes="{{item.html}}"></rich-text></view>
+            <!-- 遮布：仅控制是否覆盖显示，不隐藏真实内容，确保高度跟随内容 -->
+            <view class="mask-cover" wx:if="{{maskContentShowArr[index]}}" catchtap="onShowContent" data-idx="{{index}}">
+              点击显示内容
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 内容底部安全占位，避免被固定按钮遮挡 -->
+    <view class="content-safe-area"></view>
+
+    <!-- 底部操作栏，3 个主按钮，1 个删除按钮 -->
+    <view class="footer-bar">
+      <button class="btn-primary" bindtap="onRemember">
+        <view class="btn-label">记得</view>
+        <view class="btn-desc" wx:if="{{reviewMode === 'single'}}">进入下一个阶段</view>
+      </button>
+      <button class="btn-warning" bindtap="onUnRemember">
+        <view class="btn-label">模糊/不记得</view>
+        <view class="btn-desc" wx:if="{{reviewMode === 'single'}}">明天再背一遍</view>
+      </button>
+      <button class="btn-delete" bindtap="onDeleteReview">
+        <fui-icon name="delete" size="{{37}}" color="#ce3e12"></fui-icon>
+      </button>
+    </view>
+  </block>
+</view>
+
+<!-- AI 助手弹出框 -->
+<view class="ai-popup-overlay {{showAIPopup ? 'show' : ''}}" wx:if="{{showAIPopup}}" catchtap="hideAIPopup">
+  <view class="ai-popup-content" catchtap="stopPropagation">
+  
+    <!-- Rectangle 31 - 主容器 -->
+    <view class="ai-popup-main">
+    <view bindtap="openChatHistory">
+      <text class="ckls">查看历史</text>
+    </view>
+      <!-- Rectangle 35 - 切换按钮 -->
+      <view class="ai-popup-toggle" bindtap="hideAIPopup">
+        <fui-icon name="arrowdown" size="55" color="#1F2022" style="transform: translateX(0rpx) translateY(0rpx);"></fui-icon>
+        <text class="ai-popup-close-text">退下</text>
+      </view>
+
+      <!-- ai 1 - AI 图标 -->
+      <view class="ai-popup-icon">
+        <image src="https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/ai.png" mode="aspectFit" class="ai-icon-image"></image>
+      </view>
+
+      <!-- Rectangle 32 - 第一个输入框 -->
+      <view class="ai-popup-input ai-popup-input-1" bindtap="onGenerateMnemonic">
+        <text class="ai-popup-input-text">帮我生成助记</text>
+      </view>
+
+      <!-- Rectangle 34 - 第二个输入框 -->
+      <view class="ai-popup-input ai-popup-input-2" bindtap="onConfusedQuestion">
+        <text class="ai-popup-input-text">看不懂思密达</text>
+      </view>
+
+      <!-- Rectangle 33 - 第三个输入框 -->
+      <view class="ai-popup-input ai-popup-input-3" bindtap="onContentQuestion">
+        <text class="ai-popup-input-text">针对该内容提问</text>
+      </view>
+
+      <!-- Vector 19 - 关闭箭头 -->
+      <view class="ai-popup-close">
+        
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 签到覆盖层：当复习计划为空且有记忆内容时显示 -->
+<view class="checkin-overlay {{showCheckinOverlay ? 'show' : ''}}" wx:if="{{showCheckinOverlay}}">
+  <!-- 顶部导航栏 -->
+  <view class="checkin-status-bar" style="height: {{navBarHeight}}px;"></view>
+  <view class="checkin-overlay-content" style="padding-top: {{navBarHeight}}px;">
+
+
+    <!-- 日历展示区域 -->
+    <view class="checkin-calendar-section">
+      <view class="checkin-calendar-header">
+        <view class="checkin-calendar-arrow-left" bindtap="checkinPrevMonth">
+          <fui-icon name="arrowleft" size="40" color="#D6D6D8"></fui-icon>
+        </view>
+        <text class="checkin-calendar-title">{{checkinCalendarYear}}年{{checkinCalendarMonth}}月</text>
+        <view class="checkin-calendar-arrow-right" bindtap="checkinNextMonth">
+          <fui-icon name="arrowright" size="40" color="#D6D6D8"></fui-icon>
+        </view>
+      </view>
+      
+      <!-- 星期标题 -->
+      <view class="checkin-calendar-weekdays">
+        <view class="checkin-weekday-item">日</view>
+        <view class="checkin-weekday-item">一</view>
+        <view class="checkin-weekday-item">二</view>
+        <view class="checkin-weekday-item">三</view>
+        <view class="checkin-weekday-item">四</view>
+        <view class="checkin-weekday-item">五</view>
+        <view class="checkin-weekday-item">六</view>
+      </view>
+      
+      <!-- 日历日期网格 -->
+      <view class="checkin-calendar-grid">
+        <view 
+          class="checkin-calendar-day {{item.isToday ? 'today' : ''}} {{item.isCheckedIn ? 'checked-in' : ''}} {{item.isEmpty ? 'empty' : ''}}"
+          wx:for="{{checkinCalendarDays}}" 
+          wx:key="index"
+          wx:for-item="item"
+          wx:for-index="dayIndex">
+          <text class="checkin-day-number">{{item.day}}</text>
+          <view class="checkin-dot" wx:if="{{item.isCheckedIn && !item.isEmpty}}"></view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 签到按钮区域 -->
+    <view class="checkin-button-section">
+      <view class="checkin-button {{checkinIsCheckedIn ? 'checked-in' : ''}}" bindtap="onCheckinCheckIn">
+        <text class="checkin-button-text">{{checkinIsCheckedIn ? '已签到' : '签到'}}</text>
+      </view>
+        <view class="checin {{isCheckingIn ? 'checking' : ''}}" wx:if="{{checkinIsCheckedIn}}" bindtap="onCheckInAgain">
+          <text class="checkin-hint-text-again">再签一次</text>
+        </view>
+      <view class="checkin-hint" wx:if="{{checkinIsCheckedIn}}">
+        <text class="checkin-hint-text">今日已完成签到 ✨</text>
+      </view>
+      <view class="input-field-hint">tips：只有签到才会记录你的学习时间哦~</view>
+    </view>
+  </view>
+</view>

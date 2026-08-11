@@ -1,0 +1,240 @@
+/* 我的资料页面样式 - 严格按照Figma设计还原 */
+.status-bar {
+  background-color: #1D1F1E;
+  width: 100%;
+  /* 高度由JS动态设置，确保不被状态栏遮挡 */
+}
+
+/* 页面容器 */
+.profile-container {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #1D1F1E; /* 严格按照Figma设计 */
+}
+
+/* 返回按钮 */
+.nav-back {
+  width: 32rpx;
+  height: 45rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.back-icon {
+  font-size: 40rpx;
+  color: #FFFFFF;
+  font-weight: bold;
+}
+
+/* 导航标题 */
+.nav-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 36rpx;
+  line-height: 48rpx;
+  color: #FEFFFF;
+  top: 100rpx;
+}
+
+/* 用户信息容器 */
+.user-info-container {
+  width: 100%;
+  background-color: #222325; /* Rectangle 2 */
+  position: relative;
+  margin-top: 0;
+}
+
+/* 信息项 */
+.info-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32rpx;
+  height: 135rpx;
+  border-bottom: 2rpx solid #2F3032; /* Vector 2 */
+}
+
+/* 信息标签 */
+.info-label {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 32rpx;
+  line-height: 38rpx;
+  color: #FFFFFF;
+}
+
+/* 信息内容容器 */
+.info-content {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+/* 信息值 */
+.info-value {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 32rpx;
+  line-height: 38rpx;
+  color: #D7D8DA; /* 昵称等文字颜色 */
+}
+
+/* 头像图片 */
+.avatar-img {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 16rpx;
+}
+
+/* 头像占位符 */
+.avatar-placeholder {
+  width: 112rpx;
+  height: 112rpx;
+  background-color: #D9D9D9; /* Rectangle 3 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+}
+
+/* 头像文字 */
+.avatar-text {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 28rpx;
+  line-height: 38rpx;
+  color: #000000;
+}
+
+/* 箭头 */
+.arrow {
+  font-size: 35rpx;
+  color: #6F7072; /* Vector 3, 4, 5, 6 */
+  width: 22rpx;
+  height: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 头像预览遮罩层 */
+.avatar-preview-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.85);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 头像预览容器 */
+.avatar-preview-container {
+  width: 90%;
+  max-width: 600rpx;
+  background-color: #222325;
+  border-radius: 24rpx;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 预览头部 */
+.avatar-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx;
+  border-bottom: 2rpx solid #2F3032;
+}
+
+.preview-title {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 36rpx;
+  color: #FEFFFF;
+}
+
+.preview-close {
+  font-size: 40rpx;
+  color: #D7D8DA;
+  cursor: pointer;
+  padding: 8rpx;
+}
+
+/* 预览内容 */
+.avatar-preview-content {
+  padding: 64rpx 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400rpx;
+}
+
+/* 预览头像 */
+.preview-avatar {
+  max-width: 100%;
+  max-height: 600rpx;
+  border-radius: 16rpx;
+}
+
+/* 预览头像占位符 */
+.preview-avatar-placeholder {
+  width: 300rpx;
+  height: 300rpx;
+  background-color: #2F3032;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+}
+
+.preview-avatar-text {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 28rpx;
+  color: #6F7072;
+}
+
+/* 预览底部 */
+.avatar-preview-footer {
+  padding: 32rpx;
+  border-top: 2rpx solid #2F3032;
+}
+
+/* 修改头像按钮 */
+.change-avatar-btn {
+  width: 100%;
+  height: 88rpx;
+  background: #1E967D;
+  border-radius: 15rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #FFFFFF;
+  border: none;
+  box-shadow: 0 8rpx 24rpx rgba(102, 126, 234, 0.3);
+}
+
+.change-avatar-btn::after {
+  border: none;
+}
+
+.change-avatar-btn:active {
+  opacity: 0.8;
+}

@@ -1,0 +1,201 @@
+/* 登录页面样式 - 严格按照Figma设计稿实现 */
+
+/* 页面容器 */
+.login-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 1834rpx;
+  background: #18191B;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Rectangle 28 - 背景矩形 */
+.background-rectangle {
+  position: absolute;
+  width: 824rpx;
+  height: 1834rpx;
+  background: #18191B;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* login 1 - 登录图标容器 */
+.login-icon {
+  position: absolute;
+  width: 304rpx;
+  height: 344rpx;
+  top: 140rpx;
+  left: 55%;
+  margin-top: 90rpx; /* 新增：往下移动50px，值越大移得越远 */
+
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 登录图标图片 */
+.login-image {
+  width: 100%;
+  height: 100%;
+  background: url('/images/URL/login.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* image 1 - Memorize 品牌图标容器 */
+.memorize-icon {
+  position: absolute;
+  width: 458rpx;
+  height: 150rpx;
+  top: 506rpx;
+  margin-top: 80rpx; /* 新增：往下移动50px，值越大移得越远 */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Memorize 品牌图标图片 */
+.memorize-image {
+  width: 100%;
+  height: 100%;
+  background: url('/images/URL/Memorize.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* Rectangle 29 - 登录按钮 */
+.login-button {
+  position: absolute;
+  width: 668rpx;
+  height: 100rpx;
+  background: #1E967D;
+  border-radius: 14rpx;
+  bottom: 400rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* 按钮悬停效果 */
+.login-button:hover {
+  background: #1a7d6a;
+  transform: translateX(-50%) translateY(-4rpx);
+  box-shadow: 0 8rpx 24rpx rgba(30, 150, 125, 0.3);
+}
+
+/* 按钮按下效果 */
+.login-button:active {
+  transform: translateX(-50%) translateY(0);
+  box-shadow: 0 4rpx 12rpx rgba(30, 150, 125, 0.2);
+}
+
+/* 微信一键登录文字 */
+.login-text {
+  position: absolute;
+  width: 240rpx;
+  height: 48rpx;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 40rpx;
+  line-height: 48rpx;
+  color: #FFFFFF;
+  text-align: center;
+}
+
+/* 响应式设计 - 小屏设备 (≤ 375px) */
+@media screen and (max-width: 750rpx) {
+  .background-rectangle {
+    width: 100%;
+    height: 100vh;
+  }
+  
+  .login-icon {
+    width: 240rpx;
+    height: 272rpx;
+    top: 100rpx;
+  }
+  
+  .memorize-icon {
+    width: 360rpx;
+    height: 118rpx;
+    top: 400rpx;
+  }
+  
+  .login-button {
+    width: 560rpx;
+    height: 90rpx;
+    bottom: 300rpx;
+  }
+  
+  .login-text {
+    font-size: 36rpx;
+    line-height: 44rpx;
+  }
+}
+
+/* 响应式设计 - 中屏设备 (376px - 413px) */
+@media screen and (min-width: 752rpx) and (max-width: 826rpx) {
+  .background-rectangle {
+    width: 100%;
+    height: 100vh;
+  }
+  
+  .login-icon {
+    width: 280rpx;
+    height: 316rpx;
+    top: 120rpx;
+  }
+  
+  .memorize-icon {
+    width: 400rpx;
+    height: 132rpx;
+    top: 460rpx;
+  }
+  
+  .login-button {
+    width: 600rpx;
+    height: 96rpx;
+    bottom: 360rpx;
+  }
+}
+
+/* 响应式设计 - 大屏设备 (≥ 414px) */
+@media screen and (min-width: 828rpx) {
+  .background-rectangle {
+    width: 824rpx;
+    height: 1834rpx;
+  }
+  
+  .login-icon {
+    width: 304rpx;
+    height: 344rpx;
+    top: 140rpx;
+  }
+  
+  .memorize-icon {
+    width: 458rpx;
+    height: 150rpx;
+    top: 506rpx;
+  }
+  
+  .login-button {
+    width: 668rpx;
+    height: 100rpx;
+    bottom: 400rpx;
+  }
+}

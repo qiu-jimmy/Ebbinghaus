@@ -1,0 +1,35 @@
+<!-- 复习频率管理页面 - 严格按照Figma设计还原 -->
+<view class="frequency-container">
+  <!-- 顶部导航栏 -->
+  <view class="status-bar" style="height: {{navBarHeight}}px; background-color: #18191B;">
+    <view class="nav-back" bindtap="goBack">
+      <fui-icon name="arrowleft" size="{{60}}" color="#FAFCFB" style="transform: translateX(30rpx) translateY(100rpx);"></fui-icon>
+    </view>
+    <view class="nav-title">复习频率管理</view>
+  </view>
+
+  <!-- 曲线说明区域 -->
+  <view class="curve-description-section">
+    <view class="description-card">
+        <text class="section-title">曲线说明</text>
+        <image class="curve-image" src="/images/URL/curve.png" mode="aspectFit" bindtap="previewImage"></image>
+    </view>
+  </view>
+
+  <!-- 曲线选择区域 -->
+  <view class="curve-selection-section">
+    <!-- 使用循环展示所有曲线列表 -->
+    <view wx:for="{{curvesList}}" wx:key="id" wx:for-item="curve" wx:for-index="curveIndex" class="curve-card" bindtap="onCurveCardClick" data-curve="{{curve}}">
+      <text class="curve-title">{{curve.name}}</text>
+      <text class="curve-description">{{curve.intervalTime}}</text>
+      <text class="curve-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 悬浮添加按钮 - 固定位置 -->
+  <view class="floating-add-btn" bindtap="onAddCurveClick">
+    <view class="add-btn-icon">+</view>
+  </view>
+
+</view>
+

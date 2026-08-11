@@ -1,0 +1,541 @@
+/* 编辑曲线页面样式 - 严格按照Figma设计，使用rpx单位 */
+page {
+  background-color: #1D1F1E;
+}
+
+/* 页面容器 */
+.edit-curve-container {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #1D1F1E;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 顶部导航栏 */
+.status-bar {
+  width: 100%;
+  background-color: #18191B;
+  height: 118rpx; /* 59px -> 118rpx */
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 返回按钮 */
+.nav-back {
+  width: 32rpx; /* 16px -> 32rpx */
+  height: 45rpx; /* 22.5px -> 45rpx */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 46rpx; /* 23px -> 46rpx */
+  margin-top: 38rpx; /* 19px -> 38rpx */
+  transform: translateY(30rpx);
+}
+
+/* 导航标题 */
+.nav-title {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 36rpx; /* 20px -> 40rpx */
+  line-height: 48rpx; /* 24px -> 48rpx */
+  color: #FFFFFF;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) translateY(30rpx);
+  margin-top: 34rpx; /* 17px -> 34rpx */
+}
+
+/* 删除按钮 */
+.nav-delete {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 28rpx;
+  line-height: 48rpx;
+  color: #C70401; /* 严格按照Figma设计 */
+  position: absolute;
+  right: 224rpx; /* 在保存按钮左侧 */
+  margin-top: 34rpx;
+  transform: translateY(30rpx);
+}
+
+/* 保存按钮 */
+.nav-save {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 28rpx;
+  line-height: 48rpx;
+  color: #1E967D; /* 严格按照Figma设计 */
+  position: absolute;
+  right: 106rpx;
+  margin-top: 36rpx;
+  transform: translateY(30rpx);
+}
+
+/* 主要内容区域 */
+.content-section {
+  width: 100%;
+  padding: 0;
+  padding-bottom: 100rpx; /* 底部留出空间 */
+}
+
+/* 曲线名称卡片 */
+.curve-name-card {
+  width: 750rpx; /* 412px -> 824rpx */
+  height: 105rpx; /* 69px -> 138rpx */
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), linear-gradient(0deg, #303235, #303235), #1E967D;
+  border-radius: 30rpx; /* 30px -> 60rpx */
+  margin: 0 auto;
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 0 46rpx; /* 0 23px */
+  box-sizing: border-box;
+}
+
+/* 名称标签 */
+.name-label {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 550;
+  font-size: 35rpx; /* 20px -> 40rpx */
+  line-height: 48rpx; /* 24px -> 48rpx */
+  color: #1E967D;
+}
+
+/* 名称输入框 */
+.name-input {
+  flex: 1;
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 30rpx; /* 20px -> 40rpx */
+  line-height: 48rpx; /* 24px -> 48rpx */
+  color: #FFFFFF;
+  margin-left: 48rpx; /* 206px - 103px - 46rpx -> 调整间距 */
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.name-input::placeholder {
+  color: #D7D8DA;
+}
+
+/* 节点列表容器 */
+.nodes-container {
+  width: 100%;
+  padding: 40rpx 46rpx;
+  box-sizing: border-box;
+}
+
+/* 节点项 */
+.node-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 40rpx;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+/* 时间轴连接线 */
+.node-connector {
+  position: absolute;
+  left: 30rpx;
+  top: 40rpx;
+  width: 3rpx;
+  height: calc(100% + 40rpx);
+  background: linear-gradient(180deg, #1E967D 0%, rgba(30, 150, 125, 0.3) 100%);
+  border-radius: 2rpx;
+}
+
+/* 最后一个节点的连接线不需要显示 */
+.node-item:last-child .node-connector {
+  display: none;
+}
+
+/* 节点圆点 - 带外圈和内点 */
+.node-dot {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1E967D 0%, rgba(30, 150, 125, 0.3) 70%);
+  margin-right: 28rpx;
+  margin-top: 8rpx;
+  flex-shrink: 0;
+  position: relative;
+  box-shadow: 0 0 20rpx rgba(30, 150, 125, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 节点圆点内部圆 */
+.node-dot::after {
+  content: '';
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 8rpx rgba(30, 150, 125, 0.6);
+}
+
+/* 固定节点样式 - 初始节点特殊效果 */
+.node-fixed .node-dot {
+  background: radial-gradient(circle, #4CAF50 0%, rgba(76, 175, 80, 0.3) 70%);
+  box-shadow: 0 0 25rpx rgba(76, 175, 80, 0.5);
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.node-fixed .node-dot::after {
+  width: 16rpx;
+  height: 16rpx;
+}
+
+/* 节点内容 */
+.node-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(48, 50, 53, 0.8) 0%, rgba(48, 50, 53, 0.4) 100%);
+  border-radius: 20rpx;
+  padding: 24rpx 28rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.2);
+}
+
+/* 节点标题 */
+.node-title {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 32rpx;
+  line-height: 48rpx;
+  color: #FFFFFF;
+  margin-bottom: 8rpx;
+}
+
+/* 节点间隔信息 */
+.node-interval {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 28rpx;
+  line-height: 40rpx;
+  color: #D7D8DA;
+  margin-bottom: 12rpx;
+}
+
+/* 节点操作按钮组 */
+.node-actions {
+  display: flex;
+  gap: 24rpx;
+}
+
+/* 节点操作按钮 */
+.node-action-btn {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 28rpx;
+  line-height: 40rpx;
+  color: #1E967D;
+  padding: 8rpx 20rpx;
+  background-color: rgba(30, 150, 125, 0.1);
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(30, 150, 125, 0.3);
+  transition: all 0.3s ease;
+}
+
+/* 删除按钮样式 */
+.delete-btn {
+  color: #C70401;
+  background-color: rgba(199, 4, 1, 0.1);
+  border-color: rgba(199, 4, 1, 0.3);
+}
+
+/* 添加节点容器 */
+.add-node-container {
+  width: 100%;
+  margin-top: 40rpx;
+  display: flex;
+  justify-content: center;
+}
+
+/* 添加节点按钮 */
+.add-node-btn {
+  width: 658rpx;
+  height: 90rpx;
+  background: linear-gradient(135deg, #1E967D 0%, #15866f 100%);
+  border-radius: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  box-shadow: 0 8rpx 24rpx rgba(30, 150, 125, 0.3);
+  transition: all 0.3s ease;
+}
+
+.add-node-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 4rpx 12rpx rgba(30, 150, 125, 0.2);
+}
+
+
+
+/* 添加节点文字 */
+.add-node-text {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 550;
+  font-size: 32rpx;
+  line-height: 48rpx;
+  color: #FFFFFF;
+}
+
+/* 汇总信息容器 */
+.summary-container {
+  width: 100%;
+  padding: 40rpx 46rpx 0 46rpx;
+  box-sizing: border-box;
+}
+
+/* 汇总卡片 */
+.summary-card {
+  background: linear-gradient(135deg, rgba(30, 150, 125, 0.1) 0%, rgba(30, 150, 125, 0.05) 100%);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  border: 1rpx solid rgba(30, 150, 125, 0.2);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 汇总文字 */
+.summary-text {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 30rpx;
+  line-height: 44rpx;
+  color: #D7D8DA;
+  text-align: center;
+}
+
+/* 信息容器 */
+.info-container {
+  align-items: center;
+  margin: 40rpx 0;
+}
+
+
+
+
+
+
+
+/* 弹窗遮罩层 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+/* 弹窗内容 */
+.modal-content {
+  width: 600rpx;
+  background-color: #18191B;
+  border-radius: 30rpx;
+  padding: 60rpx 46rpx 40rpx 46rpx;
+  box-sizing: border-box;
+}
+
+/* 弹窗标题 */
+.modal-title {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 36rpx;
+  line-height: 48rpx;
+  color: #FFFFFF;
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+/* 弹窗输入组 */
+.modal-input-group {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 40rpx;
+}
+
+/* 弹窗标签 */
+.modal-label {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 32rpx;
+  line-height: 48rpx;
+  color: #FFFFFF;
+}
+
+/* 弹窗输入框 */
+.modal-input {
+  flex: 1;
+  height: 80rpx;
+  background-color: #1D1F1E;
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 32rpx;
+  line-height: 48rpx;
+  color: #FFFFFF;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* 弹窗按钮组 */
+.modal-actions {
+  display: flex;
+  gap: 24rpx;
+}
+
+/* 弹窗按钮 */
+.modal-btn {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 32rpx;
+  line-height: 48rpx;
+}
+
+/* 取消按钮 */
+.cancel-btn {
+  background-color: #303235;
+  color: #D7D8DA;
+}
+
+/* 确定按钮 */
+.confirm-btn {
+  background-color: #1E967D;
+  color: #FFFFFF;
+  
+}
+
+/* 删除确认按钮 */
+.delete-confirm-btn {
+  background-color: #dd201d;
+  color: #FFFFFF;
+  opacity: 0.88;
+
+}
+
+/* 弹窗消息文字 */
+.modal-message {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 32rpx;
+  line-height: 48rpx;
+  color: #D7D8DA;
+  text-align: center;
+  margin-bottom: 40rpx;
+  padding: 20rpx 0;
+}
+
+/* 操作按钮容器 */
+.action-buttons-container {
+  width: 100%;
+  padding: 40rpx 46rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+/* 操作按钮 */
+.action-btn {
+  width: 100%;
+  height: 88rpx;
+  border-radius: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.action-btn:active {
+  transform: scale(0.98);
+}
+
+/* 删除按钮样式 */
+.action-delete {
+  background-color: rgba(199, 4, 1, 0.1);
+  border: 1rpx solid rgba(199, 4, 1, 0.3);
+}
+
+/* 保存按钮样式 */
+.action-save {
+  background: linear-gradient(135deg, #1E967D 0%, #15866f 100%);
+  box-shadow: 0 8rpx 24rpx rgba(30, 150, 125, 0.3);
+}
+
+/* 按钮文字 */
+.action-btn-text {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 32rpx;
+  line-height: 48rpx;
+}
+
+.action-delete .action-btn-text {
+  color: #C70401;
+}
+
+.action-save .action-btn-text {
+  color: #FFFFFF;
+}
+
+/* 成功弹窗样式 */
+.modal-content-success {
+  padding: 60rpx 46rpx 40rpx 46rpx;
+}
+
+/* 成功图标容器 */
+.modal-icon-success {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24rpx;
+}
+
+/* 导航栏删除和保存按钮样式移除 */
+.nav-delete {
+  display: none;
+}
+
+.nav-save {
+  display: none;
+}
+

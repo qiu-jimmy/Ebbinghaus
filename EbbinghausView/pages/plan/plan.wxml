@@ -1,0 +1,223 @@
+<view class="plan-container">
+  <!-- 固定头部区域：包含状态栏、搜索框、统计信息 -->
+  <view class="fixed-header">
+    <!-- 状态栏占位（动态高度由JS传递） -->
+    <view class="status-bar" style="height: {{navBarHeight}}px; background-color: #18191B;">    
+    <view class="search-box" bindtap="onSearchBoxTap">
+      <fui-icon name="search" size="28" color="#9FA0A3" bindtap="onSearchIconTap"></fui-icon>
+      <input
+        class="search-input"
+        placeholder="搜索自己的分类或者你需要的知识库"
+        placeholder-style="color: #9FA0A3; font-size: 25rpx;"
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+        bindfocus="onSearchBoxTap"
+        bindblur="onSearchBlur"
+      />
+    </view>
+    </view>
+    <!-- 搜索框 -->
+
+    <!-- 统计信息按钮组 -->
+    <view class="stats-section">
+      <view class="stats-item">
+        <text class="stats-text">待复习{{planMessage.reviewNums}}</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-text">已规划{{planMessage.planedNums}}</text>
+      </view>
+      <view class="stats-item stats-item-large">
+        <text class="stats-text ">今日学习时长：{{studyHours}}h</text>
+      </view>
+    </view>
+
+  <view class="stats-bar" aria-label="搜索分类" wx:if="{{showStatsBar || activeTab === 'selected'}}">
+	<view class="stats-tab-item" bindtap="onTabSwitch" data-tab="unselected">
+		<text class="stats-label {{activeTab === 'unselected' ? 'stats-label-active' : ''}}">我的分类</text>
+		<view wx:if="{{activeTab === 'unselected'}}" class="stats-underline stats-underline-active"></view>
+	</view>
+	<view class="stats-tab-item" bindtap="onTabSwitch" data-tab="selected">
+		<text class="stats-label {{activeTab === 'selected' ? 'stats-label-active' : ''}}">知识库</text>
+		<view wx:if="{{activeTab === 'selected'}}" class="stats-underline stats-underline-active"></view>
+	</view>
+</view>
+
+
+
+
+  <!-- 滚动内容区域：分类列表或知识库列表、添加分类按钮（动态设置顶部内边距） -->
+  <view class="content-wrapper"
+        style="padding-top: calc({{navBarHeight}}px + 58rpx + 32rpx + 24rpx + 75rpx);">
+    <!-- 我的分类列表（可滚动） -->
+    <scroll-view
+      wx:if="{{activeTab === 'unselected'}}"
+      class="scroll-area"
+      scroll-y="true"
+      scroll-with-animation="true"
+      style="height: {{contentHeight}}px; transform: translateY(-335rpx); height: 1100rpx;">
+      <view class="category-list">
+        <block wx:for="{{categoryList}}" wx:key="id" wx:for-item="category">
+          <view class="category-item" bindtap="viewCategoryDetail" data-category="{{category}}">
+            <view class="category-icon">
+              <image wx:if="{{category.iconUrl}}" src="{{category.iconUrl}}" mode="aspectFill" class="icon-image"></image>
+              <text wx:else class="icon-text">图标</text>
+            </view>
+            <view class="category-info">
+              <text class="category-name">{{category.name}}</text>
+            </view>
+            <view class="category-stats">
+              <text class="stats-collected">· 收纳数量: {{category.collectNum || 0}}</text>
+              <text class="stats-review">· 待复习: {{category.reviewNum || 0}}</text>
+            </view>
+            <view class="arrow-icon">
+              <text class="arrow">›</text>
+            </view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+
+    <!-- 知识库列表（可滚动） -->
+    <scroll-view
+      wx:if="{{activeTab === 'selected'}}"
+      class="scroll-area"
+      scroll-y="true"
+      scroll-with-animation="true"
+      style="height: {{contentHeight}}px; transform: translateY(-330rpx); height: 1080rpx;">
+      <view class="knowledge-base-list">
+        <block wx:for="{{knowledgeBaseList}}" wx:key="id" wx:for-item="item">
+          <view class="knowledge-base-item" bindtap="viewKnowledgeBaseDetail" data-item="{{item}}">
+            <view class="kb-item-left">
+              <view class="kb-category-name">{{item.name}}</view>
+              <view class="kb-category-desc">{{item.details || '暂无描述'}}</view>
+            </view>
+            <view class="kb-item-right">
+              <view class="kb-stats-section">
+                <view class="badge-box">
+                  <view class="kb-count-text">★</view>
+                  <view class="badge-icon">{{item.collectionNum || 0}}</view>
+                </view>
+                <view class="kb-user-info">
+                  <text class="kb-user-nickname">{{item.userName || '未知用户'}}</text>
+                </view>
+              </view>
+              <view class="kb-arrow-icon">
+                <text class="kb-arrow">›</text>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+
+
+</view>
+    <!-- 添加分类按钮（仅在我的分类页面显示） -->
+    <view class="add-category" wx:if="{{activeTab === 'unselected'}}" bindtap="showAddCategoryPopup">
+      <text class="add-category-text">添加分类</text>
+    </view>
+    </view>
+  <!-- 添加分类弹出框 -->
+  <view class="popup-mask" wx:if="{{showAddCategory}}" bindtap="closeAddCategoryPopup">
+    <view class="popup-content" catchtap="preventClose">
+      <!-- 弹出框顶部标题栏 -->
+      <view class="popup-header">
+        <!-- 返回按钮 -->
+        <view class="popup-back-btn" bindtap="closeAddCategoryPopup">
+          <fui-icon name="arrowleft" size="44" color="#A0A1A3"></fui-icon>
+        </view>
+        
+        <!-- 标题 -->
+        <text class="popup-title">添加分类</text>
+        
+        <!-- 保存按钮 -->
+        <view class="popup-save-btn" bindtap="saveCategory">
+          <text class="save-text">保存</text>
+        </view>
+      </view>
+
+      <!-- 弹出框内容区域 -->
+      <view class="popup-body">
+        <!-- 分类图标区域 -->
+        <view class="popup-section">
+          <text class="section-label">分类图标:</text>
+          <view class="icon-selector" bindtap="selectCategoryIcon">
+            <view class="categoryIcon-placeholder">
+              <image class="icon-preview-image" wx:if="{{categoryIcon}}" src="{{categoryIcon}}" mode="aspectFit"></image>
+              <text class="icon-placeholder-text" wx:else>选择图标</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 分类名称输入区域 -->
+        <view class="popup-section">
+          <text class="section-label">分类名称:</text>
+          <view class="input-wrapper">
+            <input 
+              class="category-input" 
+              placeholder="请输入分类名称" 
+              placeholder-style="color: #888888;"
+              value="{{categoryName}}"
+              bindinput="onCategoryNameInput"
+              maxlength="20"
+            />
+          </view>
+        </view>
+                <!-- 分类说明输入区域 -->
+                <view class="popup-section">
+          <text class="section-label">分类说明:</text>
+          <view class="textarea-wrapper">
+            <textarea
+              class="category-textarea"
+              placeholder="你的分类说明可能会帮助到其他的人，好好写一写叭"
+              placeholder-style="color: #888888;"
+              value="{{categoryDescription}}"
+              bindinput="onCategoryDescriptionInput"
+              auto-height="{{true}}"
+              show-count="{{false}}"
+              cursor-spacing="50"
+            />
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 图标选择弹出框 -->
+  <view class="icon-selector-mask" wx:if="{{showIconSelector}}" bindtap="closeIconSelector">
+    <view class="icon-selector-content" catchtap="preventClose">
+      <!-- 图标选择器头部 -->
+      <view class="icon-selector-header">
+        <text class="icon-selector-title">选择图标</text>
+        <view class="icon-selector-close" bindtap="closeIconSelector">
+          <fui-icon name="close" size="40" color="#A0A1A3"></fui-icon>
+        </view>
+      </view>
+      
+      <!-- 图标网格 -->
+      <view class="icon-grid">
+        <view 
+          class="icon-item {{selectedIconIndex === index ? 'icon-item-selected' : ''}}" 
+          wx:for="{{iconList}}" 
+          wx:key="index"
+          wx:for-item="icon"
+          wx:for-index="index"
+          bindtap="selectIcon"
+          data-icon="{{icon}}"
+          data-index="{{index}}"
+        >
+          <view class="icon-item-content">
+            <!-- 添加懒加载，提升性能 -->
+            <image class="icon-item-image" src="{{icon}}" mode="aspectFit" lazy-load="{{true}}"></image>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 确认按钮 -->
+      <view class="icon-confirm-btn" bindtap="confirmIconSelection">
+        <text class="confirm-text">确认选择</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.zoom.ebh.mapper.EbbinghausPlanMapper">
+
+    <resultMap id="EbbinghausPlanResultMap" type="cn.zoom.ebh.entity.EbbinghausPlan">
+        <id property="id" column="id"/>
+        <result property="memoryItemId" column="memory_item_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="curveId" column="curve_id"/>
+        <result property="firstReviewDate" column="first_review_date"/>
+        <result property="reviewDates" column="review_dates"/>
+        <result property="currentStage" column="current_stage"/>
+        <result property="totalStages" column="total_stages"/>
+        <result property="isCompleted" column="is_completed"/>
+        <result property="completionRate" column="completion_rate"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, memory_item_id, user_id, curve_id, first_review_date, review_dates, current_stage, total_stages, is_completed, completion_rate, created_at, updated_at
+    </sql>
+
+    <delete id="deleteByMemoryItemIds">
+        DELETE FROM ebbinghaus_plans WHERE memory_item_id IN
+        <foreach item="id" collection="memoryItemIds" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>
+
+
+

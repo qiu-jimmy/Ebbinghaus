@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "Framelink Figma MCP": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "figma-mcp",
+        "--figma-token=figd_ftsRZaS5NQ5Gp9lzu9wBUwmcSwvCtJPeUGYMEywn",
+        "--stdio"
+      ]
+    }
+  }
+}

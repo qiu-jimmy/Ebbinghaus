@@ -1,0 +1,121 @@
+<!-- 分类详情页面 -->
+<view class="container" style="padding-top: calc({{navBarHeight}}px + 20rpx);">
+  <!-- 顶部导航栏（固定） -->
+  <view class="status-bar" style="height: {{navBarHeight}}px;">
+    <!-- 导航栏内容容器：统一控制内部元素布局 -->
+    <view class="nav-container">
+      <!-- 返回按钮 -->
+      <view class="nav-back" bindtap="goBack" catchtap="goBack">
+        <fui-icon name="arrowleft" size="50" color="#FAFCFB"></fui-icon>
+      </view>
+
+      <!-- 标题 -->
+      <text class="nav-title">{{categoryName}}</text>
+
+      <!-- 搜索框容器 + 右侧箭头按钮 -->
+      <view class="nav-right">
+        <!-- 搜索框容器 -->
+        <view class="search-wrapper">
+          <fui-icon name="search" size="28" color="#9FA0A3"></fui-icon>
+          <input 
+            class="search-input" 
+            placeholder="搜索" 
+            placeholder-style="color: #9FA0A3; font-size: 26rpx;"
+            value="{{searchKeyword}}"
+            bindinput="onSearchInput"
+          />
+        </view>
+
+        <view class="nav-operate-entry">
+        <fui-icon bindtap="toggleOperateMenu" name="operate" color="#919294" size="{{55}}" style="transform: translateX(-80rpx) translateY(5rpx);" fontWeight="bold"></fui-icon>
+      </view>
+        <!-- 删除按钮
+        <view class="nav-delete-btn" bindtap="onDeleteCategory">
+          <fui-icon name="delete" size="32" color="#CE3E12"></fui-icon>
+        </view> -->
+
+      </view>
+    </view>
+  </view>
+
+  <!-- 任务列表 -->
+  <scroll-view class="task-list" scroll-y="true">
+    <block wx:for="{{taskList}}" wx:key="id" wx:for-item="task">
+      <view class="task-card" bindtap="viewTaskDetail" data-task="{{task}}">
+        <!-- 任务内容区域 -->
+        <view class="task-content">
+          <!-- 任务标题 -->
+          <text class="task-title">{{task.title}}</text>
+          
+          <!-- 任务日期 -->
+          <text class="task-date">{{task.createDate}}</text>
+          
+          <!-- 记忆进度或暂停复习提示 -->
+          <view class="task-progress-paused" wx:if="{{task.status === 1}}">
+            <text class="progress-text" >记忆进度：{{task.completedNum}}/{{task.totalNum}}</text>
+          </view>
+
+          <view class="task-progress-pausedtow" wx:if="{{task.status === 0}}">
+            <text class="progress-texttow">暂停复习</text>
+          </view>
+        </view>
+        
+        <!-- 向右箭头图标 -->
+        <view class="task-arrow">
+          <text class="arrow-text">›</text>
+        </view>
+        
+        <!-- 分隔线 -->
+        <view class="divider"></view>
+      </view>
+    </block>
+    
+    <!-- 空状态 -->
+    <view wx:if="{{taskList.length === 0}}" class="empty-state">
+      <text class="empty-text">暂无任务，点击下方按钮添加</text>
+    </view>
+  </scroll-view>
+
+  <!-- 浮动添加按钮 -->
+  <view class="fab-button" bindtap="addTask">
+    <text class="fab-icon">+</text>
+  </view>
+
+  <!-- 添加内容弹出框 -->
+  <view class="popup-mask" wx:if="{{showAddContentPopup}}" bindtap="closeAddContentPopup">
+    <view class="popup-content add-content-popup" catchtap="preventClose">
+      <view class="popup-header">
+        <view class="popup-back-btn" bindtap="closeAddContentPopup">
+          <fui-icon name="arrowleft" size="44" color="#A0A1A3"></fui-icon>
+        </view>
+        <text class="popup-title">添加内容</text>
+        <view style="width: 44rpx;"></view>
+      </view>
+      <view class="popup-body">
+        <view class="add-content-buttons">
+          <view class="add-content-btn" bindtap="onSingleAdd">
+            <text class="add-content-btn-text">单个添加</text>
+          </view>
+          <view class="add-content-btn" bindtap="onBatchAdd">
+            <text class="add-content-btn-text">批量添加</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 操作菜单弹出框（分类操作：分类信息 / 删除分类） -->
+  <view wx:if="{{showOperateMenu}}" class="operate-menu-mask" bindtap="closeOperateMenu">
+    <view class="operate-menu" catchtap="preventClose" style="top: {{navBarHeight + 10}}px; right: 30rpx;">
+      <view class="operate-row">
+        <fui-icon name="info" size="44" color="#919294"></fui-icon>
+        <view class="operate-item" bindtap="showCategoryInfo">分类信息</view>
+      </view>
+      <view class="operate-separator"></view>
+      <view class="operate-row">
+        <fui-icon name="delete" size="44" color="#919294"></fui-icon>
+        <view class="operate-item operate-item-delete" bindtap="onDeleteCategory">删除分类</view>
+      </view>
+    </view>
+  </view>
+</view>

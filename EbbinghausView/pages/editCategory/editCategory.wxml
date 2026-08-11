@@ -1,0 +1,107 @@
+<!-- 修改分类页面（严格按照Figma设计稿实现） -->
+<view class="container" style="padding-top: {{navBarHeight}}px;">
+  <!-- 顶部导航栏（固定，不随页面滚动） -->
+  <view class="status-bar" style="height: {{navBarHeight}}px;">
+    <view class="nav-container">
+      <!-- 返回按钮 -->
+      <view class="nav-back" bindtap="goBack">
+        <fui-icon name="arrowleft" size="50" color="#FAFCFB" style="transform: translateY(53rpx);"></fui-icon>
+      </view>
+
+      <!-- 标题 -->
+      <text class="nav-title">修改分类信息</text>
+
+
+    </view>
+  </view>
+
+  <!-- 页面内容区域 -->
+  <scroll-view class="content-container" scroll-y="true">
+    <!-- 分类图标选择区域 -->
+    <view class="icon-section">
+      <view class="section-label">分类图标:</view>
+      <view class="icon-selector" bindtap="selectCategoryIcon">
+        <!-- 图标显示区域 -->
+        <view class="icon-display">
+          <image wx:if="{{categoryIcon}}" src="{{categoryIcon}}" mode="aspectFit" class="selected-icon-image"></image>
+          <text wx:else class="icon-placeholder">选择图标</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分类名称输入区域 -->
+    <view class="name-section">
+      <view class="section-label" >分类名称:</view>
+      <view class="input-container" >
+        <textarea
+          class="name-input textarea-field"
+          placeholder="请输入分类名称"
+          placeholder-class="placeholder-text"
+          bindinput="onNameInput"
+          maxlength="20"
+          auto-height
+          show-confirm-bar="{{false}}"
+          value="{{categoryName}}"
+        ></textarea>
+      </view>
+    </view>
+
+    <!-- 分类详情输入区域 -->
+    <view class="detail-section">
+      <view class="section-label">分类详情:</view>
+      <view class="input-container">
+        <textarea
+          class="detail-input"
+          placeholder="你的分类详情可能会帮助到其他人（搜索分类依据分类名称和分类详情），好好写写叭~"
+          placeholder-class="placeholder-text"
+          bindinput="onDetailInput"
+          maxlength="200"
+          auto-height
+          show-confirm-bar="{{false}}"
+          value="{{categoryDetail}}"
+        ></textarea>
+      </view>
+    </view>
+      <!-- 保存按钮 -->
+      <view class="nav-save" bindtap="onSave">保存</view>
+    <!-- 底部安全区域，避免被固定按钮遮挡 -->
+    <view class="bottom-safe-area"></view>
+  </scroll-view>
+
+  <!-- 图标选择弹出框 -->
+  <view class="icon-selector-mask" wx:if="{{showIconSelector}}" bindtap="closeIconSelector">
+    <view class="icon-selector-content" catchtap="preventClose">
+      <!-- 图标选择器头部 -->
+      <view class="icon-selector-header">
+        <text class="icon-selector-title">选择图标</text>
+        <view class="icon-selector-close" bindtap="closeIconSelector">
+          <fui-icon name="close" size="40" color="#A0A1A3"></fui-icon>
+        </view>
+      </view>
+
+      <!-- 图标网格 -->
+      <view class="icon-grid">
+        <view
+          class="icon-item {{selectedIconIndex === index ? 'icon-item-selected' : ''}}"
+          wx:for="{{iconList}}"
+          wx:key="index"
+          wx:for-item="icon"
+          wx:for-index="index"
+          bindtap="selectIcon"
+          data-icon="{{icon}}"
+          data-index="{{index}}"
+        >
+          <view class="icon-item-content">
+            <!-- 添加懒加载，提升性能 -->
+            <image class="icon-item-image" src="{{icon}}" mode="aspectFit" lazy-load="{{true}}"></image>
+          </view>
+        </view>
+      </view>
+
+      <!-- 确认按钮 -->
+      <view class="icon-confirm-btn" bindtap="confirmIconSelection">
+        <text class="confirm-text">确认选择</text>
+      </view>
+    </view>
+  </view>
+</view>

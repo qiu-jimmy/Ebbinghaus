@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "批量上传教程",
+  "navigationBarBackgroundColor": "#1F2022",
+  "navigationBarTextStyle": "white",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "fui-icon": "/components/firstui/fui-icon/fui-icon"
+  }
+}
+

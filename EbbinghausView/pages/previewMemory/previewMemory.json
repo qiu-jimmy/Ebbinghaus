@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "预览记忆内容",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "fui-icon": "/components/firstui/fui-icon/fui-icon"
+  }
+}
+

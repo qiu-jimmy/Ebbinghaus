@@ -1,0 +1,30 @@
+<!--修改昵称页面 - 完全仿照signature页面样式-->
+<view class="signature-container">
+  <view class="status-bar" style="height: {{navBarHeight}}px; background-color: #18191B;">
+    <view class="nav-back" bindtap="goBack">
+      <fui-icon name="arrowleft" size="{{60}}" color="#FAFCFB" style="transform: translateY(-680rpx);"></fui-icon>
+    </view>
+    <view class="nav-title">修改昵称</view>
+  </view>
+
+
+  <!-- 输入区域 -->
+  <view class="input-container">
+    <view class="input-wrapper">
+      <input 
+        class="signature-input" 
+        type="text"
+        value="{{nickname}}" 
+        placeholder-class="input-placeholder"
+        placeholder="请输入昵称"
+        bindinput="onInput"
+        maxlength="20"
+      />
+    </view>
+    <view class="menu-value-badge green">
+      <view class="nav-save" bindtap="saveNickname">保存</view>
+    </view>
+  </view>
+</view>
+
+

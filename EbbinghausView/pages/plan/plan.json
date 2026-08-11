@@ -1,0 +1,11 @@
+{
+  "usingComponents": {
+    "fui-icon": "/components/firstui/fui-icon/fui-icon"
+  },
+  "navigationBarTitleText": "计划",
+  "navigationBarBackgroundColor": "#181a1b",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#181a1b",
+  "backgroundTextStyle": "light",
+  "navigationStyle": "custom"
+}

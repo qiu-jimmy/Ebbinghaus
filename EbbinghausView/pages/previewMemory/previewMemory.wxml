@@ -1,0 +1,187 @@
+<!-- 预览记忆内容页面（可编辑模式） -->
+<view class="container" style="padding-top: calc({{navBarHeight}}px + 20rpx);">
+  <!-- 顶部导航栏（固定，不随页面滚动） -->
+  <view class="status-bar" style="height: {{navBarHeight}}px;">
+    <view class="nav-container">
+      <!-- 返回按钮 -->
+      <view class="nav-back" bindtap="goBack">
+        <fui-icon name="arrowleft" size="50" catchtap="goBack" color="#FAFCFB" style="transform: translateY(53rpx);"></fui-icon>
+      </view>
+
+      <!-- 标题 -->
+      <text class="nav-title">预览记忆内容</text>
+
+      <!-- 右侧空白占位 -->
+      <view class="nav-right"></view>
+    </view>
+  </view>
+
+  <!-- 页面内容区域 -->
+  <scroll-view class="content-container" scroll-y="true">
+    <!-- 记忆信息卡片 -->
+    <view class="info-card">
+      <text class="card-label">记忆信息</text>
+      <!-- 标题行 -->
+      <view class="info-row">
+        <text class="label">标题</text>
+        <textarea
+          class="input-field textarea-field"
+          placeholder="填写标题"
+          placeholder-class="placeholder-text"
+          value="{{title}}"
+          bindinput="onTitleInput"
+          placeholder-style="transform: translateX(50rpx);"
+          maxlength="200"
+          auto-height
+          show-confirm-bar="{{false}}"
+        />
+      </view>
+      <view class="divider"></view>
+
+      <!-- 内容提示词行 -->
+      <view class="info-row">
+        <text class="label">提示词</text>
+        <textarea
+          class="input-field input-field-hint textarea-field"
+          placeholder="提示词将用来复习时主动回忆的提示"
+          placeholder-class="placeholder-text"
+          value="{{contentPrompt}}"
+          bindinput="onContentPromptInput"
+          placeholder-style="transform: translateX(50rpx);"
+          maxlength="200"
+          auto-height
+          show-confirm-bar="{{false}}"
+        />
+      </view>
+      <view class="divider"></view>
+    </view>
+
+    <!-- 记忆内容卡片 -->
+    <view class="content-card">
+      <text class="card-label">记忆内容</text>
+      <view class="content-area">
+        <view wx:if="{{contentModules.length > 0}}" class="module-list">
+          <view class="module-item" wx:for="{{contentModules}}" wx:key="id" wx:for-index="index" wx:for-item="module">
+            <view class="module-actions">
+              <view class="action-btn up-btn" bindtap="moveModuleUp" data-index="{{index}}" wx:if="{{index > 0}}"><text class="action-icon">↑</text></view>
+              <view class="action-btn down-btn" bindtap="moveModuleDown" data-index="{{index}}" wx:if="{{index < contentModules.length - 1}}"><text class="action-icon">↓</text></view>
+              <view class="action-btn edit-btn" bindtap="openModuleEditor" data-index="{{index}}" wx:if="{{module.type === 'text'}}"><text class="action-icon">✎</text></view>
+              <view class="action-btn delete-btn" bindtap="deleteModule" data-index="{{index}}"><text class="action-icon">×</text></view>
+            </view>
+
+            <view wx:if="{{module.type === 'text'}}" class="module-text-container">
+              <view class="module-text-preview">
+                <rich-text nodes="{{module.html}}"></rich-text>
+              </view>
+            </view>
+
+            <view wx:if="{{module.type === 'image'}}" class="module-image-container">
+              <image class="module-image" src="{{module.imageUrl}}" mode="widthFix" bindtap="previewImage" data-url="{{module.imageUrl}}" data-urls="{{imageUrls || []}}"/>
+            </view>
+
+            <view class="module-number">模块{{index + 1}}</view>
+          </view>
+        </view>
+        <view wx:else>
+          <text class="placeholder-content">点击添加内容模块</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作区域 -->
+    <view class="bottom-section">
+      <view class="add-module" bindtap="addModule"><text class="add-module-text">添加模块</text></view>
+      <view class="images-container" wx:if="{{images.length > 0}}">
+        <view class="image-item" wx:for="{{images}}" wx:key="index" wx:for-item="image">
+          <image class="preview-image" src="{{image}}" mode="aspectFill" bindtap="previewImage" data-url="{{image}}" data-urls="{{images}}"></image>
+          <view class="delete-btn" bindtap="deleteImage" data-index="{{index}}"><text class="delete-icon">×</text></view>
+        </view>
+      </view>
+      <view class="add-image" bindtap="addImage"><text class="add-image-text">添加图片</text></view>
+      <view class="upload-btn" bindtap="onUploadTap"><text class="upload-btn-text">上传全部</text></view>
+    </view>
+  </scroll-view>
+
+  <!-- 文本模块富文本编辑器 -->
+  <view class="text-editor-mask" wx:if="{{showTextEditor}}" bindtap="closeTextEditor">
+    <view class="text-editor-panel" catchtap="preventEditorClose">
+      <view class="text-editor-header">
+        <text class="editor-title">编辑文本模块</text>
+        <text class="editor-close" bindtap="closeTextEditor">×</text>
+      </view>
+      <editor
+        id="moduleEditor"
+        class="rich-text-editor"
+        placeholder="在此直接编辑文本并保留原有样式"
+        bindready="onEditorReady"
+        show-img-toolbar="{{false}}"
+        show-img-size="{{false}}"
+        show-img-resize="{{false}}"
+      ></editor>
+      <view class="text-editor-footer">
+        <view class="editor-action cancel" bindtap="closeTextEditor">取消</view>
+        <view class="editor-action confirm" bindtap="confirmModuleEditor">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类选择弹出框 -->
+  <view class="popup-mask" wx:if="{{showCategoryPopup}}" bindtap="closeCategoryPopup">
+    <view class="popup-content" catchtap="preventClose">
+      <view class="popup-header">
+        <view class="popup-back-btn" bindtap="closeCategoryPopup">
+          <fui-icon name="arrowleft" size="44" color="#A0A1A3"></fui-icon>
+        </view>
+        <text class="popup-title">选择分类</text>
+        <view class="popup-save-btn" bindtap="confirmCategory">
+          <text class="save-text">确定</text>
+        </view>
+      </view>
+      <view class="popup-body">
+        <view class="popup-section">
+          <text class="section-label">请选择分类</text>
+          <scroll-view class="curve-options scrollable" wx:if="{{categoryList.length > 0}}" scroll-y="true" style="max-height:600rpx;">
+            <view
+              class="curve-option {{selectedCategoryIndex === index ? 'curve-option-active' : ''}}"
+              wx:for="{{categoryList}}"
+              wx:key="id"
+              wx:for-item="category"
+              wx:for-index="index"
+              bindtap="onCategoryOptionTap"
+              data-index="{{index}}"
+              data-id="{{category.id}}"
+            >
+              <view class="curve-option-header">
+                <view class="curve-radio {{selectedCategoryIndex === index ? 'curve-radio-checked' : ''}}"></view>
+                <text class="curve-option-name">{{category.name}}</text>
+              </view>
+            </view>
+          </scroll-view>
+          <view class="curve-empty" wx:else>
+            <text class="curve-empty-text">暂无可用分类，请先前往添加分类。</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部切换按钮区域 -->
+  <view class="bottom-nav-section">
+    <view class="nav-btn prev-btn" bindtap="prevItem" wx:if="{{currentIndex > 0}}">
+      <fui-icon name="arrowleft" size="40" color="#FAFCFB"></fui-icon>
+      <text class="nav-btn-text">上一个</text>
+    </view>
+    <view class="nav-btn-placeholder" wx:else></view>
+    
+    <view class="page-indicator">
+      <text class="page-indicator-text">{{currentIndex + 1}} / {{totalCount}}</text>
+    </view>
+    
+    <view class="nav-btn next-btn" bindtap="nextItem" wx:if="{{currentIndex < totalCount - 1}}">
+      <text class="nav-btn-text">下一个</text>
+      <fui-icon name="arrowright" size="40" color="#FAFCFB"></fui-icon>
+    </view>
+    <view class="nav-btn-placeholder" wx:else></view>
+  </view>
+</view>
+

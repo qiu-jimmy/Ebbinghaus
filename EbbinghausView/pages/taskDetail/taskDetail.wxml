@@ -1,0 +1,93 @@
+<!-- 任务详情页面 -->
+<view class="container" style="padding-top: calc({{navBarHeight}}px + 20rpx);">
+  <!-- 顶部导航栏（固定，不随页面滚动） -->
+  <view class="status-bar" style="height: {{navBarHeight}}px;">
+    <view class="nav-container">
+      <!-- 返回按钮 -->
+      <view class="nav-back" bindtap="goBack">
+        <fui-icon name="arrowleft" size="50" color="#FAFCFB" style="transform: translateY(53rpx);"></fui-icon>
+      </view>
+
+          <!-- 标题
+          <text class="nav-title">{{title}}</text> -->
+
+      <!-- 右侧操作菜单触发按钮 -->
+      <view wx:if="{{!fromCategoryDetail}}" class="nav-right-menu" bindtap="toggleOperateMenu">
+      </view>
+    </view>
+  </view>
+
+
+  <!-- 页面内容区域 -->
+  <scroll-view class="content-container" scroll-y="true">
+
+    <!-- 状态信息行 -->
+    <view class="status-info-row">
+      <text class="status-text">已复习{{reviewCount}}次 </text>
+      <text class="status-text" style="transform: translateX(-80rpx);">{{currentProgress}}/{{totalProgress}} </text>
+      <text class="status-text" style="transform: translateX(-230rpx);   font-weight: 800;">{{createdDate || '2025-10-21'}}收录</text>
+      <fui-icon wx:if="{{!fromCategoryDetail}}" bindtap="toggleOperateMenu" name="operate" color="#919294" size="{{60}}" fontWeight="bold" style="transform: translateY(-15rpx);"></fui-icon>
+    </view>
+    <!-- 分隔线 -->
+    <view class="divider-line" wx:if="{{!fromCategoryDetail}}"></view>
+    <view class="divider-line" wx:if="{{fromCategoryDetail}}" style="transform: translateY(10rpx);"></view>
+
+    <!-- 内容提示词区域 -->
+    <view class="hint-section">
+      <text class="hint-label">标题</text>
+      <text class="hint-content">{{title}}</text>
+    </view>
+
+    <!-- 内容提示词区域 -->
+    <view class="hint-section" style="transform: translateY(10rpx);">
+      <text class="hint-label">内容提示词</text>
+      <text class="hint-content">{{contentHint}}</text>
+    </view>
+
+    <!-- 记忆内容区域 -->
+    <view class="memory-content-section">
+      <text class="content-label">记忆内容</text>
+      
+      <!-- 记忆内容卡片列表 -->
+      <view class="content-cards">
+        <!-- 内容卡片 -->
+        <view class="content-card" wx:for="{{contentCards}}" wx:key="index" wx:for-item="card">
+          <!-- 卡片内容：可以是文本或图片 -->
+          <view wx:if="{{card.type === 'text'}}" class="card-text-content">
+            <rich-text nodes="{{card.html}}"></rich-text>
+          </view>
+          <image 
+            wx:if="{{card.type === 'image'}}" 
+            class="card-image-content" 
+            src="{{card.imageUrl}}" 
+            mode="widthFix"
+            bindtap="previewImage"
+            data-url="{{card.imageUrl}}"
+            data-urls="{{imageUrls}}"
+          ></image>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 操作菜单蒙层（点击空白处关闭） -->
+  <view wx:if="{{showOperateMenu && !fromCategoryDetail}}" class="operate-mask" bindtap="hideOperateMenu"></view>
+
+  <!-- 操作菜单面板（严格按照Figma样式尺寸与颜色） -->
+  <view wx:if="{{showOperateMenu && !fromCategoryDetail}}" class="operate-panel" style="top: {{navBarHeight + 10}}px; right: 30rpx;">
+    <fui-icon bindtap="toggleOperateMenu" name="edit" color="#919294" size="{{50}}" fontWeight="bold" style="transform: translateX(35rpx) translateY(40rpx);"></fui-icon>
+    <!-- 编辑 -->
+    <view class="operate-item operate-item-edit" bindtap="onEdit"> 编辑内容</view>
+    <view class="operate-separator"></view>
+    <fui-icon bindtap="toggleOperateMenu" name="clear" color="#919294" size="{{50}}" fontWeight="bold" style="transform: translateX(35rpx) translateY(40rpx);" wx:if="{{status === 1}}"></fui-icon>
+    <fui-icon bindtap="toggleOperateMenu" name="checkbox" color="#919294" size="{{50}}" fontWeight="bold" style="transform: translateX(35rpx) translateY(40rpx);" wx:if="{{status === 0}}"></fui-icon>
+    <!-- 停止复习/开启复习 -->
+    <view class="operate-item operate-item-stop" bindtap="onStopReview" wx:if="{{status === 1}}">停止复习</view>
+    <view class="operate-item operate-item-stop" bindtap="onStopReview" wx:else>开启复习</view>
+    <view class="operate-separator"></view>
+    <!-- 删除 -->
+    <fui-icon bindtap="toggleOperateMenu" name="delete" color="#919294" size="{{50}}" fontWeight="bold" style="transform: translateX(40rpx) translateY(35rpx);"></fui-icon>
+    <view class="operate-item operate-item-delete" bindtap="onDelete">删除内容</view>
+  </view>
+</view>
+

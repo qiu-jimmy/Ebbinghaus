@@ -1,0 +1,72 @@
+<view class="checkin-container">
+  <!-- 固定头部区域：包含状态栏 -->
+  <view class="fixed-header">
+    <!-- 状态栏占位（动态高度由JS传递） -->
+    <view class="status-bar" style="height: {{navBarHeight}}px; background-color: #18191B;">
+    </view>
+  </view>
+  
+  <!-- 内容区域（动态设置顶部内边距） -->
+  <view class="content-wrapper" 
+        style="padding-top: calc({{navBarHeight}}px + 60rpx);">
+    
+    <!-- 顶部日期显示区域 -->
+    <view class="top-date-section">
+      <view class="date-display">
+        <text class="date-year">{{currentYear}}年</text>
+        <text class="date-month-day">{{currentMonth}}月{{currentDay}}日</text>
+        <text class="date-weekday">{{weekdayText}}</text>
+      </view>
+    </view>
+
+    
+
+    
+    <!-- 日历展示区域 -->
+    <view class="calendar-section">
+      <view class="calendar-header">
+        <view class="calendar-arrow-left" bindtap="prevMonth">
+          <fui-icon name="arrowleft" size="40" color="#D6D6D8"></fui-icon>
+        </view>
+        <text class="calendar-title">{{calendarYear}}年{{calendarMonth}}月</text>
+        <view class="calendar-arrow-right" bindtap="nextMonth">
+          <fui-icon name="arrowright" size="40" color="#D6D6D8"></fui-icon>
+        </view>
+      </view>
+      
+      <!-- 星期标题 -->
+      <view class="calendar-weekdays">
+        <view class="weekday-item">日</view>
+        <view class="weekday-item">一</view>
+        <view class="weekday-item">二</view>
+        <view class="weekday-item">三</view>
+        <view class="weekday-item">四</view>
+        <view class="weekday-item">五</view>
+        <view class="weekday-item">六</view>
+      </view>
+      
+      <!-- 日历日期网格 -->
+      <view class="calendar-grid">
+        <view 
+          class="calendar-day {{item.isToday ? 'today' : ''}} {{item.isCheckedIn ? 'checked-in' : ''}} {{item.isEmpty ? 'empty' : ''}}"
+          wx:for="{{calendarDays}}" 
+          wx:key="index"
+          wx:for-item="item"
+          wx:for-index="dayIndex">
+          <text class="day-number">{{item.day}}</text>
+          <view class="checkin-dot" wx:if="{{item.isCheckedIn && !item.isEmpty}}"></view>
+        </view>
+      </view>
+    </view>
+        <!-- 签到按钮区域 -->
+        <view class="checkin-button-section">
+      <view class="checkin-button {{isCheckedIn ? 'checked-in' : ''}}" bindtap="onCheckIn">
+        <text class="checkin-button-text">{{isCheckedIn ? '已签到' : '签到'}}</text>
+      </view>
+      <view class="checkin-hint" wx:if="{{isCheckedIn}}">
+        <text class="hint-text">今日已完成签到 ✨</text>
+      </view>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "编辑曲线",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "fui-icon": "/components/firstui/fui-icon/fui-icon"
+  }
+}
+

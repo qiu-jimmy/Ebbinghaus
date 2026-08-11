@@ -1,0 +1,131 @@
+/* 完全复用 addMemory 页面样式，保持一致体验 */
+@import "../addMemory/addMemory.wxss";
+
+/* ========== 文本模块容器和预览样式 ========== */
+.module-text-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  min-height: 80rpx;
+  background-color: #18191B;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  box-sizing: border-box;
+}
+
+.module-richtext {
+  width: 100%;
+  font-size: 28rpx;
+  color: #FFFFFF;
+  line-height: 1.6;
+  word-wrap: break-word;
+  word-break: break-all;
+}
+
+.module-placeholder {
+  color: #666666;
+  font-size: 28rpx;
+}
+
+.module-text-preview {
+  width: 100%;
+  min-height: 80rpx;
+  background-color: #18191B;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  font-size: 28rpx;
+  color: #FFFFFF;
+  line-height: 1.6;
+  box-sizing: border-box;
+  word-wrap: break-word;
+  word-break: break-all;
+}
+
+/* ========== 富文本编辑器弹窗样式 ========== */
+.text-editor-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 999;
+}
+
+.text-editor-popup {
+  position: fixed;
+  left: 5%;
+  right: 5%;
+  top: 15%;
+  bottom: 15%;
+  background: #232526;
+  border-radius: 24rpx;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.4);
+}
+
+.editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 32rpx;
+  border-bottom: 1rpx solid #333;
+}
+
+.editor-title {
+  font-size: 32rpx;
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.editor-close {
+  font-size: 48rpx;
+  color: #999;
+  padding: 0 16rpx;
+}
+
+.editor-body {
+  flex: 1;
+  padding: 24rpx;
+  overflow: hidden;
+}
+
+.module-editor {
+  width: 100%;
+  height: 100%;
+  background: #18191B;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  box-sizing: border-box;
+  font-size: 28rpx;
+  color: #FFFFFF;
+  line-height: 1.6;
+}
+
+.editor-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 24rpx;
+  padding: 24rpx 32rpx;
+  border-top: 1rpx solid #333;
+}
+
+.editor-cancel {
+  padding: 16rpx 48rpx;
+  background: #333;
+  color: #999;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+}
+
+.editor-confirm {
+  padding: 16rpx 48rpx;
+  background: #8B5A2B;
+  color: #FFFFFF;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+}
+

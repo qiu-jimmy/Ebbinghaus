@@ -1,0 +1,71 @@
+<!--我的资料页面 - 严格按照Figma设计还原-->
+<view class="profile-container">
+  <view class="status-bar" style="height: {{navBarHeight}}px; background-color: #18191B;">
+    <view class="nav-back" bindtap="goBack">
+      <fui-icon name="arrowleft" size="{{60}}" color="#FAFCFB" style="transform: translateX(30rpx) translateY(100rpx);"></fui-icon>
+    </view>
+    <view class="nav-title">我的资料</view>
+  </view>
+
+  <!-- 用户信息区域 -->
+  <view class="user-info-container">
+    <!-- 头像项 -->
+    <view class="info-item" bindtap="onAvatarTap">
+      <text class="info-label">头像</text>
+      <view class="info-content">
+        <image wx:if="{{userInfo.avatarUrl}}" class="avatar-img" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+        <view wx:else class="avatar-placeholder">
+          <text class="avatar-text">头像</text>
+        </view>
+        <text class="arrow">></text>
+      </view>
+    </view>
+
+    <!-- 昵称项 -->
+    <view class="info-item" bindtap="onNicknameTap">
+      <text class="info-label">昵称</text>
+      <view class="info-content">
+        <text class="info-value">{{userInfo.nickname || '昵称_12138'}}</text>
+        <text class="arrow">></text>
+      </view>
+    </view>
+
+    <!-- 签名项 -->
+    <view class="info-item" bindtap="onSignatureTap">
+      <text class="info-label">签名</text>
+      <view class="info-content">
+        <text class="info-value">{{userInfo.signature || '过于个性，没有签名'}}</text>
+        <text class="arrow">></text>
+      </view>
+    </view>
+
+    <!-- 邮箱项 -->
+    <view class="info-item" bindtap="onEmailTap">
+      <text class="info-label">邮箱</text>
+      <view class="info-content">
+        <text class="info-value">{{userInfo.email || '未填写'}}</text>
+        <text class="arrow">></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 头像预览层 -->
+  <view wx:if="{{showAvatarPreview}}" class="avatar-preview-mask" bindtap="closeAvatarPreview">
+    <view class="avatar-preview-container" catchtap="">
+      <view class="avatar-preview-header">
+        <text class="preview-title">头像预览</text>
+        <text class="preview-close" bindtap="closeAvatarPreview">✕</text>
+      </view>
+      <view class="avatar-preview-content">
+        <image wx:if="{{userInfo.avatarUrl}}" class="preview-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFit"></image>
+        <view wx:else class="preview-avatar-placeholder">
+          <text class="preview-avatar-text">暂无头像</text>
+        </view>
+      </view>
+      <view class="avatar-preview-footer">
+        <button class="change-avatar-btn" bindtap="chooseAvatar">修改头像</button>
+      </view>
+    </view>
+  </view>
+</view>
+

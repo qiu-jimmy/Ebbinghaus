@@ -1,0 +1,173 @@
+
+
+<!-- 顶部状态栏占位：统一使用 navBarHeight -->
+<view class="status-bar" style="height: {{navBarHeight}}px;">
+  <view class="nav-back" catchtap="onBackTap">
+    <fui-icon name="arrowleft" size="50" color="#FAFCFB" style="transform: translateY(60rpx);"></fui-icon>
+  </view>
+  <view class="nav-title" style="transform: translateY(20rpx);">内容管理</view>
+  
+</view>
+<!-- 搜索栏 -->
+<view class="search-bar" aria-label="搜索内容">
+  <view class="search-input-wrapper">
+    <fui-icon name="search" size="44" color="#6D6E70"></fui-icon>
+    <input class="search-input"
+           placeholder="搜索分类或内容"
+           placeholder-class="search-input-placeholder"
+           confirm-type="search"
+           value="{{searchQuery}}"
+           bindinput="onSearchInput" />
+    <view wx:if="{{searchQuery}}" class="search-clear" bindtap="onSearchClear">
+      <fui-icon name="close" size="36" color="#919295"></fui-icon>
+    </view>
+  </view>
+</view>
+
+
+<!-- 顶部统计条：未选/已选 计数与状态条 -->
+<view class="stats-bar" aria-label="选择统计">
+	<view class="stats-item" bindtap="onTabSwitch" data-tab="unselected">
+		<text class="stats-num {{activeTab === 'unselected' ? 'stats-num-active' : ''}}">{{unselectedCount}}</text>
+		<text class="stats-label {{activeTab === 'unselected' ? 'stats-label-active' : ''}}">未选</text>
+		<view wx:if="{{activeTab === 'unselected'}}" class="stats-underline stats-underline-active"></view>
+	</view>
+	<view class="stats-item" bindtap="onTabSwitch" data-tab="selected">
+		<text class="stats-num {{activeTab === 'selected' ? 'stats-num-active' : ''}}">{{selectedCount}}</text>
+		<text class="stats-label {{activeTab === 'selected' ? 'stats-label-active' : ''}}">已选</text>
+		<view wx:if="{{activeTab === 'selected'}}" class="stats-underline stats-underline-active"></view>
+	</view>
+</view>
+
+
+
+<!-- 分类列表区：三条分类（分类1/2/3），每行右侧有计数与更多按钮 -->
+<view class="category-list" aria-label="分类列表">
+	<view wx:for="{{displayCategories}}" wx:key="id" class="category-wrapper">
+		<view class="category-item" bindtap="onCategoryTap" data-id="{{item.id}}">
+			<view class="category-left">
+				<view class="checkbox {{item.checked ? 'checkbox-accent' : 'checkbox-default'}}" aria-hidden="true" catchtap="onCategoryCheckboxTap" data-id="{{item.id}}"></view>
+				<text class="category-name">{{item.name}}</text>
+			</view>
+			<view class="category-right">
+				<text class="category-badge">{{item.itemNums}}</text>
+				<fui-icon name="{{item.expanded ? 'arrowup' : 'arrowdown'}}" size="50" color="#6D6E70"></fui-icon>
+			</view>
+		</view>
+		<!-- 内容分组：深色卡片，包含三行"内容标题1"，每行右侧竖向箭头，行间有分割线 -->
+		<view wx:if="{{item.expanded}}" class="content-group" aria-label="内容列表分组">
+			<block wx:for="{{item.contents}}" wx:key="id" wx:for-item="content" wx:for-index="contentIndex">
+				<view class="content-row" bindtap="onContentRowTap" data-category-id="{{item.id}}" data-content-id="{{content.id}}" data-title="{{content.title}}">
+					<view class="checkbox {{content.checked ? 'checkbox-accent' : 'checkbox-default'}}" aria-hidden="true" catchtap="onContentCheckboxTap" data-category-id="{{item.id}}" data-content-id="{{content.id}}"></view>
+					<text class="content-title">{{content.title}}</text>
+					<fui-icon name="arrowright" size="50" color="#6D6E70" style="margin-left: auto;"></fui-icon>
+				</view>
+				<view wx:if="{{contentIndex < item.contents.length - 1}}" class="divider"></view>
+			</block>
+		</view>
+	</view>
+</view>
+<view wx:if="{{searchQuery && displayCategories.length === 0}}" class="search-empty" aria-live="polite">
+  <text class="search-empty-text">没有找到相关内容</text>
+</view>
+<view class="segment-wrap" aria-label="操作选项">
+	<view class="segment">
+		<!-- 未选页显示规划记忆按钮 -->
+		<view wx:if="{{activeTab === 'unselected'}}" class="segment-btn segment-btn-primary" style="width: 230rpx; transform: translateX(50rpx);" bindtap="onPlanMemory">
+			<text class="segment-text segment-text-light">规划记忆</text>
+		</view>
+		<!-- 已选页显示停止记忆按钮 -->
+		<view wx:if="{{activeTab === 'selected'}}" class="segment-btn segment-btn-primary" style="width: 230rpx; transform: translateX(50rpx);" bindtap="onStopMemory">
+			<text class="segment-text segment-text-light">停止记忆</text>
+		</view>
+		<view class="segment-btn segment-btn-ghost" style="width: 230rpx; transform: translateX(80rpx);" bindtap="onAddContent">
+			<text class="segment-text segment-text-accent">添加内容</text>
+		</view>
+		      <button class="btn-delete" bindtap="onDeleteReview" style="width: 15rpx; transform: translateX(40rpx);">
+        <fui-icon name="delete" size="{{40}}" color="#ce3e12"></fui-icon>
+      </button>
+	</view>
+</view>
+<!-- 底部占位条（根据设计稿存在浅灰底条） -->
+
+<!-- 规划记忆 弹出框 -->
+<view class="popup-mask" wx:if="{{showPlanPopup}}" bindtap="closePlanPopup">
+  <view class="popup-content" catchtap="preventClose">
+    <view class="popup-header">
+      <view class="popup-back-btn" bindtap="closePlanPopup">
+        <fui-icon name="arrowleft" size="44" color="#A0A1A3"></fui-icon>
+      </view>
+      <text class="popup-title">选择复习曲线</text>
+      <view class="popup-save-btn" bindtap="confirmPlanCurve">
+        <text class="save-text">确定</text>
+      </view>
+    </view>
+    <view class="popup-body">
+      <view class="popup-section">
+        <text class="section-label">请选择用于规划的曲线</text>
+        <view class="curve-options" wx:if="{{curveList.length > 0}}">
+          <view
+            class="curve-option {{selectedCurveIndex === index ? 'curve-option-active' : ''}}"
+            wx:for="{{curveList}}"
+            wx:key="id"
+            wx:for-item="curve"
+            wx:for-index="index"
+            bindtap="onCurveOptionTap"
+            data-index="{{index}}"
+            data-id="{{curve.id}}"
+          >
+            <view class="curve-option-header">
+              <view class="curve-radio {{selectedCurveIndex === index ? 'curve-radio-checked' : ''}}"></view>
+              <text class="curve-option-name">{{curve.name}}</text>
+            </view>
+            <text class="curve-option-desc" wx:if="{{curve.intervalTime}}">间隔：{{curve.intervalTime}}</text>
+          </view>
+        </view>
+        <view class="curve-empty" wx:else>
+          <text class="curve-empty-text">暂无可用曲线，请先前往复习曲线中添加。</text>
+        </view>
+      </view>
+
+      <view class="popup-section" wx:if="{{selectedCurveDetail}}">
+        <text class="section-label">曲线详情</text>
+        <view class="curve-detail-card">
+          <text class="curve-detail-name">{{selectedCurveDetail.name}}</text>
+          <text class="curve-detail-desc" wx:if="{{selectedCurveDetail.description}}">{{selectedCurveDetail.description}}</text>
+          <view class="curve-detail-intervals" wx:if="{{selectedCurveDetail.intervalList && selectedCurveDetail.intervalList.length}}">
+            <view class="interval-tag" wx:for="{{selectedCurveDetail.intervalList}}" wx:key="index">
+              <text class="interval-text">{{item}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="curve-loading" wx:if="{{curvesLoading || curveDetailLoading}}">
+        <text class="curve-loading-text">加载中...</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 添加内容弹出框 -->
+<view class="popup-mask" wx:if="{{showAddContentPopup}}" bindtap="closeAddContentPopup">
+  <view class="popup-content add-content-popup" catchtap="preventClose">
+    <view class="popup-header">
+      <view class="popup-back-btn" bindtap="closeAddContentPopup">
+        <fui-icon name="arrowleft" size="44" color="#A0A1A3"></fui-icon>
+      </view>
+      <text class="popup-title">添加内容</text>
+      <view style="width: 44rpx;"></view>
+    </view>
+    <view class="popup-body">
+      <view class="add-content-buttons">
+        <view class="add-content-btn" bindtap="onSingleAdd">
+          <text class="add-content-btn-text">单个添加</text>
+        </view>
+        <view class="add-content-btn" bindtap="onBatchAdd">
+          <text class="add-content-btn-text">批量添加</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+

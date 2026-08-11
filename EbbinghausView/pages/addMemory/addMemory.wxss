@@ -1,0 +1,717 @@
+/* 添加记忆内容页面样式 */
+/* 严格按照Figma设计稿实现，使用rpx响应式单位 */
+
+/* 页面容器 */
+.container {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #18191B;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* 顶部导航栏（固定，不随页面滚动） */
+.status-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #18191B;
+  z-index: 999;
+  box-sizing: border-box;
+}
+
+/* 导航栏容器 */
+.nav-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40rpx;
+  box-sizing: border-box;
+}
+
+/* 返回按钮 */
+.nav-back {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10rpx;
+  box-sizing: border-box;
+}
+
+/* 返回箭头图标 */
+.back-icon {
+  width: 34rpx;
+  height: 34rpx;
+  transform: rotate(180deg);
+}
+
+/* 导航栏标题 */
+.nav-title {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #FFFFFF;
+  transform: translateY(48rpx) translateX(-10rpx);
+}
+
+/* 导航栏右侧占位 */
+.nav-right {
+  width: 34rpx;
+  height: 42rpx;
+}
+
+/* 内容容器 */
+.content-container {
+  width: 100%;
+  height: calc(100vh - {{navBarHeight}}px - 20rpx);
+  padding: 0 12rpx;
+  box-sizing: border-box;
+}
+
+/* 卡片通用样式 */
+.info-card,
+.content-card {
+  width: 730rpx;
+  background: #222325;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 30rpx;
+  box-sizing: border-box;
+}
+
+/* 卡片标签 */
+.card-label {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 26rpx;
+  line-height: 32rpx;
+  color: #C6C4C4;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+/* 信息行 */
+.info-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start; /* 改为顶部对齐，以适配自动高度的 textarea */
+  padding: 14rpx 0;
+  box-sizing: border-box;
+}
+
+/* 标签文字 */
+.label {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #FFFFFF;
+  width: 120rpx;
+  flex-shrink: 0;
+  padding-top: 0; /* 确保标签顶部对齐 */
+  margin-top: 0;
+} 
+
+.labellast {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #FFFFFF;
+  width: 325rpx;
+  flex-shrink: 0;
+  padding-top: 0; /* 确保标签顶部对齐 */
+  margin-top: 0;
+}
+
+/* 输入框 */
+.input-field {
+  flex: 1;
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #FFFFFF;
+  background-color: transparent;
+  border: none;
+  outline: none;
+}
+
+/* 多行输入框样式（支持自动高度） */
+.textarea-field {
+  min-height: 36rpx; /* 最小高度，保持单行时的显示效果 */
+  max-height: 400rpx; /* 最大高度限制，避免过高 */
+  overflow-y: auto; /* 超过最大高度时显示滚动条 */
+  padding: 0; /* 移除默认内边距 */
+  box-sizing: border-box;
+}
+
+/* 提示词输入框 */
+.input-field-hint {
+  font-weight: 400;
+  color: #BCB7B7;
+}
+
+/* 占位符文字 */
+.placeholder-text {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #BCB7B7;
+}
+
+/* 分隔线 */
+.divider {
+  width: 680rpx;
+  height: 0;
+  border: 0.5px solid #404040;
+  margin: 0 auto;
+}
+
+/* 选择器容器 */
+.picker-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+}
+
+/* 选择器文字 */
+.picker-text {
+  flex: 1;
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #FFFFFF;
+  margin-left: 50rpx;
+}
+/* 选择器文字 */
+.picker-textlast {
+  flex: 1;
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #FFFFFF;
+  margin-left: 50rpx;
+  transform: translateX(100rpx);
+}
+
+/* 内容区域 */
+.content-area {
+  width: 100%;
+  min-height: 300rpx;
+  background: transparent;
+  padding: 12rpx;
+  box-sizing: border-box;
+}
+
+/* 占位内容 */
+.placeholder-content {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #BCB7B7;
+}
+
+/* 内容区域样式 */
+.content-area {
+  padding: 12rpx;
+}
+
+/* 底部区域 */
+.bottom-section {
+  width: 100%;
+  padding: 30rpx 12rpx;
+  box-sizing: border-box;
+}
+
+/* 分隔线 */
+.divider-line {
+  width: 100%;
+  height: 0;
+  border: 1px solid #303235;
+  margin-bottom: 20rpx;
+}
+
+/* 添加模块 */
+.add-module {
+  text-align: center; /* 该属性是让模块内部的文字/内容居中 */
+  /* 新增：水平居中（相对于父容器） */
+  margin-left: auto;
+  margin-right: auto;
+  /* 保留原有 margin-bottom */
+  margin-bottom: 40rpx;
+  padding: 24rpx 40rpx;
+  background: linear-gradient(135deg, #2A2C2E 0%, #1E2022 100%);
+  border-radius: 16rpx;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.add-module:active {
+  background: linear-gradient(135deg, #1E2022 0%, #2A2C2E 100%);
+  transform: scale(0.98);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
+}
+
+/* 添加模块文字 */
+.add-module-text {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-size: 32rpx;
+  line-height: 38rpx;
+  color: #D7D8DA;
+  letter-spacing: 1rpx;
+}
+
+/* 图片容器 */
+.images-container {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+  margin-bottom: 40rpx;
+}
+
+/* 图片项 */
+.image-item {
+  position: relative;
+  width: 220rpx;
+  height: 220rpx;
+  border-radius: 10rpx;
+  overflow: hidden;
+}
+
+/* 预览图片 */
+.preview-image {
+  width: 100%;
+  height: 100%;
+}
+
+/* 删除按钮 */
+.delete-btn {
+  top: 10rpx;
+  right: 10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 删除图标 */
+.delete-icon {
+  font-size: 40rpx;
+  color: #FFFFFF;
+  line-height: 1;
+}
+
+/* 添加图片 */
+.add-image {
+  text-align: center;
+  margin-bottom: 30rpx;
+  padding: 24rpx 40rpx;
+  background: linear-gradient(135deg, rgba(30, 150, 125, 0.15) 0%, rgba(30, 150, 125, 0.08) 100%);
+  border-radius: 16rpx;
+  border: 1px solid rgba(30, 150, 125, 0.3);
+  box-shadow: 0 4rpx 12rpx rgba(30, 150, 125, 0.15);
+  transition: all 0.3s ease;
+}
+
+.add-image:active {
+  background: linear-gradient(135deg, rgba(30, 150, 125, 0.25) 0%, rgba(30, 150, 125, 0.15) 100%);
+  transform: scale(0.98);
+  box-shadow: 0 2rpx 8rpx rgba(30, 150, 125, 0.2);
+}
+
+/* 添加图片文字 */
+.add-image-text {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-size: 32rpx;
+  line-height: 38rpx;
+  color: #1E967D;
+  letter-spacing: 1rpx;
+}
+
+/* 保存按钮 */
+.save-btn {
+  text-align: center;
+  margin-bottom: 60rpx;
+  padding: 28rpx 40rpx;
+  background: linear-gradient(135deg, #1E967D 0%, #1a7a6b 100%);
+  border-radius: 16rpx;
+  border: 1px solid rgba(30, 150, 125, 0.5);
+  box-shadow: 0 6rpx 16rpx rgba(30, 150, 125, 0.3);
+  transition: all 0.3s ease;
+}
+
+.save-btn:active {
+  background: linear-gradient(135deg, #1a7a6b 0%, #1E967D 100%);
+  transform: scale(0.98);
+  box-shadow: 0 4rpx 12rpx rgba(30, 150, 125, 0.4);
+}
+
+/* 保存按钮文字 */
+.save-btn-text {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 34rpx;
+  line-height: 40rpx;
+  color: #FFFFFF;
+  letter-spacing: 2rpx;
+}
+
+/* ========== 模块列表样式 ========== */
+
+/* 模块列表容器 */
+.module-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+/* 模块项 */
+.module-item {
+  position: relative;
+  width: 100%;
+  min-height: 200rpx;
+  background-color: #1A1C1E;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 模块输入框 */
+.module-input {
+  width: 100%;
+  min-height: 150rpx;
+  background-color: #18191B;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  font-size: 28rpx;
+  color: #FFFFFF;
+  line-height: 1.6;
+  box-sizing: border-box;
+  margin-bottom: 16rpx;
+}
+
+/* 模块输入框占位符 */
+.module-placeholder {
+  color: #666666;
+}
+
+/* 图片模块容器 */
+.module-image-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 16rpx;
+  box-sizing: border-box;
+}
+
+/* 图片模块 - 自适应宽度 */
+.module-image {
+  width: 100%;
+  height: auto;
+  border-radius: 12rpx;
+  display: block;
+  max-width: 100%;
+}
+
+/* 模块类型标签 */
+.module-type-badge {
+  padding: 8rpx 16rpx;
+  background-color: #1E967D;
+  border-radius: 8rpx;
+  flex-shrink: 0;
+}
+
+.module-type-text {
+  font-size: 22rpx;
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+/* 模块编号 */
+.module-number {
+  font-size: 24rpx;
+  color: #999999;
+  position: absolute;
+  right: 24rpx;
+  bottom: 16rpx;
+}
+
+/* 模块操作按钮组（右上角） */
+.module-actions {
+  display: flex;
+  gap: 8rpx;
+  flex-shrink: 0;
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  z-index: 10;
+}
+
+/* 操作按钮 */
+.action-btn {
+  width: 48rpx;
+  height: 48rpx;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.action-btn:active {
+  background-color: rgba(255, 255, 255, 0.1);
+  opacity: 0.8;
+}
+
+.delete-btn {
+  background-color: rgba(220, 102, 47, 0.3);
+}
+
+.delete-btn:active {
+  background-color: rgba(220, 102, 47, 0.5);
+}
+
+/* 操作图标 */
+.action-icon {
+  font-size: 24rpx;
+  color: #FFFFFF;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* ========== 添加模块弹窗样式 ========== */
+
+/* 弹窗遮罩层 */
+.module-popup-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 弹窗内容区域 */
+.module-popup-content {
+  width: 90%;
+  max-width: 600rpx;
+  background-color: #222325;
+  border-radius: 24rpx;
+  overflow: hidden;
+  animation: scaleIn 0.3s ease-in-out;
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 弹窗头部 */
+.module-popup-header {
+  width: 100%;
+  height: 100rpx;
+  background-color: #1A1C1E;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32rpx;
+  box-sizing: border-box;
+}
+
+/* 弹窗标题 */
+.module-popup-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+/* 关闭按钮 */
+.module-popup-close {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-icon {
+  font-size: 48rpx;
+  color: #9FA0A3;
+  line-height: 1;
+}
+
+/* 弹窗内容区域 */
+.module-popup-body {
+  padding: 40rpx 32rpx;
+  box-sizing: border-box;
+}
+
+/* 区块样式 */
+.module-type-section,
+.module-content-section {
+  margin-bottom: 40rpx;
+}
+
+.module-content-section:last-child {
+  margin-bottom: 0;
+}
+
+/* 标签文字 */
+.section-label {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #D6D7D9;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+/* 模块类型选项组 */
+.module-type-options {
+  display: flex;
+  gap: 20rpx;
+}
+
+/* 类型选项 */
+.type-option {
+  flex: 1;
+  height: 80rpx;
+  background-color: #18191B;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid transparent;
+}
+
+.type-option-selected {
+  background-color: #1E967D;
+  border-color: #53D325;
+}
+
+.type-option-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #FFFFFF;
+}
+
+/* 输入框容器 */
+.input-wrapper {
+  width: 100%;
+}
+
+/* 模块内容输入框 */
+.module-content-input {
+  width: 100%;
+  min-height: 200rpx;
+  background-color: #18191B;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  color: #FFFFFF;
+  box-sizing: border-box;
+}
+
+/* 弹窗底部 */
+.module-popup-footer {
+  width: 100%;
+  height: 100rpx;
+  display: flex;
+  border-top: 1px solid #303235;
+}
+
+/* 取消按钮 */
+.cancel-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #18191B;
+}
+
+.cancel-btn:active {
+  background-color: #222325;
+}
+
+.cancel-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #9FA0A3;
+}
+
+/* 确认按钮 */
+.confirm-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1E967D;
+}
+
+.confirm-btn:active {
+  background-color: #1a7a6b;
+}
+
+.confirm-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #FFFFFF;
+}
+

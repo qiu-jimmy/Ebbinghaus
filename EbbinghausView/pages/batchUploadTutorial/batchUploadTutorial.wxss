@@ -1,0 +1,137 @@
+page {
+  background: #1F2022;
+  color: #FFFFFF;
+  min-height: 100vh;
+}
+
+.status-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(15, 17, 19, 0.95);
+  display: flex;
+  align-items: flex-end;
+  padding: 0 32rpx 16rpx;
+  box-sizing: border-box;
+  z-index: 999;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px);
+}
+
+.nav-back {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #FAFCFB;
+}
+
+.tutorial-container {
+  padding: 40rpx 32rpx 80rpx;
+  box-sizing: border-box;
+}
+
+.hero-card {
+  padding: 32rpx;
+  background: linear-gradient(135deg, #1D5B4E, #1F8A70);
+  border-radius: 24rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.35);
+}
+
+.hero-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+}
+
+.hero-desc {
+  font-size: 26rpx;
+  color: #E6F6F0;
+  line-height: 1.6;
+}
+
+.step-card {
+  display: flex;
+  gap: 24rpx;
+  padding: 28rpx;
+  background: #1A1C1E;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.step-index {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 12rpx;
+  background: #228A71;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.step-desc {
+  font-size: 24rpx;
+  color: #CBCBCF;
+  line-height: 1.6;
+}
+
+.tip-card {
+  margin-top: 40rpx;
+  padding: 32rpx;
+  background: rgba(255, 209, 102, 0.08);
+  border-radius: 24rpx;
+  border: 1px solid rgba(255, 209, 102, 0.35);
+}
+
+.tip-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 24rpx;
+  color: #FFD166;
+}
+
+.tip-item {
+  margin-bottom: 20rpx;
+}
+
+.tip-item:last-child {
+  margin-bottom: 0;
+}
+
+.tip-label {
+  font-size: 24rpx;
+  font-weight: 600;
+  margin-bottom: 6rpx;
+  color: #FFFFFF;
+}
+
+.tip-desc {
+  font-size: 24rpx;
+  color: #F3F3F5;
+  line-height: 1.6;
+  display: block;
+}
+

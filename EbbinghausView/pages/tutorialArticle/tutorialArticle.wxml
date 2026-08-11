@@ -1,0 +1,28 @@
+<view class="tutorial-wrapper" style="padding-top: {{navBarHeight}}px;">
+  <!-- <web-view src="{{articleUrl}}"></web-view> -->
+  <!-- 状态栏（导航栏容器），固定在顶部，确保在页面内容上方可点击 -->
+  <view class="status-bar" style="height: {{navBarHeight}}px;">
+    <view class="nav-container" style="height: {{navBarHeight}}px;">
+      <!-- 返回按钮（扩大点击区域，使用 catchtap 防止冒泡） -->
+      <view class="nav-back" bindtap="goBack" catchtap="goBack" style="transform: translateY(40rpx);">
+        <fui-icon name="arrowleft" size="44" color="#FFFFFF"></fui-icon>
+      </view>
+
+      <!-- 居中标题，超长截断 -->
+      <view style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 20rpx;">
+        <text class="nav-title" title="{{fullTitle}}" style="transform: translateY(40rpx);">{{pageTitle}}</text>
+      </view>
+
+      <!-- 右侧占位，保持左右对称 -->
+      <view class="nav-actions"></view>
+    </view>
+  </view>
+  <view class="tutorial-body">
+    <text class="intro-text">有使用上的问题，发现 bug 或者有反馈建议都可以加主包，欢迎！</text>
+    <view><image class="donation-image" src="https://recall-qzm.oss-cn-beijing.aliyuncs.com/bbee71af-18e7-4216-82db-c812d92d8d44.jpg" style="width: 400rpx; height: 400rpx;"/></view>
+    <!-- <text class="donation-text">觉得主包帮助到你了且有点小钱可以请主包喝杯 coffee～🤭</text>
+
+    <view><image class="donation-image" src="https://recall-qzm.oss-cn-beijing.aliyuncs.com/37147b55-0391-44a9-b421-38dfc0492537.jpg" style="width: 600rpx; height: 700rpx;"/></view> -->
+  </view>
+</view>
+

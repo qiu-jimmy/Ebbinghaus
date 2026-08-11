@@ -1,0 +1,200 @@
+/* 复习频率管理页面样式 - 严格按照Figma设计，使用rpx单位 */
+
+/* 状态栏和导航栏 */
+.status-bar {
+  background-color: #18191B;
+  width: 100%;
+  position: relative;
+  
+  /* 高度由JS动态设置，确保不被状态栏遮挡 */
+}
+
+/* 页面容器 */
+.frequency-container {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #1D1E20; /* 严格按照Figma设计 */
+  display: flex;
+  flex-direction: column;
+}
+
+/* 返回按钮 */
+.nav-back {
+  width: 32rpx;
+  height: 45rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* 导航标题 */
+.nav-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 36rpx;
+  line-height: 48rpx;
+  color: #FEFFFF;
+  top: 100rpx;
+}
+
+/* 曲线说明区域 */
+.curve-description-section {
+  width: 100%;
+  padding: 0;
+  color: #303235;
+}
+
+/* 区域标题 */
+.section-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 35rpx; /* 20px -> 40rpx */
+  font-weight: 600;
+  color: #1E967D; /* 严格按照Figma设计 */
+  line-height: 48rpx; /* 24px -> 48rpx */
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 20rpx;
+}
+
+/* 描述卡片 */
+.description-card {
+  width: 730rpx; /* 408px -> 816rpx */
+  height: 380rpx; /* 193px -> 386rpx */
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), #303235;
+  border-radius: 50rpx; /* 30px -> 60rpx */
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 40rpx 20rpx;
+  box-sizing: border-box;
+}
+
+/* 曲线图片 */
+.curve-image {
+  width: 100%;
+  height: auto;
+  flex: 1;
+  object-fit: contain;
+  margin-top: 50rpx;
+  cursor: pointer; /* 鼠标悬停时显示手型指针，提示可点击 */
+}
+
+/* 占位文字 */
+.placeholder-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 40rpx; /* 20px -> 40rpx */
+  font-weight: 600;
+  color: #000000;
+  line-height: 48rpx; /* 24px -> 48rpx */
+}
+
+/* 曲线选择区域 */
+.curve-selection-section {
+  width: 100%;
+  padding: 0rpx 10rpx;
+  margin-top: 30rpx;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap; /* 允许卡片换行显示 */
+  justify-content: flex-start; /* 从左侧开始排列 */
+  gap: 20rpx;
+  transform: translateX(28rpx);
+}
+
+/* 曲线卡片 */
+.curve-card {
+  width: 250rpx; /* 166px -> 332rpx */
+  height: 220rpx; /* 147px -> 294rpx */
+  background: #303235; /* 严格按照Figma设计 */
+  border-radius: 60rpx; /* 30px -> 60rpx */
+  padding: 30rpx; /* 18px -> 36rpx */
+  position: relative;
+  display: flex;
+  margin-right: 20rpx;
+  flex-direction: column;
+  
+}
+
+/* 曲线标题 */
+.curve-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 28rpx; /* 14px -> 28rpx */
+  font-weight: 600;
+  color: #1E967D; /* 严格按照Figma设计 */
+  line-height: 34rpx; /* 17px -> 34rpx */
+  margin-bottom: 16rpx;
+}
+
+/* 曲线描述 */
+.curve-description {
+  font-family: 'Inter', sans-serif;
+  font-size: 24rpx; /* 12px -> 24rpx */
+  font-weight: 600;
+  color: #D7D8DA; /* 严格按照Figma设计 */
+  line-height: 30rpx; /* 15px -> 30rpx */
+  margin-top: 8rpx;
+  flex: 1;
+}
+
+/* 曲线箭头 */
+.curve-arrow {
+  position: absolute;
+  right: 32rpx;
+  bottom: 40rpx;
+  width: 25rpx; /* 12.5px -> 25rpx */
+  height: 42rpx; /* 21px -> 42rpx */
+  font-size: 70rpx;
+  color: #1E967D; /* 严格按照Figma设计 */
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0;
+  background: transparent;
+}
+
+/* 悬浮添加按钮 - 固定位置不可移动 */
+.floating-add-btn {
+  position: fixed; /* 固定定位，不随页面滚动 */
+  right: 40rpx; /* 距离右边 40rpx */
+  bottom: 80rpx; /* 距离底部 80rpx */
+  width: 120rpx; /* 按钮宽度 */
+  height: 120rpx; /* 按钮高度 */
+  background: linear-gradient(135deg, #1E967D 0%, #157d67 100%); /* 绿色渐变背景 */
+  border-radius: 50%; /* 圆形按钮 */
+  box-shadow: 0 8rpx 24rpx rgba(30, 150, 125, 0.4); /* 阴影效果 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000; /* 确保在其他内容之上 */
+  transition: transform 0.2s ease; /* 过渡动画 */
+}
+
+/* 按钮按下效果 */
+.floating-add-btn:active {
+  transform: scale(0.95); /* 按下时缩小 */
+}
+
+/* 添加图标 */
+.add-btn-icon {
+  font-size: 60rpx; /* 图标大小 */
+  font-weight: 300; /* 字体粗细 */
+  color: #FFFFFF; /* 白色图标 */
+  line-height: 1; /* 行高 */
+  margin-bottom: 8rpx; /* 与文字间距 */
+}
+
+
+

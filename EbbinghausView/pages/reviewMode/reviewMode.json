@@ -1,0 +1,16 @@
+{
+  "usingComponents": {
+    "fui-icon": "/components/firstui/fui-icon/fui-icon"
+  },
+  "navigationBarTitleText": "复习模式管理",
+  "navigationBarBackgroundColor": "#18191B",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#1D1E20",
+  "backgroundTextStyle": "light",
+  "enablePullDownRefresh": false,
+  "onReachBottomDistance": 50,
+  "disableScroll": false,
+  "pageOrientation": "portrait",
+  "navigationStyle": "custom"
+}
+

@@ -1,0 +1,5 @@
+<!-- 添加分类页面（占位文件，实际功能在plan页面的弹窗中实现） -->
+<view class="container">
+  <text>此页面为占位页面，实际添加分类功能在plan页面中实现。</text>
+</view>
+

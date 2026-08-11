@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "fui-icon": "/components/firstui/fui-icon/fui-icon"
+  }
+}
+

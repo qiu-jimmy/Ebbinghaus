@@ -1,0 +1,62 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/review/review",
+    "pages/plan/plan",
+    "pages/categoryDetail/categoryDetail",
+    "pages/editCategory/editCategory",
+    "pages/mine/mine",
+    "pages/profile/profile",
+    "pages/signature/signature",
+    "pages/editEmail/editEmail",
+    "pages/editNickname/editNickname",
+    "pages/reviewFrequency/reviewFrequency",
+    "pages/editCurve/editCurve",
+    "pages/planDetail/planDetail",
+    "pages/addMemory/addMemory",
+    "pages/taskDetail/taskDetail",
+    "pages/editMemory/editMemory",
+    "pages/contentManage/contentManage",
+    "pages/batchUpload/batchUpload",
+    "pages/batchUploadTutorial/batchUploadTutorial",
+    "pages/previewMemory/previewMemory",
+    "pages/tutorialArticle/tutorialArticle",
+    "pages/reviewMode/reviewMode",
+    "pages/aiDialog/aiDialog"
+  ],
+  "window": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "艾宾浩斯记忆",
+    "navigationBarBackgroundColor": "#1F2022",
+    "backgroundColor": "#1F2022",
+    "navigationStyle": "custom"
+  },
+  "tabBar": {
+    "color": "#A1A2A4",
+    "selectedColor": "#1E967D",
+    "backgroundColor": "#1F2022",
+    "list": [{
+        "pagePath": "pages/review/review",
+        "iconPath": "images/tabbar/review.png",
+        "selectedIconPath": "images/tabbar/review_ck.png",
+        "text": "复习"
+      },
+      {
+        "pagePath": "pages/plan/plan",
+        "iconPath": "images/tabbar/plan.png",
+        "selectedIconPath": "images/tabbar/plan_ck.png",
+        "text": "计划"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "iconPath": "images/tabbar/mine.png",
+        "selectedIconPath": "images/tabbar/mine_ck.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

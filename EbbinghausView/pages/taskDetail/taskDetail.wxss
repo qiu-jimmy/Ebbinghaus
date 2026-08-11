@@ -1,0 +1,293 @@
+/* 任务详情页面样式 */
+/* 严格按照Figma设计稿实现，使用rpx响应式单位 */
+
+/* 页面容器 */
+.container {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #1D1F1E;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* 顶部导航栏（固定，不随页面滚动） */
+.status-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #18191B;
+  z-index: 999;
+  box-sizing: border-box;
+}
+
+/* 导航栏容器 */
+.nav-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40rpx;
+  box-sizing: border-box;
+}
+
+/* 返回按钮 */
+.nav-back {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10rpx;
+  box-sizing: border-box;
+}
+
+/* 导航栏标题 */
+.nav-title {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #FFFFFF;
+  transform: translateY(48rpx) translateX(-10rpx);
+  width: 70%;
+}
+
+/* 导航栏右侧三个点菜单 */
+.nav-right-menu {
+  /* 放大热区，确保点击命中 */
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(48rpx);
+  z-index: 1000;
+}
+
+/* 三个点菜单文字 */
+.nav-menu-dots {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 900;
+  font-size: 22rpx;
+  line-height: 26rpx;
+  color: #FFFFFF;
+  writing-mode: vertical-lr;
+  text-align: center;
+}
+
+/* 操作菜单蒙层（覆盖全屏，点击关闭） */
+.operate-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0); /* 透明，仅用于点击关闭 */
+  z-index: 998;
+}
+
+/* 操作菜单面板 - Figma: Rectangle 21 */
+.operate-panel {
+  position: absolute;
+  /* 贴近右上角图标，数值可微调以对齐设计稿位置 */
+  /* top/right 由 wxml 内联样式根据 navBarHeight 设置 */
+  width: 320rpx;
+  height: 350rpx;
+  background: #27282A;
+  z-index: 999;
+  border-radius: 8rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8rpx 6rpx;
+  box-sizing: border-box;
+  transform: translateY(50rpx) translateX(-10rpx);
+}
+
+/* 菜单分割线 - Figma: Vector 22/23 */
+.operate-separator {
+  /* 随容器伸缩，保留Figma的1px边与轻微旋转 */
+  width: 80%;
+  height: 0rpx;
+  border: 1rpx solid #303133;
+  margin: 5rpx 6rpx;
+  transform: translateY(10rpx) translateX(50rpx);
+}
+
+/* 菜单项公共样式（编辑/停止复习/删除） */
+.operate-item {
+  position: relative;
+  font-family: 'Inter';
+  font-weight: 450;
+  font-size: 40rpx; /* Figma: 15px */
+  line-height: 60rpx; /* Figma: 18px */
+  color: #DEDFE1;
+  /* 自适应面板宽度并扩大可点区域 */
+  width: 100%;
+  padding: 0rpx 100rpx;
+  display: flex;
+  transform: translateY(-20rpx);
+}
+
+/* 覆盖原固定宽度，改为自适应 */
+.operate-item-edit { width: 100%; height: auto; }
+.operate-item-stop { width: 100%; height: auto; }
+.operate-item-delete { width: 100%; height: auto; }
+
+/* 内容容器 */
+.content-container {
+  width: 100%;
+  height: calc(100vh - {{navBarHeight}}px - 20rpx);
+  padding: 0 12rpx;
+  box-sizing: border-box;
+}
+
+/* 状态信息行 */
+.status-info-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 5rpx 30rpx 20rpx 30rpx;
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* 状态文字 */
+.status-text {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 26rpx;
+  line-height: 32rpx;
+  color: #A0A1A3;
+  flex: 1;
+}
+
+
+/* 右侧绿色进度条 */
+.progress-bar {
+  width: 36rpx;
+  height: 76rpx;
+  background: rgba(48, 208, 174, 0.9);
+  border-radius: 60rpx;
+  flex-shrink: 0;
+  margin-top: 8rpx;
+}
+
+/* 分隔线 */
+.divider-line {
+  width: 680rpx;
+  height: 0rpx;
+  border: 0.4px solid #404040;
+  margin: 0 auto 20rpx;
+  transform: rotate(0.16deg) translateY(-30rpx);
+  box-sizing: border-box;
+}
+
+/* 内容提示词区域 */
+.hint-section {
+  width: 100%;
+  padding: 10rpx 30rpx;
+  box-sizing: border-box;
+}
+
+/* 提示词标签 */
+.hint-label {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 35rpx;
+  line-height: 36rpx;
+  color: #FFFFFF;
+  display: block;
+  margin-bottom: 28rpx;
+}
+
+/* 提示词内容 */
+.hint-content {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 30rpx;
+  line-height: 36rpx;
+  color: #BCB7B7;
+  display: block;
+}
+
+/* 记忆内容区域 */
+.memory-content-section {
+  width: 100%;
+  padding: 20rpx 30rpx;
+  box-sizing: border-box;
+}
+
+/* 记忆内容标签 */
+.content-label {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 26rpx;
+  line-height: 32rpx;
+  color: #C6C4C4;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+/* 内容卡片容器 */
+.content-cards {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+/* 内容卡片 */
+.content-card {
+  width: 100%;
+  /* 移除固定最小高度，让卡片高度随内容自适应 */
+  background: #222325;
+  border-radius: 20rpx;
+  /* 减少内边距，让文字区域占比更大 */
+  padding: 15rpx 16rpx;
+  box-sizing: border-box;
+  /* 使用自动高度，根据内容自适应 */
+  display: flex;
+  flex-direction: column;
+}
+
+/* 卡片文本内容 */
+.card-text-content {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  /* 增大字号与行高，提高文字占比与可读性 */
+  font-size: 34rpx;
+  line-height: 48rpx;
+  color: #FFFFFF;
+  /* 允许文本自动换行，确保高度随内容自适应 */
+  word-wrap: break-word;
+  word-break: break-word; /* 优先在单词边界换行，必要时才在单词内换行 */
+  /* 保留换行但折叠多余空白，避免首行缩进 */
+  white-space: pre-line;
+  /* 明确取消首行缩进 */
+  text-indent: 0;
+  width: 100%;
+  /* 移除固定高度，让内容决定高度 */
+  flex: 0 0 auto; /* 不拉伸，根据内容自适应 */
+}
+
+/* 卡片图片内容 */
+.card-image-content {
+  width: 100%;
+  height: auto;
+  border-radius: 12rpx;
+  display: block;
+  /* 图片高度随宽度自动调整，mode="widthFix"已在WXML中设置 */
+}
+

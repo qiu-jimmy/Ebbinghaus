@@ -1,0 +1,159 @@
+/* tutorialArticle 页面样式 */
+.tutorial-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  /* 更换背景为更柔和的深色渐变，减少强对比 */
+  background: linear-gradient(180deg, #0b3f3a 0%, #0b5b56 100%);
+  box-sizing: border-box;
+}
+
+/* 固定导航栏 */
+.status-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  /* 新配色：更柔和的绿色渐变，降低饱和度以避免刺眼 */
+  background: linear-gradient(90deg, rgba(30,150,125,0.98) 0%, rgba(24,138,111,0.98) 100%);
+  color: #ffffff;
+  backdrop-filter: blur(4px);
+}
+
+.nav-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.nav-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10rpx;
+  width: 64rpx;
+  height: 64rpx;
+}
+
+.nav-title {
+  color: #FFFFFF;
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-actions {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 页面正文，添加顶部内边距以避免被固定导航栏遮挡 */
+.tutorial-body {
+  padding-top: 28rpx; /* 额外细微间距，导航栏高度由根元素 inline style 控制 */
+  box-sizing: border-box;
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+  color: #FFFFFF;
+  font-size: 30rpx;
+  line-height: 44rpx;
+  -webkit-font-smoothing: antialiased;
+}
+
+.donation-image {
+  width: 100%;
+  max-width: 680rpx;
+  margin: 12rpx 0;
+  border-radius: 12rpx;
+  display: block;
+}
+
+/* 返回按钮视觉增强 */
+.nav-back {
+  background: rgba(255,255,255,0.06);
+  border-radius: 100rpx;
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, transform 0.12s ease;
+}
+.nav-back:active {
+  background: rgba(255,255,255,0.12);
+  transform: translateY(2rpx);
+}
+
+/* 标题更醒目并带轻微阴影 */
+.nav-title {
+  color: #FFFFFF;
+  font-size: 36rpx;
+  font-weight: 700;
+  text-shadow: 0 2rpx 6rpx rgba(0,0,0,0.6);
+}
+
+/* 导航栏半透明并带底部阴影，提升可读性 */
+.status-bar {
+  background-color: rgba(0,0,0,0.55);
+  box-shadow: 0 6rpx 18rpx rgba(0,0,0,0.6);
+}
+
+/* 图片阴影与居中 */
+.donation-image {
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.6);
+  margin-left: auto;
+  margin-right: auto;
+  background-color: #ffffff;
+  padding: 8rpx;
+}
+
+/* 引导文字样式（浅色卡片风格） */
+.intro-text {
+  display: block;
+  color: #E6F7F1;
+  font-size: 30rpx;
+  line-height: 44rpx;
+  margin: 18rpx 0 14rpx;
+  padding: 18rpx;
+  background: rgba(255,255,255,0.04);
+  border-radius: 12rpx;
+  box-shadow: 0 6rpx 18rpx rgba(0,0,0,0.35);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 捐赠提示样式（更醒目的强调样式） */
+.donation-text {
+  display: block;
+  color: #04221E;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 48rpx;
+  margin: 12rpx 0 18rpx;
+  padding: 12rpx;
+  background: #E7FFF6; /* 亮色背景提升可读性 */
+  border-left: 8rpx solid #1E967D;
+  border-radius: 12rpx;
+  text-align: center;
+  box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.35);
+}
+
+.tutorial-wrapper {
+  width: 100%;
+  height: 100vh;
+  background-color: #000;
+}
+
+web-view {
+  width: 100%;
+  height: 100%;
+}
+

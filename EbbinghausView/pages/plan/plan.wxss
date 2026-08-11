@@ -1,0 +1,713 @@
+/* 页面容器：整体布局 */
+.plan-container {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #18191B;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 固定头部区域：包含状态栏、搜索框、统计信息 */
+.fixed-header {
+  position: fixed; /* 整体固定，背景随区域固定 */
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 999; /* 确保在滚动内容上方 */
+  background-color: #18191B; /* 与页面背景一致，保证视觉连续 */
+}
+
+/* 状态栏占位：仅保留宽度，高度由WXML动态控制 */
+.status-bar {
+  width: 100%;
+}
+
+/* 搜索框样式 */
+.search-box {
+  width: 58%;
+  height: 58rpx;
+  background-color: #222325;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+  margin: 18rpx auto 32rpx; /* 上下间距：与状态栏/统计信息的分隔 */
+  transform: translateY(82rpx) translateX(-110rpx);
+}
+
+/* 搜索输入框 */
+.search-input {
+  flex: 1;
+  height: 100%;
+  font-size: 27rpx;
+  color: #D6D6D8;
+  margin-left: 12rpx;
+}
+
+/* 统计信息区域样式 */
+.stats-section {
+  width: 94%;
+  display: flex;
+  gap: 16rpx;
+  margin: 0 auto 24rpx; /* 底部间距：与滚动内容区的分隔 */
+}
+/* ========== 顶部统计条（未选/已选） ========== */
+.stats-bar {
+  height: 90rpx; /* 49px ≈ 98rpx */
+  width: 94%;
+	background: #222325;
+	display: flex;
+	align-items: center;
+	justify-content: space-around;
+  position: relative;
+  transform: translateX(25rpx);
+	/* 提升层级，避免被固定头部遮挡（fixed-header z-index:999） */
+  z-index: 1000;
+  border-radius: 5%;
+}
+.stats-tab-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 160rpx;
+	/* 与顶部统计按钮保持一致的尺寸和背景，确保能正确展示文字 */
+	flex: 1;
+	height: 75rpx;
+	background-color: #222325;
+	border-radius: 10rpx;
+	align-items: center;
+	justify-content: center;
+	padding: 0 20rpx;
+	margin: 0 10rpx;
+	box-sizing: border-box;
+}
+.stats-num {
+	font-weight: 600;
+	font-size: 32rpx; /* 16px ≈ 32rpx */
+	color: #DADBDD;
+	line-height: 1.2;
+}
+.stats-label {
+	margin-top: 6rpx;
+	font-weight: 600;
+	font-size: 26rpx; /* 13px ≈ 26rpx */
+	color: #DADBDD;
+}
+.stats-num-active,
+.stats-label-active {
+	color: #228A71;
+}
+.stats-underline {
+	margin-top: 12rpx;
+	width: 33rpx;  /* 16.5px ≈ 33rpx */
+	height: 0;
+	border-bottom: 2rpx solid #228A71;
+}
+.stats-underline-active {
+	border-color: #228A71;
+}
+/* 统计按钮通用样式 */
+.stats-item {
+  flex: 1;
+  height: 75rpx;
+  background-color: #222325;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stats-item-large {
+  flex: 2;
+}
+
+.stats-text {
+  font-size: 26rpx;
+  color: #D6D6D8;
+}
+
+/* 滚动内容区域：基础样式（padding-top由WXML动态控制） */
+.content-wrapper {
+  width: 100%;
+  padding: 20rpx;
+  box-sizing: border-box; /* 确保padding不撑大容器 */
+}
+
+/* 分类列表样式 */
+.category-list {
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  transform: translateY(1rpx);
+}
+
+/* 分类列表项样式 */
+.category-item {
+  width: 100%;
+  min-height: 70rpx;
+  background-color: #222325;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  padding: 24rpx 32rpx;
+}
+
+/* 分类图标样式 */
+.category-icon {
+  width: 80rpx;
+  height: 80rpx;
+  background-color: #D9D9D9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 32rpx;
+}
+
+.icon-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.icon-text {
+  font-size: 26rpx;
+  color: #861a1a;
+}
+
+/* 分类信息区域样式 */
+.category-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.category-name {
+  font-size: 32rpx;
+  color: #D6D6D8;
+  font-weight: 400;
+}
+
+.category-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.stats-collected {
+  font-size: 22rpx;
+  color: #1E967D;
+}
+
+.stats-review {
+  font-size: 22rpx;
+  color: #DC662F;
+}
+
+/* 右箭头图标样式 */
+.arrow-icon {
+  width: 40rpx;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arrow {
+  font-size: 50rpx;
+  color: #9FA0A3;
+  line-height: 1;
+}
+
+/* 添加分类按钮样式 */
+.add-category {
+  width: 100%;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 32rpx;
+  transform: translateY(-380rpx);
+}
+
+.add-category-text {
+  font-size: 32rpx;
+  color: #D7D8DB;
+  font-weight: 300;
+  transform: translateX(-10rpx);
+}
+
+/* ========== 添加分类弹出框样式 ========== */
+
+/* 弹出框遮罩层 */
+.popup-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* 半透明黑色遮罩 */
+  z-index: 1000; /* 确保在最上层 */
+  display: flex;
+  align-items: flex-end; /* 内容靠底部显示 */
+  justify-content: center;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 弹出框内容区域 */
+.popup-content {
+  width: 100%;
+  max-width: 750rpx; /* 限制最大宽度 */
+  background-color: #141515; /* Figma 设计稿中的背景色 */
+  border-radius: 40rpx 40rpx 0 0; /* 顶部圆角 */
+  overflow: hidden;
+  animation: slideUp 0.3s ease-in-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* 弹出框头部 */
+.popup-header {
+  width: 100%;
+  height: 88rpx; /* 44px = 88rpx */
+  background-color: #111111; /* Figma 设计稿中的颜色 */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40rpx;
+  box-sizing: border-box;
+}
+
+/* 返回按钮 */
+.popup-back-btn {
+  width: 44rpx;
+  height: 56rpx; /* 28px = 56rpx */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 弹出框标题 */
+.popup-title {
+  font-size: 40rpx; /* 20px = 40rpx */
+  font-weight: 600;
+  color: #FFFFFF;
+  line-height: 48rpx;
+}
+
+/* 保存按钮 */
+.popup-save-btn {
+  padding: 20rpx 0;
+}
+
+.save-text {
+  font-size: 40rpx; /* 20px = 40rpx */
+  font-weight: 600;
+  color: #1E967D; /* 绿色保存按钮 */
+  line-height: 48rpx; /* 24px = 48rpx */
+}
+
+/* 弹出框内容区域 */
+.popup-body {
+  padding: 40rpx 36rpx;
+  box-sizing: border-box;
+}
+
+/* 区块样式 */
+.popup-section {
+  margin-bottom: 40rpx;
+}
+
+.popup-section:last-child {
+  margin-bottom: 0;
+}
+
+/* 标签文字 */
+.section-label {
+  font-size: 32rpx; /* 16px = 32rpx */
+  font-weight: 400;
+  color: #D6D7D9; /* Figma 设计稿中的颜色 */
+  line-height: 38rpx; /* 19px = 38rpx */
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+/* 图标选择器容器 */
+.icon-selector {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* 图标占位框 */
+.categoryIcon-placeholder {
+  width: 100rpx; /* 从156rpx减小到100rpx */
+  height: 100rpx; /* 从156rpx减小到100rpx */
+  background-color: #222325; /* Figma 设计稿中的颜色 */
+  border-radius: 100%; /* 圆形 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-text {
+  font-size: 40rpx; /* 从26rpx增大到40rpx以显示emoji */
+  font-weight: 400;
+}
+
+/* 图标预览图片样式 */
+.icon-preview-image {
+  width: 50rpx;
+  height: 50rpx;
+}
+
+/* 图标占位提示文字 */
+.icon-placeholder-text {
+  font-size: 22rpx;
+  color: #9FA0A3;
+  font-weight: 400;
+}
+
+/* 输入框容器 */
+.input-wrapper {
+  width: 100%;
+}
+
+/* 分类名称输入框 */
+.category-input {
+  width: 100%;
+  height: 90rpx; /* 45px = 90rpx */
+  background-color: #222325; /* Figma 设计稿中的颜色 */
+  border-radius: 30rpx; /* 15px = 30rpx */
+  padding: 0 36rpx;
+  font-size: 32rpx;
+  color: #FFFFFF;
+  box-sizing: border-box;
+}
+
+/* 分类说明文本域包装器 */
+.textarea-wrapper {
+  width: 100%;
+}
+
+/* 分类说明文本域 */
+.category-textarea {
+  width: 100%;
+  min-height: 120rpx; /* 最小高度60px */
+  max-height: 300rpx; /* 最大高度150px，防止过度扩展 */
+  background-color: #222325; /* Figma 设计稿中的颜色 */
+  border-radius: 30rpx; /* 15px = 30rpx */
+  padding: 24rpx 36rpx;
+  font-size: 32rpx;
+  color: #FFFFFF;
+  box-sizing: border-box;
+  line-height: 1.4;
+  resize: none; /* 禁止手动调整大小，由auto-height自动调整 */
+}
+
+/* ========== 图标选择器样式 ========== */
+
+/* 图标选择器遮罩层 */
+.icon-selector-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6); /* 半透明黑色遮罩 */
+  z-index: 1001; /* 确保在添加分类弹出框之上 */
+  display: flex;
+  align-items: center; /* 内容居中显示 */
+  justify-content: center;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* 图标选择器内容区域 */
+.icon-selector-content {
+  width: 90%;
+  max-width: 600rpx;
+  max-height: 80vh;
+  background-color: #141515; /* 与添加分类弹出框一致的背景色 */
+  border-radius: 20rpx;
+  overflow: hidden;
+  animation: scaleIn 0.3s ease-in-out;
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 图标选择器头部 */
+.icon-selector-header {
+  width: 100%;
+  height: 100rpx;
+  background-color: #111111;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40rpx;
+  box-sizing: border-box;
+}
+
+/* 图标选择器标题 */
+.icon-selector-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+/* 关闭按钮 */
+.icon-selector-close {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 图标网格容器 */
+.icon-grid {
+  padding: 40rpx 20rpx; /* 减少左右padding以适应更大的图标 */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15rpx; /* 从20rpx减少到15rpx以适应更大的图标 */
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* 图标项 */
+.icon-item {
+  width: 120rpx; /* 从100rpx增大到120rpx */
+  height: 120rpx; /* 从100rpx增大到120rpx */
+  background-color: #222325;
+  border-radius: 24rpx; /* 从20rpx增大到24rpx */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4rpx solid transparent;
+}
+
+/* 图标项悬停效果 */
+.icon-item:active {
+  opacity: 0.8;
+}
+
+/* 选中的图标项 */
+.icon-item-selected {
+  background-color: #1E967D;
+  border-color: #53D325;
+}
+
+/* 图标项内容 */
+.icon-item-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 图标文字 */
+.icon-item-text {
+  font-size: 50rpx; /* 从40rpx增大到50rpx */
+  line-height: 1;
+}
+
+/* 图标图片样式 */
+.icon-item-image {
+  width: 60rpx;
+  height: 60rpx;
+}
+
+/* 确认按钮 */
+.icon-confirm-btn {
+  width: 100%;
+  height: 100rpx;
+  background-color: #1E967D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20rpx;
+}
+
+.icon-confirm-btn:active {
+  background-color: #1a7a6b;
+}
+
+/* 确认按钮文字 */
+.confirm-text {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+/* ========== 知识库列表样式 ========== */
+
+/* 知识库列表容器 */
+.knowledge-base-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+/* 知识库列表项 */
+.knowledge-base-item {
+  width: 100%;
+  min-height: 120rpx;
+  background-color: #222325;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  padding: 24rpx 32rpx;
+  box-sizing: border-box;
+}
+
+/* 知识库项左侧内容 */
+.kb-item-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+/* 知识库分类名称 */
+.kb-category-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #DADBDD;
+  line-height: 40rpx;
+}
+
+/* 知识库分类描述 */
+.kb-category-desc {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #A4A5A7;
+  line-height: 36rpx;
+}
+
+/* 知识库项右侧内容 */
+.kb-item-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8rpx;
+}
+
+/* 知识库统计信息区域 */
+.kb-stats-section {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+/* 知识库数量徽章 */
+.badge-box {
+  width: fit-content;
+  min-width: 50rpx;
+  height: 30rpx;
+  background-color: #4B4C4E;
+  border-radius: 6rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8rpx;
+  box-sizing: border-box;
+}
+
+/* 知识库数量文字 */
+.kb-count-text {
+  font-size: 24rpx;
+  font-weight: 400;
+  color: #A4A5A7;
+  line-height: 28rpx;
+  padding-left: 5px;
+  transform: translateX(-7rpx);
+  /* padding-right: 10px; */
+}
+
+/* 徽章图标文字 */
+.badge-icon {
+  font-size: 24rpx;
+  font-weight: 400;
+  color: #A4A5A7;
+  line-height: 28rpx;
+}
+
+/* 知识库用户信息 */
+.kb-user-info {
+  display: flex;
+  align-items: center;
+}
+
+/* 知识库用户昵称 */
+.kb-user-nickname {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #A4A5A7;
+  line-height: 28rpx;
+}
+
+/* 知识库评分区域 */
+.kb-rating {
+  display: flex;
+  gap: 4rpx;
+}
+
+/* 知识库星星 */
+.kb-star {
+  font-size: 24rpx;
+  color: #A4A5A7;
+  line-height: 28rpx;
+}
+
+/* 激活的星星 */
+.kb-star-active {
+  color: #A4A5A7;
+}
+
+/* 知识库右箭头图标 */
+.kb-arrow-icon {
+  width: 40rpx;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kb-arrow {
+  font-size: 50rpx;
+  color: #9FA0A3;
+  line-height: 1;
+}
+
+/* 知识库项点击效果 */
+.knowledge-base-item:active {
+  background-color: #2a2b2d;
+}

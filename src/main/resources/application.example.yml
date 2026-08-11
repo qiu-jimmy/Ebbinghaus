@@ -1,0 +1,79 @@
+ebh:
+  wechat:
+    appid: ${WECHAT_APP_ID:}
+    secret: ${WECHAT_APP_SECRET:}
+  alioss:
+    endpoint: ${ALIOSS_ENDPOINT:}
+    access-key-id: ${ALIOSS_ACCESS_KEY_ID:}
+    access-key-secret: ${ALIOSS_ACCESS_KEY_SECRET:}
+    bucketName: ${ALIOSS_BUCKET_NAME:}
+    urlPrefix: ${ALIOSS_URL_PREFIX:}
+  mybatis:
+    mapper-locations: classpath:mapper/*.xml
+    type-aliases-package: cn.zoom.ebh.entity
+    configuration:
+      map-underscore-to-camel-case: true
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/ebh?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  redis:
+    host: ${SPRING_REDIS_HOST:localhost}
+    port: ${SPRING_REDIS_PORT:6379}
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+  task:
+    scheduling:
+      pool:
+        size: 10
+  servlet:
+    multipart:
+      max-file-size: 10MB
+  ai:
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
+            platform: mysql
+    deepseek:
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+      api-key: ${DEEPSEEK_API_KEY:}
+      chat:
+        options:
+          model: ${DEEPSEEK_MODEL:deepseek-chat}
+    openai:
+      base-url: ${OPENAI_BASE_URL:}
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:}
+      embedding:
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL:}
+          dimensions: ${OPENAI_EMBEDDING_DIMENSIONS:}
+
+server:
+  port: ${SERVER_PORT:8080}
+  address: ${SERVER_ADDRESS:0.0.0.0}
+
+sa-token:
+  active-timeout: ${SA_TOKEN_ACTIVE_TIMEOUT:2592000}
+  timeout: ${SA_TOKEN_TIMEOUT:2592000}
+
+logging:
+  file:
+    path: ${LOGGING_FILE_PATH:./logs}
+    name: ${LOGGING_FILE_NAME:ebbinghaus.log}
+  level:
+    root: INFO
+    cn.zoom.ebh: INFO

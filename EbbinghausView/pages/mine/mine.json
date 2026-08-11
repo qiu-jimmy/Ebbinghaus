@@ -1,0 +1,14 @@
+{
+  "usingComponents": {
+    "fui-icon": "/components/firstui/fui-icon/fui-icon"
+  },
+  "navigationBarTitleText": "我的",
+  "navigationBarBackgroundColor": "#181a1b",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#181a1b",
+  "backgroundTextStyle": "light",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 50,
+  "disableScroll": false,
+  "pageOrientation": "portrait"
+}

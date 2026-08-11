@@ -1,0 +1,28 @@
+<!--修改签名页面 - 严格按照Figma设计还原-->
+<view class="signature-container">
+  <view class="status-bar" style="height: {{navBarHeight}}px; background-color: #18191B;">
+    <view class="nav-back" bindtap="goBack">
+      <fui-icon name="arrowleft" size="{{60}}" color="#FAFCFB" style="transform: translateY(-680rpx);"></fui-icon>
+    </view>
+    <view class="nav-title">修改签名</view>
+  </view>
+
+
+  <!-- 输入区域 -->
+  <view class="input-container">
+    <view class="input-wrapper">
+      <textarea 
+        class="signature-input" 
+        value="{{signature}}" 
+        placeholder-class="input-placeholder"
+        bindinput="onInput"
+        maxlength="50"
+        auto-height
+      ></textarea>
+    </view>
+    <view class="menu-value-badge green">
+      <view class="nav-save" bindtap="saveSignature">保存</view>
+    </view>
+  </view>
+</view>
+

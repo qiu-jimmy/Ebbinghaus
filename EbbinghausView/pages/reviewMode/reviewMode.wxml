@@ -1,0 +1,82 @@
+<!-- 复习模式管理页面 -->
+<view class="mode-container">
+  <!-- 顶部导航栏 -->
+  <view class="status-bar" style="height: {{navBarHeight}}px; background-color: #18191B;">
+    <view class="nav-back" bindtap="goBack">
+      <fui-icon name="arrowleft" size="{{60}}" color="#FAFCFB" style="transform: translateX(30rpx) translateY(100rpx);"></fui-icon>
+    </view>
+    <view class="nav-title">复习模式管理</view>
+  </view>
+
+  <!-- 模式切换区域 -->
+  <view class="mode-switch-section">
+    <view class="section-header">
+      <text class="section-title">请选择复习页面复习模式</text>
+    </view>
+    
+    <!-- 模式切换按钮组 -->
+    <view class="mode-buttons">
+      <view class="mode-btn {{currentMode === 'loop' ? 'active' : ''}}" bindtap="switchMode" data-mode="loop">
+        <view class="mode-btn-icon">
+          <text class="icon-text">∞</text>
+        </view>
+        <text class="mode-btn-text">轮询记忆</text>
+      </view>
+
+      <view class="mode-btn {{currentMode === 'single' ? 'active' : ''}}" bindtap="switchMode" data-mode="single">
+        <view class="mode-btn-icon">
+          <text class="icon-text">1</text>
+        </view>
+        <text class="mode-btn-text">快速记忆</text>
+      </view>
+
+    </view>
+  </view>
+
+  <!-- 模式说明区域 -->
+  <view class="mode-description-section">
+  
+    <view class="description-card">
+      <view class="description-header">
+        <view class="header-dot loop"></view>
+        <text class="description-title">轮询记忆模式（推荐）</text>
+      </view>
+      <view class="description-content">
+        <text class="description-text">>在复习的时首次点击该内容“记得”或者“不记得”按钮不会直接进入下个阶段，累计记忆三次才会完成当天该任务的记忆</text>
+        <view class="description-highlight">
+          <text class="highlight-label">适用场景：</text>
+          <text class="highlight-text">第一次记忆，需要每次记忆都记忆的更加牢固的知识</text>
+        </view>
+        <view class="description-feature">
+          <text class="feature-icon">✓</text>
+          <text class="feature-text">持续循环，让记忆更加牢固持久</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="description-card">
+      <view class="description-header">
+        <view class="header-dot single"></view>
+        <text class="description-title">快速记忆模式</text>
+      </view>
+      <view class="description-content">
+        <text class="description-text">在复习的时点击“记得”或者“不记得”按钮即代表当天复习完毕，当天将不会在推送复习。</text>
+        <view class="description-highlight">
+          <text class="highlight-label">适用场景：</text>
+          <text class="highlight-text">当天已经记忆完成，当天不需要再重复轮询记忆（即直接进入下个阶段）。</text>
+        </view>
+        <view class="description-feature">
+          <text class="feature-icon">✓</text>
+          <text class="feature-text">每个内容当天只复习一次，完成后自动进入下一阶段。</text>
+        </view>
+      </view>
+    </view>
+
+  </view>
+
+  <!-- 保存提示 -->
+  <view class="save-tip">
+    <text class="tip-text">模式切换后将立即生效，并应用于所有记忆任务</text>
+  </view>
+</view>
+

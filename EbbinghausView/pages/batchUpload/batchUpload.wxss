@@ -1,0 +1,279 @@
+/* 
+  批量上传页面样式（rpx单位，适配所有手机）
+  导航栏样式与内容管理页面保持一致
+*/
+
+page { 
+  background: #222325; 
+  color: #FFFFFF; 
+  padding-bottom: 100rpx;
+}
+
+/* ========== 顶部自定义导航栏 ========== */
+.status-bar { 
+  width: 100%; 
+  position: relative;
+}
+
+.nav-bar {
+  height: 100rpx;
+  padding: 0 24rpx;
+  background: #1D1F1E;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.nav-back {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 增大点击区域：设置较大的宽高和 padding */
+  width: 88rpx;
+  height: 88rpx;
+  min-width: 88rpx;
+  min-height: 88rpx;
+  padding: 20rpx;
+  box-sizing: content-box;
+  z-index: 11;
+  /* 通过负 margin 扩大实际可点击区域，同时保持视觉位置不变 */
+  margin-left: -20rpx;
+  margin-top: -20rpx;
+}
+
+.nav-back:active {
+  opacity: 0.6;
+  transform: translateY(-50%) scale(0.95);
+}
+
+.nav-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-weight: 600;
+  font-size: 30rpx;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.btn-hover {
+  opacity: 0.8;
+}
+
+/* ========== 页面内容 ========== */
+.page-content {
+  padding: 40rpx 24rpx;
+}
+
+/* ========== 上传按钮区域 ========== */
+.upload-section {
+  display: flex;
+  flex-direction: row;
+  gap: 24rpx;
+  margin-bottom: 60rpx;
+}
+
+.upload-btn {
+  flex: 1;
+  height: 200rpx;
+  background: #1A1C1E;
+  border-radius: 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid transparent;
+  transition: all 0.2s ease;
+}
+
+.upload-btn:active {
+  background: #222425;
+  opacity: 0.9;
+}
+
+.word-btn:active {
+  border-color: #228A71;
+}
+
+.pdf-btn:active {
+  border-color: #228A71;
+}
+
+.upload-icon {
+  font-size: 80rpx;
+  margin-bottom: 16rpx;
+}
+
+.upload-text {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 8rpx;
+}
+
+.upload-desc {
+  font-size: 24rpx;
+  color: #9FA0A3;
+}
+
+/* ========== 文件列表区域 ========== */
+.file-list-section {
+  margin-bottom: 40rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #DADBDD;
+  margin-bottom: 24rpx;
+}
+
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.file-item {
+  background: #1A1C1E;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.file-icon {
+  font-size: 48rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.file-details {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.file-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-size {
+  font-size: 24rpx;
+  color: #9FA0A3;
+}
+
+.file-delete {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+/* ========== 上传操作按钮 ========== */
+.upload-action-section {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #1F2022;
+  padding: 24rpx;
+  box-sizing: border-box;
+  z-index: 100;
+}
+
+.upload-action-btn {
+  width: 100%;
+  height: 88rpx;
+  background: #1D5B4E;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  border: none;
+}
+
+.upload-action-btn:active {
+  background: #228A71;
+  opacity: 0.9;
+}
+
+.upload-action-btn[disabled] {
+  background: #353638;
+  color: #9FA0A3;
+}
+
+/* ========== 教程提示卡片 ========== */
+.tutorial-card {
+  margin: 40rpx 0;
+  padding: 32rpx;
+  background: linear-gradient(135deg, rgba(35, 45, 53, 0.95), rgba(28, 33, 37, 0.95));
+  border-radius: 24rpx;
+  border: 2rpx solid rgba(255, 209, 102, 0.35);
+  box-shadow: 0 12rpx 30rpx rgba(0, 0, 0, 0.35);
+}
+
+.tutorial-card__link {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.tutorial-card__chip {
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  color: #1F2022;
+  background: #FFD166;
+  font-weight: 700;
+}
+
+.tutorial-card__headline {
+  flex: 1;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.tutorial-card__link:active {
+  opacity: 0.8;
+}
+
+.tutorial-card__subtext {
+  display: block;
+  margin-top: 20rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #E7E8EB;
+}
+

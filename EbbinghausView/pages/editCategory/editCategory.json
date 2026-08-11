@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "修改分类",
+  "navigationStyle": "custom",
+  "backgroundColor": "#18191B",
+  "backgroundTextStyle": "light",
+  "usingComponents": {
+    "fui-icon": "/components/firstui/fui-icon/fui-icon"
+  }
+}
