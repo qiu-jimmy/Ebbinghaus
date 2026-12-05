@@ -27,7 +27,7 @@ public class SaTokenConfigure implements WebMvcConfigurer {
             return new SaServletFilter()
 
                     // 指定 拦截路由 与 放行路由
-                    .addInclude("/**").addExclude("/user/login")    /* 排除掉 /favicon.ico */
+                    .addInclude("/**").addExclude("/user/login", "/memoryCategory/icons")    /* 排除登录与公共图标清单 */
 
                     // 认证函数: 每次请求执行
                     .setAuth(obj -> {
@@ -47,10 +47,10 @@ public class SaTokenConfigure implements WebMvcConfigurer {
                         // 更多拦截处理方式，请参考"路由拦截式鉴权"章节 */
                     })
 
-                    // 异常处理函数：每次认证函数发生异常时执行此函数
+                    // 异常处理函数：严禁直接返回 e.getMessage()，防止 Sa-Token 原始 token 泄露到前端
                     .setError(e -> {
                         System.out.println("---------- 进入Sa-Token异常处理 -----------");
-                        return SaResult.error(e.getMessage());
+                        return SaResult.code(401).setMsg("登录状态已失效，请重新登录");
                     })
 
                     // 前置函数：在每次认证函数之前执行（BeforeAuth 不受 includeList 与 excludeList 的限制，所有请求都会进入）
@@ -76,7 +76,7 @@ public class SaTokenConfigure implements WebMvcConfigurer {
         // 注册 Sa-Token 拦截器，校验规则为 StpUtil.checkLogin() 登录校验。
         registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
                 .addPathPatterns("/**")
-                .excludePathPatterns("/user/login");
+                .excludePathPatterns("/user/login", "/memoryCategory/icons");
 //                .excludePathPatterns("/**");
     }
 }

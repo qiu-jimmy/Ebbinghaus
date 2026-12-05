@@ -529,7 +529,7 @@ Page({
     if (!that.data.contentPrompt || that.data.contentPrompt.trim()===''){ wx.showToast({ title:'请填写内容提示词', icon:'none' }); return; }
     // 编辑不强制更改曲线与分类，按后端DTO仅需 title/hint/content/memoryItemId
     if (!that.data.contentModules || that.data.contentModules.length===0){ wx.showToast({ title:'请至少添加一个内容模块', icon:'none' }); return; }
-    if (!that.data.memoryItemId){ wx.showToast({ title:'缺少任务ID', icon:'none' }); return; }
+    if (!that.data.memoryItemId){ wx.showToast({ title:'当前记忆内容异常', icon:'none' }); return; }
 
     const userInfo = wx.getStorageSync('userInfo'); const token = userInfo ? userInfo.token : null; if (!token){ wx.showToast({ title:'请先登录', icon:'none' }); return; }
 

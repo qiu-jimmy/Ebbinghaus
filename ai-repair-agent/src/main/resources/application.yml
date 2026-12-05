@@ -8,6 +8,8 @@ repair-agent:
   allow-patch-apply: ${REPAIR_AGENT_ALLOW_PATCH_APPLY:false}
   allow-commit: ${REPAIR_AGENT_ALLOW_COMMIT:false}
   allow-remote-publish: ${REPAIR_AGENT_ALLOW_REMOTE_PUBLISH:false}
+  benchmark-enabled: ${REPAIR_AGENT_BENCHMARK_ENABLED:false}
+  default-worker: ${REPAIR_AGENT_DEFAULT_WORKER:legacy-openai}
   model:
     base-url: ${REPAIR_AGENT_MODEL_BASE_URL:}
     api-key: ${REPAIR_AGENT_MODEL_API_KEY:}
@@ -16,3 +18,24 @@ repair-agent:
     repository: ${REPAIR_AGENT_GITHUB_REPOSITORY:}
     token: ${REPAIR_AGENT_GITHUB_TOKEN:}
     base-branch: ${REPAIR_AGENT_GITHUB_BASE_BRANCH:main}
+  workers:
+    codex:
+      enabled: ${REPAIR_AGENT_CODEX_ENABLED:false}
+      executable: ${REPAIR_AGENT_CODEX_EXECUTABLE:codex}
+      api-key-environment: OPENAI_API_KEY
+      api-key: ${REPAIR_AGENT_CODEX_API_KEY:}
+      model: ${REPAIR_AGENT_CODEX_MODEL:}
+    deepseek-harness:
+      enabled: ${REPAIR_AGENT_DEEPSEEK_HARNESS_ENABLED:false}
+      executable: ${REPAIR_AGENT_DEEPSEEK_HARNESS_EXECUTABLE:dsh}
+      api-key-environment: DEEPSEEK_API_KEY
+      api-key: ${REPAIR_AGENT_DEEPSEEK_API_KEY:}
+      model: ${REPAIR_AGENT_DEEPSEEK_MODEL:}
+      base-url: ${REPAIR_AGENT_DEEPSEEK_BASE_URL:}
+    openhands:
+      enabled: ${REPAIR_AGENT_OPENHANDS_ENABLED:false}
+      executable: ${REPAIR_AGENT_OPENHANDS_PYTHON:python}
+      script: ${REPAIR_AGENT_OPENHANDS_SCRIPT:./scripts/openhands_worker.py}
+      api-key: ${REPAIR_AGENT_OPENHANDS_API_KEY:}
+      model: ${REPAIR_AGENT_OPENHANDS_MODEL:}
+      base-url: ${REPAIR_AGENT_OPENHANDS_BASE_URL:}

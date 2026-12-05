@@ -1,23 +1,19 @@
-/* tutorialArticle 页面样式 */
+/* 使用教程页面样式 - 深色主题 */
 .tutorial-wrapper {
   width: 100%;
   min-height: 100vh;
-  /* 更换背景为更柔和的深色渐变，减少强对比 */
-  background: linear-gradient(180deg, #0b3f3a 0%, #0b5b56 100%);
+  background-color: #18191B;
   box-sizing: border-box;
 }
 
-/* 固定导航栏 */
 .status-bar {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   z-index: 1000;
-  /* 新配色：更柔和的绿色渐变，降低饱和度以避免刺眼 */
-  background: linear-gradient(90deg, rgba(30,150,125,0.98) 0%, rgba(24,138,111,0.98) 100%);
-  color: #ffffff;
-  backdrop-filter: blur(4px);
+  background-color: #1F2022;
+  border-bottom: 1rpx solid #2B2D30;
 }
 
 .nav-container {
@@ -30,12 +26,11 @@
 }
 
 .nav-back {
+  width: 64rpx;
+  height: 64rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10rpx;
-  width: 64rpx;
-  height: 64rpx;
 }
 
 .nav-title {
@@ -52,108 +47,96 @@
 .nav-actions {
   width: 64rpx;
   height: 64rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
-/* 页面正文，添加顶部内边距以避免被固定导航栏遮挡 */
 .tutorial-body {
-  padding-top: 28rpx; /* 额外细微间距，导航栏高度由根元素 inline style 控制 */
+  padding: 28rpx 28rpx 60rpx;
   box-sizing: border-box;
-  padding-left: 24rpx;
-  padding-right: 24rpx;
-  color: #FFFFFF;
-  font-size: 30rpx;
-  line-height: 44rpx;
-  -webkit-font-smoothing: antialiased;
 }
 
-.donation-image {
-  width: 100%;
-  max-width: 680rpx;
-  margin: 12rpx 0;
-  border-radius: 12rpx;
+.hero-card {
+  background: linear-gradient(135deg, rgba(30, 150, 125, 0.22), rgba(31, 32, 34, 0.95));
+  border: 2rpx solid rgba(30, 150, 125, 0.35);
+  border-radius: 18rpx;
+  padding: 32rpx 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.hero-title {
   display: block;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 12rpx;
 }
 
-/* 返回按钮视觉增强 */
-.nav-back {
-  background: rgba(255,255,255,0.06);
-  border-radius: 100rpx;
-  width: 64rpx;
-  height: 64rpx;
+.hero-desc {
+  display: block;
+  font-size: 26rpx;
+  line-height: 40rpx;
+  color: #C2C5CA;
+}
+
+.guide-card {
+  background-color: #232528;
+  border-radius: 16rpx;
+  padding: 26rpx 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.guide-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.guide-badge {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background-color: #1E967D;
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s ease, transform 0.12s ease;
-}
-.nav-back:active {
-  background: rgba(255,255,255,0.12);
-  transform: translateY(2rpx);
+  margin-right: 16rpx;
+  flex-shrink: 0;
 }
 
-/* 标题更醒目并带轻微阴影 */
-.nav-title {
-  color: #FFFFFF;
-  font-size: 36rpx;
-  font-weight: 700;
-  text-shadow: 0 2rpx 6rpx rgba(0,0,0,0.6);
-}
-
-/* 导航栏半透明并带底部阴影，提升可读性 */
-.status-bar {
-  background-color: rgba(0,0,0,0.55);
-  box-shadow: 0 6rpx 18rpx rgba(0,0,0,0.6);
-}
-
-/* 图片阴影与居中 */
-.donation-image {
-  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.6);
-  margin-left: auto;
-  margin-right: auto;
-  background-color: #ffffff;
-  padding: 8rpx;
-}
-
-/* 引导文字样式（浅色卡片风格） */
-.intro-text {
-  display: block;
-  color: #E6F7F1;
+.guide-title {
   font-size: 30rpx;
-  line-height: 44rpx;
-  margin: 18rpx 0 14rpx;
-  padding: 18rpx;
-  background: rgba(255,255,255,0.04);
-  border-radius: 12rpx;
-  box-shadow: 0 6rpx 18rpx rgba(0,0,0,0.35);
-  -webkit-font-smoothing: antialiased;
+  font-weight: 600;
+  color: #F2F4F7;
 }
 
-/* 捐赠提示样式（更醒目的强调样式） */
-.donation-text {
+.guide-desc {
   display: block;
-  color: #04221E;
-  font-size: 30rpx;
-  font-weight: 700;
-  line-height: 48rpx;
-  margin: 12rpx 0 18rpx;
-  padding: 12rpx;
-  background: #E7FFF6; /* 亮色背景提升可读性 */
-  border-left: 8rpx solid #1E967D;
+  font-size: 26rpx;
+  line-height: 42rpx;
+  color: #B6B9BF;
+}
+
+.tip-card {
+  background-color: #202225;
+  border-left: 6rpx solid #1E967D;
   border-radius: 12rpx;
-  text-align: center;
-  box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.35);
+  padding: 24rpx;
+  margin-top: 12rpx;
 }
 
-.tutorial-wrapper {
-  width: 100%;
-  height: 100vh;
-  background-color: #000;
+.tip-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #E5E8EC;
+  margin-bottom: 8rpx;
 }
 
-web-view {
-  width: 100%;
-  height: 100%;
+.tip-desc {
+  display: block;
+  font-size: 25rpx;
+  line-height: 40rpx;
+  color: #A9ADB4;
 }
-

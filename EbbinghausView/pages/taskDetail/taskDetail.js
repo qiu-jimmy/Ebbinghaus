@@ -99,7 +99,7 @@ Page({
     } else {
       console.error('没有记忆项ID，无法加载详情');
       wx.showToast({
-        title: '缺少任务ID',
+        title: '当前记忆内容异常',
         icon: 'none',
         duration: 2000
       });
@@ -160,7 +160,7 @@ Page({
     // 确保 memoryItemId 是字符串格式，避免大整数精度丢失
     const memoryItemId = String(this.data.memoryItemId || '');
     if (!memoryItemId || memoryItemId === 'null' || memoryItemId === 'undefined') {
-      wx.showToast({ title: '缺少任务ID', icon: 'none' });
+      wx.showToast({ title: '当前记忆内容异常', icon: 'none' });
       return;
     }
     // 跳转到编辑页面并携带现有标题（作为回填兜底）
@@ -175,7 +175,7 @@ Page({
     // 确保 memoryItemId 是字符串格式，避免大整数精度丢失
     const memoryItemId = String(this.data.memoryItemId || '');
     if (!memoryItemId || memoryItemId === 'null' || memoryItemId === 'undefined') {
-      wx.showToast({ title: '缺少任务ID', icon: 'none' });
+      wx.showToast({ title: '当前记忆内容异常', icon: 'none' });
       return;
     }
 
@@ -231,7 +231,7 @@ Page({
     // 确保 memoryItemId 是字符串格式，避免大整数精度丢失
     const memoryItemId = String(this.data.memoryItemId || '');
     if (!memoryItemId || memoryItemId === 'null' || memoryItemId === 'undefined') {
-      wx.showToast({ title: '缺少任务ID', icon: 'none' });
+      wx.showToast({ title: '当前记忆内容异常', icon: 'none' });
       return;
     }
 
@@ -366,7 +366,6 @@ Page({
     // 修改为JSON请求体方式传递参数
     console.log('请求URL:', api.BASE_URL + '/memoryItems/getMemoryDetailsItem');
     console.log('请求方法: POST');
-    console.log('请求头中的token:', token);
     console.log('请求体数据:', { memoryItemId: memoryItemIdStr });
 
     // 向后端发送请求获取记忆内容详情

@@ -12,8 +12,16 @@ public record AlertRequest(
         @NotBlank String repositoryPath,
         boolean applyPatch,
         boolean commitVerifiedFix,
-        boolean publishDraftPullRequest
+        boolean publishDraftPullRequest,
+        @Size(max = 40) String worker
 ) {
+    public AlertRequest(String source, String severity, String service, String errorLog, String stackTrace,
+                        String repositoryPath, boolean applyPatch, boolean commitVerifiedFix,
+                        boolean publishDraftPullRequest) {
+        this(source, severity, service, errorLog, stackTrace, repositoryPath, applyPatch,
+                commitVerifiedFix, publishDraftPullRequest, null);
+    }
+
     public IncidentRequest toIncident() {
         return new IncidentRequest(
                 "[" + source + "] " + service + " incident",
@@ -22,7 +30,8 @@ public record AlertRequest(
                 repositoryPath,
                 applyPatch,
                 commitVerifiedFix,
-                publishDraftPullRequest
+                publishDraftPullRequest,
+                worker
         );
     }
 }

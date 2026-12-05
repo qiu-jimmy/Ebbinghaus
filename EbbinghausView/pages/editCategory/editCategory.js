@@ -1,9 +1,6 @@
 // 修改分类页面逻辑
 const api = require('../../utils/api.js');
-const iconCache = require('../../utils/iconCache.js');
-
-// CDN图标基础URL配置（请替换为你的实际CDN地址）
-const ICON_CDN_BASE_URL = 'https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons';
+const categoryIcons = require('../../utils/categoryIcons.js');
 
 Page({
   data: {
@@ -14,66 +11,14 @@ Page({
     categoryId: null,
     categoryName: '',
     categoryDetail: '',
-    categoryIcon: '', // 分类图标URL
-    categoryIconFileName: '', // 分类图标文件名
+    categoryIcon: '', // 分类图标显示用 Data URI
+    categoryIconFileName: '', // 分类图标标识（如 icon:code）
 
     // 图标选择器相关数据
     showIconSelector: false, // 是否显示图标选择器
-    iconList: [], // 预设图标列表（完整CDN URL，在onLoad中生成）
+    iconList: [], // 动态从后端 /memoryCategory/icons 拉取的极简矢量图标列表
     selectedIconIndex: -1, // 当前选中的图标索引
-    tempSelectedIcon: '', // 临时选中的图标
-
-    // 图标文件名列表（只需配置文件名，完整URL由getIconUrl函数生成）
-    iconFileNames: [
-      '1762237697673.png',
-      '1762237752718.png',
-      '1762237756811.png',
-      '1762237792825.png',
-      '1762237798076.png',
-      '1762237807968.png',
-      '1762237810967.png',
-      '1762237816709.png',
-      '1762237817670.png',
-      '1762237875401.png',
-      '1762237876982.png',
-      '1762244181040.png',
-      '1762244182017.png',
-      '1762244281352.png',
-      '1762244285815.png',
-      '1762244288793.png',
-      '1762244292944.png',
-      '1762244295795.png',
-      '1762244297237.png',
-      '1762244302387.png',
-      '1762244303970.png',
-      '1762244309663.png',
-      '1762244315013.png',
-      '1762244318361.png',
-      '1762244322626.png',
-      '1762244324623.png',
-      '1762244327693.png',
-      '1762244332693.png',
-      '1762244333863.png',
-      '1762244337952.png',
-      '1762244339552.png',
-      '1762244340587.png',
-      '1762244342930.png',
-      '1762244344979.png',
-      '1762244345949.png',
-      '1762244346949.png',
-      '1762244347949.png',
-      '1762244348949.png',
-      '1762244349949.png',
-      '1762244350949.png',
-      '1762244351949.png',
-      '1762244352949.png',
-      '1762244353949.png',
-      '1762244354949.png',
-      '1762244355949.png',
-      '1762244356949.png',
-      '1762244357949.png',
-      '1762244358949.png'
-    ]
+    tempSelectedIcon: '' // 临时选中的图标
   },
 
   onLoad: function(options) {
@@ -87,32 +32,23 @@ Page({
     if (options.editData) {
       try {
         const editData = JSON.parse(decodeURIComponent(options.editData));
+        const rawIcon = editData.iconUrl || '';
         this.setData({
           categoryId: options.categoryId || null,
           categoryName: editData.name || '',
           categoryDetail: editData.details || '',
-          categoryIcon: editData.iconUrl || ''
+          categoryIcon: categoryIcons.resolveCategoryIconSrc(rawIcon, editData.name || '', true),
+          categoryIconFileName: rawIcon
         });
-        // 如果有分类ID，尝试提取图标文件名
-        if (options.categoryId && editData.iconUrl) {
-          const extractedFileName = this.extractFileNameFromUrl(editData.iconUrl);
-          if (extractedFileName) {
-            this.setData({
-              categoryIconFileName: extractedFileName
-            });
-          }
-        }
       } catch (e) {
         console.error('解析编辑数据失败:', e);
         wx.showToast({
-          title: '数据解析失败',
+          title: '加载分类信息失败',
           icon: 'none',
           duration: 2000
         });
       }
     } else {
-      // 如果没有编辑数据，则按原有逻辑处理
-      // 如果有传递分类ID，则加载分类信息
       if (options.categoryId) {
         this.setData({
           categoryId: options.categoryId
@@ -120,7 +56,6 @@ Page({
         this.loadCategoryInfo(options.categoryId);
       }
 
-      // 如果传递了分类名称，也设置到页面数据中
       if (options.categoryName) {
         this.setData({
           categoryName: decodeURIComponent(options.categoryName)
@@ -140,76 +75,14 @@ Page({
   },
 
   /**
-   * 获取图标URL
-   * @param {string} fileName - 图标文件名
-   * @returns {string} 完整的图标URL
-   */
-  getIconUrl(fileName) {
-    // 如果 ICON_CDN_BASE_URL 未配置，返回空字符串（避免错误）
-    if (!ICON_CDN_BASE_URL || ICON_CDN_BASE_URL === 'https://your-cdn.com/images/category') {
-      console.warn('⚠️ 请先在 editCategory.js 顶部配置 ICON_CDN_BASE_URL 为你的实际CDN地址');
-      return '';
-    }
-
-    // 返回完整的CDN URL
-    return `${ICON_CDN_BASE_URL}/${fileName}`;
-  },
-
-  /**
-   * 从已知的图标URL中尝试提取文件名（最后一段）
-   * @param {string} url
-   * @returns {string} fileName or ''
-   */
-  extractFileNameFromUrl: function(url) {
-    if (!url || typeof url !== 'string') return '';
-    try {
-      const parts = url.split('/');
-      const last = parts[parts.length - 1] || '';
-      // 简单校验：必须包含扩展名（如 .png .jpg .jpeg .webp）
-      if (/\.(png|jpg|jpeg|webp|gif)$/i.test(last)) {
-        return last;
-      }
-      return '';
-    } catch (e) {
-      return '';
-    }
-  },
-
-  /**
-   * 初始化图标列表
+   * 初始化图标列表（从后端 GET /memoryCategory/icons 动态拉取）
    */
   initIconList: function() {
-    // 生成图标CDN URL列表
-    const iconCdnUrls = this.data.iconFileNames.map(fileName => this.getIconUrl(fileName));
     this.setData({
-      iconList: iconCdnUrls
+      iconList: categoryIcons.getCachedIcons()
     });
-
-    // 异步检查本地缓存并更新图标列表（优先使用本地缓存）
-    this.updateIconListWithCache();
-  },
-
-  /**
-   * 异步更新图标列表（优先使用本地缓存）
-   */
-  updateIconListWithCache: async function() {
-    const iconFileNames = this.data.iconFileNames;
-    const updatedIconList = [];
-
-    for (let i = 0; i < iconFileNames.length; i++) {
-      const fileName = iconFileNames[i];
-      const cdnUrl = this.getIconUrl(fileName);
-      try {
-        const iconUrl = await iconCache.getIconUrl(cdnUrl, fileName);
-        updatedIconList.push(iconUrl);
-      } catch (e) {
-        // 如果获取失败，使用CDN URL
-        updatedIconList.push(cdnUrl);
-      }
-    }
-
-    this.setData({
-      iconList: updatedIconList
+    categoryIcons.fetchCategoryIcons().then((icons) => {
+      this.setData({ iconList: icons });
     });
   },
 
@@ -339,19 +212,8 @@ Page({
       mask: true
     });
 
-    // 生成要发送给后端的 iconUrl（图标现在是可选的）
-    let iconUrlToSend = '';
-    if (categoryIconFileName && categoryIconFileName.trim() !== '') {
-      // 如果有文件名，生成完整的CDN URL
-      iconUrlToSend = this.getIconUrl(categoryIconFileName);
-    } else if (categoryIcon) {
-      // 回退方案：尝试从已选的 categoryIcon URL 中提取文件名
-      const extracted = this.extractFileNameFromUrl(categoryIcon);
-      if (extracted) {
-        iconUrlToSend = this.getIconUrl(extracted);
-      }
-    }
-    // 如果没有图标，iconUrlToSend 保持为空字符串
+    // 直接传递轻量图标标识（如 icon:code）
+    const iconUrlToSend = (categoryIconFileName && categoryIconFileName.trim()) ? categoryIconFileName.trim() : '';
 
     // 调用后端接口保存分类信息
     wx.request({
@@ -483,12 +345,11 @@ Page({
    * 选择图标
    */
   selectIcon: function(e) {
-    const icon = e.currentTarget.dataset.icon;
     const index = e.currentTarget.dataset.index;
-
+    const item = this.data.iconList[index];
     this.setData({
       selectedIconIndex: index,
-      tempSelectedIcon: icon
+      tempSelectedIcon: item ? item.activeSrc : ''
     });
   },
 
@@ -505,13 +366,12 @@ Page({
       return;
     }
 
-    // 获取选中的图标文件名，用于后续生成完整的CDN URL
-    const selectedFileName = this.data.iconFileNames[this.data.selectedIconIndex];
+    const selected = this.data.iconList[this.data.selectedIconIndex];
+    if (!selected) return;
 
-    // 更新分类图标（保存文件名和显示用的URL）
     this.setData({
-      categoryIcon: this.data.tempSelectedIcon,  // 用于界面显示的URL（可能是本地缓存路径）
-      categoryIconFileName: selectedFileName,    // 保存文件名，用于生成完整的CDN URL
+      categoryIcon: selected.activeSrc,
+      categoryIconFileName: selected.key,
       showIconSelector: false,
       selectedIconIndex: -1,
       tempSelectedIcon: ''

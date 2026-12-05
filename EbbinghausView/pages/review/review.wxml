@@ -1,3 +1,4 @@
+<page-meta page-style="{{showOperateMenu || modalShow || darkModalVisible ? 'overflow: hidden;' : ''}}" />
 <!-- 复习页面主结构，顶部导航栏固定 -->
 <!-- 自定义可爱提示弹窗 -->
 <view class="custom-toast {{toastShow ? 'toast-show' : ''}}" wx:if="{{toastShow && reviewMode === 'single'}}">
@@ -7,16 +8,17 @@
   </view>
 </view>
 
-<!-- 自定义可爱确认弹窗 -->
+<!-- 停止复习确认弹窗（方案 1 · 极简哑光居中卡） -->
 <view class="custom-modal {{modalShow ? 'modal-show' : ''}}" wx:if="{{modalShow}}" catchtap="onModalMaskTap">
   <view class="modal-content" catchtap="stopPropagation">
-    <view class="modal-icon">🤔</view>
-    <view class="modal-title">提示</view>
-    <view class="modal-message">你确定不在复习该内容吗？（内容不会被删除，但不会在安排复习，可在我的页面内容管理里修改状态）</view>
+    <view class="modal-title">停止复习该内容？</view>
+    <view class="modal-message">
+      <view>内容不会被删除，仅暂停后续复习计划。</view>
+      <view>可随时在「我的 → 内容管理」中恢复。</view>
+    </view>
     <view class="modal-buttons">
       <button class="modal-btn modal-btn-cancel" bindtap="onModalCancel">取消</button>
-      <view class="modal-btn-divider"></view>
-      <button class="modal-btn modal-btn-confirm" bindtap="onModalConfirm">确定</button>
+      <button class="modal-btn modal-btn-confirm" bindtap="onModalConfirm">停止复习</button>
     </view>
   </view>
 </view>
@@ -24,20 +26,23 @@
 <view class="review-root" style="padding-top: {{showEmptyPage ? 0 : navBarHeight}}px;">
   <!-- 顶部导航栏（固定）- 只在有内容时显示 -->
   <view class="status-bar" style="height: {{navBarHeight}}px;" wx:if="{{!showEmptyPage}}">
-    <!-- 导航栏内容容器：统一控制内部元素布局 -->
-    <view class="nav-container">
-      <!-- 返回按钮 -->
-      <view class="nav-back" bindtap="goBack" wx:if="{{reviewMode === 'single'}}">
-        <fui-icon name="arrowleft" size="55" color="#FAFCFB" style="transform: translateX(30rpx) translateY(98rpx);"></fui-icon>
+    <!-- 导航栏内容容器：精确与右侧微信胶囊按钮垂直居中对齐 -->
+    <view class="nav-container" style="padding-top: {{menuButtonInfo ? menuButtonInfo.top : (statusBarHeight + 6)}}px; height: {{menuButtonInfo ? menuButtonInfo.height : 32}}px;">
+      <!-- 左侧区域：返回按钮（single模式）+ 融入背景的极简秒表时钟（方案 C） -->
+      <view class="nav-left-group">
+        <view class="nav-back" bindtap="goBack" wx:if="{{reviewMode === 'single'}}">
+          <fui-icon name="arrowleft" size="44" color="#FAFCFB"></fui-icon>
+        </view>
+        <view class="nav-timer {{timerVisible ? '' : 'nav-timer-hidden'}}" bindtap="toggleTimer">
+          <image class="timer-icon" src="/images/URL/stopwatch.png" mode="aspectFit"></image>
+          <text wx:if="{{timerVisible}}" class="timer-text">{{timerText}}</text>
+        </view>
+        <view class="nav-fullscreen-btn" bindtap="toggleFullScreenMode">
+          <image class="fullscreen-icon" src="{{isFullScreen ? '/images/URL/fullscreen_exit.png' : '/images/URL/fullscreen.png'}}" mode="aspectFit"></image>
+        </view>
       </view>
       <!-- 复习标题：自动显示后端数据 -->
       <view class="nav-title" style="font-size: {{titleFontSize}}rpx;"><!--{{reviewTitle}}--></view>
-      <!-- 计时器显示（点击可隐藏/显示） -->
-      <view class="nav-timer" bindtap="toggleTimer">
-        <view wx:if="{{timerVisible}}">{{timerText}}</view>
-        <view wx:else class="timer-placeholder"></view>
-      </view>
-
     </view>
   </view>
 
@@ -50,25 +55,31 @@
   <block wx:if="{{!showEmptyPage}}">
     <!-- 复习进度信息（全部由后端数据驱动） -->
     <view class="progress-info">
-      已复习{{reviewCurrentStage}}次 内容复习进度{{reviewCurrentStage}}/{{reviewTotalStages}} 今日复习总进度 {{completedCount}}/{{originalReviewCount}}
-    <!-- <image src="https://recall-qzm.oss-cn-beijing.aliyuncs.com/ai_icon.png" style="height: 50rpx; width: 50rpx; transform: translateX(120rpx) translateY(-10rpx); position: relative; z-index: 9999;" bindtap="showAIPopup"></image> -->
+      <text class="progress-text">已复习{{reviewCurrentStage}}次 · 进度{{reviewCurrentStage}}/{{reviewTotalStages}} · 今日{{completedCount}}/{{originalReviewCount}}</text>
 
-      <!-- 操作菜单入口 -->
-      <view class="nav-operate-entry">
-        <fui-icon bindtap="toggleOperateMenu" name="operate" color="#919294" size="{{40}}" style="transform: translateX(50rpx) translateY(-10rpx);" fontWeight="bold"></fui-icon>
+      <!-- 操作菜单入口（方案 B · 圆形幽灵键） -->
+      <view class="nav-operate-entry {{showOperateMenu ? 'nav-operate-entry-active' : ''}}" bindtap="toggleOperateMenu">
+        <fui-icon name="more-fill" color="{{showOperateMenu ? '#FFFFFF' : '#8E9299'}}" size="{{32}}"></fui-icon>
       </view>
     </view>
-    <view wx:if="{{showOperateMenu}}">
-      <view class="operate-mask" catchtap="hideOperateMenu"></view>
-      <view class="operate-panel" style="top: {{navBarHeight + 40}}px;">
-        <view class="operate-item operate-item-edit" bindtap="onOperateEdit">编辑内容</view>
+    <view wx:if="{{showOperateMenu}}" catchtouchmove="stopPropagation">
+      <view class="operate-mask" catchtap="hideOperateMenu" catchtouchmove="stopPropagation"></view>
+      <view class="operate-panel" style="top: {{navBarHeight + 52}}px;" catchtouchmove="stopPropagation">
+        <view class="operate-item" bindtap="onOperateEdit">
+          <fui-icon name="edit" size="{{32}}" color="#9EA3AC" class="operate-icon"></fui-icon>
+          <text class="operate-label">编辑内容</text>
+        </view>
+        <view class="operate-item" bindtap="onOperateStopReview">
+          <fui-icon name="suspend" size="{{32}}" color="#9EA3AC" class="operate-icon"></fui-icon>
+          <text class="operate-label">停止复习</text>
+        </view>
         <view class="operate-separator"></view>
-        <view class="operate-item operate-item-stop" bindtap="onOperateStopReview">停止复习</view>
-        <view class="operate-separator"></view>
-        <view class="operate-item operate-item-delete" bindtap="onOperateDeleteContent">删除内容</view>
+        <view class="operate-item operate-item-delete" bindtap="onOperateDeleteContent">
+          <fui-icon name="delete" size="{{32}}" color="#EF6461" class="operate-icon"></fui-icon>
+          <text class="operate-label operate-label-delete">删除内容</text>
+        </view>
       </view>
     </view>
-    <view class="progress-info"></view>
     <view class="divider-line"></view>
 
     <!-- 提示词部分：@taskDetail 卡片样式+遮布 -->
@@ -119,64 +130,22 @@
     <!-- 内容底部安全占位，避免被固定按钮遮挡 -->
     <view class="content-safe-area"></view>
 
-    <!-- 底部操作栏，3 个主按钮，1 个删除按钮 -->
-    <view class="footer-bar">
-      <button class="btn-primary" bindtap="onRemember">
+    <!-- 底部操作栏（方案 5 · 主次流光键） -->
+    <view class="footer-bar {{isFullScreen ? 'footer-bar-fullscreen' : ''}}">
+      <view class="btn-primary" hover-class="btn-primary-hover" hover-stay-time="120" bindtap="onRemember">
+        <view class="btn-sheen"></view>
         <view class="btn-label">记得</view>
         <view class="btn-desc" wx:if="{{reviewMode === 'single'}}">进入下一个阶段</view>
-      </button>
-      <button class="btn-warning" bindtap="onUnRemember">
+      </view>
+      <view class="btn-warning" hover-class="btn-warning-hover" hover-stay-time="120" bindtap="onUnRemember">
         <view class="btn-label">模糊/不记得</view>
         <view class="btn-desc" wx:if="{{reviewMode === 'single'}}">明天再背一遍</view>
-      </button>
-      <button class="btn-delete" bindtap="onDeleteReview">
-        <fui-icon name="delete" size="{{37}}" color="#ce3e12"></fui-icon>
-      </button>
+      </view>
+      <view class="btn-delete" hover-class="btn-delete-hover" hover-stay-time="120" bindtap="onDeleteReview">
+        <image class="btn-delete-icon" src="/images/URL/trash_minimal.png" mode="aspectFit"></image>
+      </view>
     </view>
   </block>
-</view>
-
-<!-- AI 助手弹出框 -->
-<view class="ai-popup-overlay {{showAIPopup ? 'show' : ''}}" wx:if="{{showAIPopup}}" catchtap="hideAIPopup">
-  <view class="ai-popup-content" catchtap="stopPropagation">
-  
-    <!-- Rectangle 31 - 主容器 -->
-    <view class="ai-popup-main">
-    <view bindtap="openChatHistory">
-      <text class="ckls">查看历史</text>
-    </view>
-      <!-- Rectangle 35 - 切换按钮 -->
-      <view class="ai-popup-toggle" bindtap="hideAIPopup">
-        <fui-icon name="arrowdown" size="55" color="#1F2022" style="transform: translateX(0rpx) translateY(0rpx);"></fui-icon>
-        <text class="ai-popup-close-text">退下</text>
-      </view>
-
-      <!-- ai 1 - AI 图标 -->
-      <view class="ai-popup-icon">
-        <image src="https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons/ai.png" mode="aspectFit" class="ai-icon-image"></image>
-      </view>
-
-      <!-- Rectangle 32 - 第一个输入框 -->
-      <view class="ai-popup-input ai-popup-input-1" bindtap="onGenerateMnemonic">
-        <text class="ai-popup-input-text">帮我生成助记</text>
-      </view>
-
-      <!-- Rectangle 34 - 第二个输入框 -->
-      <view class="ai-popup-input ai-popup-input-2" bindtap="onConfusedQuestion">
-        <text class="ai-popup-input-text">看不懂思密达</text>
-      </view>
-
-      <!-- Rectangle 33 - 第三个输入框 -->
-      <view class="ai-popup-input ai-popup-input-3" bindtap="onContentQuestion">
-        <text class="ai-popup-input-text">针对该内容提问</text>
-      </view>
-
-      <!-- Vector 19 - 关闭箭头 -->
-      <view class="ai-popup-close">
-        
-      </view>
-    </view>
-  </view>
 </view>
 
 <!-- 签到覆盖层：当复习计划为空且有记忆内容时显示 -->
@@ -238,3 +207,14 @@
     </view>
   </view>
 </view>
+
+<dark-modal
+  visible="{{darkModalVisible}}"
+  title="登录提示"
+  content="当前为示例体验卡片，登录后可创建、编辑和管理自己的记忆内容。"
+  showCancel="{{true}}"
+  cancelText="继续体验"
+  confirmText="去登录"
+  bind:cancel="onDarkModalCancel"
+  bind:confirm="onDarkModalConfirm"
+/>

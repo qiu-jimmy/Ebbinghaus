@@ -52,7 +52,7 @@
       <view class="input-container">
         <textarea
           class="detail-input"
-          placeholder="你的分类详情可能会帮助到其他人（搜索分类依据分类名称和分类详情），好好写写叭~"
+          placeholder="可选，写点分类备注方便自己记忆"
           placeholder-class="placeholder-text"
           bindinput="onDetailInput"
           maxlength="200"
@@ -79,21 +79,19 @@
         </view>
       </view>
 
-      <!-- 图标网格 -->
+      <!-- 图标网格（变体 A · 纯线无底托） -->
       <view class="icon-grid">
         <view
           class="icon-item {{selectedIconIndex === index ? 'icon-item-selected' : ''}}"
           wx:for="{{iconList}}"
-          wx:key="index"
+          wx:key="key"
           wx:for-item="icon"
           wx:for-index="index"
           bindtap="selectIcon"
-          data-icon="{{icon}}"
           data-index="{{index}}"
         >
           <view class="icon-item-content">
-            <!-- 添加懒加载，提升性能 -->
-            <image class="icon-item-image" src="{{icon}}" mode="aspectFit" lazy-load="{{true}}"></image>
+            <image class="icon-item-image" src="{{selectedIconIndex === index ? icon.activeSrc : icon.src}}" mode="aspectFit"></image>
           </view>
         </view>
       </view>

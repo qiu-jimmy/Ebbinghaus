@@ -3,11 +3,11 @@
 // 只需修改此文件中的BASE_URL，即可全局切换API地址
 
 // 生产环境地址（上线时使用）
-// const BASE_URL = 'https://qmemorizezm.top';
+const BASE_URL = 'https://qmemorizezm.top';
 
 
 // 开发环境地址（开发时使用，上线前注释掉上面的BASE_URL，取消注释下面的）
-const BASE_URL = 'http://localhost:8090';
+// const BASE_URL = 'http://localhost:8090';
 
 /**
  * 检查响应是否是特定的500错误格式
@@ -70,77 +70,35 @@ function isNotFoundError(res) {
 function redirectToLogin() {
   const app = getApp();
   const globalData = app ? (app.globalData = app.globalData || {}) : {};
-  
-  // 如果正在跳转中，直接返回
-  if (globalData.isRedirectingToLogin) {
-    console.log('正在跳转到登录页面，忽略重复请求');
+
+  if (!globalData.token) {
     return;
   }
-  
-  // 检查当前页面是否已经在登录页
-  try {
-    const pages = getCurrentPages();
-    const currentPage = pages[pages.length - 1];
-    const currentRoute = currentPage ? currentPage.route : '';
-    if (currentRoute === 'pages/login/login') {
-      console.log('当前已在登录页面，无需跳转');
-      return;
-    }
-  } catch (err) {
-    console.error('获取页面栈失败:', err);
+
+  if (globalData.isRedirectingToLogin) {
+    return;
   }
-  
-  // 设置防抖标志
+
   globalData.isRedirectingToLogin = true;
-  
-  // 清除本地存储的用户信息
+
   try {
     wx.removeStorageSync('userInfo');
   } catch (e) {
     console.error('清除用户信息失败:', e);
   }
-  
-  // 清除全局数据
-  if (globalData) {
-    globalData.token = null;
-    globalData.userInfo = null;
-  }
-  
-  // 延迟执行跳转，避免阻塞当前调用栈
+
+  globalData.token = null;
+  globalData.userInfo = null;
+
+  wx.showToast({
+    title: '登录已失效，请重新登录',
+    icon: 'none',
+    duration: 2000
+  });
+
   setTimeout(() => {
-    try {
-      wx.reLaunch({
-        url: '/pages/login/login',
-        success: () => {
-          console.log('跳转到登录页面成功');
-          setTimeout(() => {
-            globalData.isRedirectingToLogin = false;
-          }, 1000);
-        },
-        fail: (err) => {
-          console.error('跳转到登录页面失败:', err);
-          globalData.isRedirectingToLogin = false;
-          // 如果 reLaunch 失败，尝试使用 redirectTo 作为兜底
-          try {
-            wx.redirectTo({
-              url: '/pages/login/login',
-              success: () => {
-                console.log('使用 redirectTo 跳转成功');
-              },
-              fail: (fallbackErr) => {
-                console.error('使用 redirectTo 跳转失败:', fallbackErr);
-              }
-            });
-          } catch (fallbackException) {
-            console.error('尝试 redirectTo 时发生异常:', fallbackException);
-          }
-        }
-      });
-    } catch (jumpErr) {
-      console.error('执行跳转时发生异常:', jumpErr);
-      globalData.isRedirectingToLogin = false;
-    }
-  }, 100);
+    globalData.isRedirectingToLogin = false;
+  }, 1500);
 }
 
 /**

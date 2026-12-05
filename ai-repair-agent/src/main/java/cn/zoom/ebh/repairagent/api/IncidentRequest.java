@@ -10,6 +10,12 @@ public record IncidentRequest(
         @NotBlank String repositoryPath,
         boolean applyPatch,
         boolean commitVerifiedFix,
-        boolean publishDraftPullRequest
+        boolean publishDraftPullRequest,
+        @Size(max = 40) String worker
 ) {
+    public IncidentRequest(String title, String errorLog, String stackTrace, String repositoryPath,
+                           boolean applyPatch, boolean commitVerifiedFix, boolean publishDraftPullRequest) {
+        this(title, errorLog, stackTrace, repositoryPath, applyPatch, commitVerifiedFix,
+                publishDraftPullRequest, null);
+    }
 }

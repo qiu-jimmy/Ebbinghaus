@@ -28,13 +28,12 @@
     <!-- 分类说明（若无显示占位） -->
     <view class="category-desc">{{categoryDetails || '暂无描述'}}</view>
 
-    <!-- 用户信息与徽章 -->
-      <view class="user-row">
+    <!-- 分类统计 -->
+    <view class="user-row">
       <view class="badge-box">
         <view class="kb-count-text">★</view>
         <view class="badge-icon">{{collectionNum}}</view>
       </view>
-      <view class="user-name" wx:if="{{!fromPlanDetail}}">{{categoryUserName || '未知用户'}}</view>
     </view>
 
     <!-- 分隔线 -->

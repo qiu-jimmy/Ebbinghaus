@@ -2,12 +2,14 @@ package cn.zoom.ebh.repairagent.api;
 
 import cn.zoom.ebh.repairagent.core.RepairOrchestrator;
 import cn.zoom.ebh.repairagent.core.RepairState;
+import cn.zoom.ebh.repairagent.worker.RepairWorkerRegistry;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
@@ -15,9 +17,16 @@ import org.springframework.web.server.ResponseStatusException;
 public class RepairController {
 
     private final RepairOrchestrator repairOrchestrator;
+    private final RepairWorkerRegistry workerRegistry;
 
-    public RepairController(RepairOrchestrator repairOrchestrator) {
+    public RepairController(RepairOrchestrator repairOrchestrator, RepairWorkerRegistry workerRegistry) {
         this.repairOrchestrator = repairOrchestrator;
+        this.workerRegistry = workerRegistry;
+    }
+
+    @GetMapping("/workers")
+    public java.util.List<RepairWorkerRegistry.WorkerDescriptor> workers() {
+        return workerRegistry.descriptors();
     }
 
     @PostMapping

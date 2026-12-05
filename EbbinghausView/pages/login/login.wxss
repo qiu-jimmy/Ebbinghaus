@@ -5,23 +5,23 @@
   position: relative;
   width: 100%;
   height: 100vh;
-  min-height: 1834rpx;
   background: #18191B;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 /* Rectangle 28 - 背景矩形 */
 .background-rectangle {
   position: absolute;
-  width: 824rpx;
-  height: 1834rpx;
+  width: 100%;
+  height: 100%;
   background: #18191B;
   top: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
 }
 
 /* login 1 - 登录图标容器 */
@@ -73,16 +73,25 @@
   background-position: center;
 }
 
+/* 底部操作区域 */
+.login-actions {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 240rpx);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 640rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+
 /* Rectangle 29 - 登录按钮 */
 .login-button {
-  position: absolute;
-  width: 668rpx;
+  width: 100%;
   height: 100rpx;
   background: #1E967D;
   border-radius: 14rpx;
-  bottom: 400rpx;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -90,31 +99,89 @@
   transition: all 0.3s ease;
 }
 
-/* 按钮悬停效果 */
-.login-button:hover {
-  background: #1a7d6a;
-  transform: translateX(-50%) translateY(-4rpx);
-  box-shadow: 0 8rpx 24rpx rgba(30, 150, 125, 0.3);
-}
-
 /* 按钮按下效果 */
 .login-button:active {
-  transform: translateX(-50%) translateY(0);
-  box-shadow: 0 4rpx 12rpx rgba(30, 150, 125, 0.2);
+  background: #1a7d6a;
+  transform: scale(0.99);
 }
 
 /* 微信一键登录文字 */
 .login-text {
-  position: absolute;
-  width: 240rpx;
-  height: 48rpx;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-style: normal;
-  font-weight: 400;
-  font-size: 40rpx;
+  font-weight: 500;
+  font-size: 36rpx;
   line-height: 48rpx;
   color: #FFFFFF;
   text-align: center;
+}
+
+/* 暂不登录按钮 */
+.skip-button {
+  margin-top: 28rpx;
+  width: 100%;
+  height: 88rpx;
+  background: transparent;
+  border: 2rpx solid #3B3D42;
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skip-button:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.skip-text {
+  font-size: 30rpx;
+  color: #B4B6BA;
+}
+
+/* 隐私协议行 */
+.privacy-row {
+  margin-top: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.privacy-checkbox {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 8rpx;
+  border: 2rpx solid #6C6E73;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12rpx;
+  box-sizing: border-box;
+}
+
+.privacy-checkbox.checked {
+  background: #1E967D;
+  border-color: #1E967D;
+}
+
+.checkbox-mark {
+  color: #FFFFFF;
+  font-size: 22rpx;
+  line-height: 1;
+}
+
+.privacy-text-wrap {
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+}
+
+.privacy-text {
+  color: #8E9096;
+}
+
+.privacy-link {
+  color: #1E967D;
 }
 
 /* 响应式设计 - 小屏设备 (≤ 375px) */
@@ -136,66 +203,8 @@
     top: 400rpx;
   }
   
-  .login-button {
-    width: 560rpx;
-    height: 90rpx;
-    bottom: 300rpx;
-  }
-  
-  .login-text {
-    font-size: 36rpx;
-    line-height: 44rpx;
-  }
-}
-
-/* 响应式设计 - 中屏设备 (376px - 413px) */
-@media screen and (min-width: 752rpx) and (max-width: 826rpx) {
-  .background-rectangle {
-    width: 100%;
-    height: 100vh;
-  }
-  
-  .login-icon {
-    width: 280rpx;
-    height: 316rpx;
-    top: 120rpx;
-  }
-  
-  .memorize-icon {
-    width: 400rpx;
-    height: 132rpx;
-    top: 460rpx;
-  }
-  
-  .login-button {
+  .login-actions {
     width: 600rpx;
-    height: 96rpx;
-    bottom: 360rpx;
-  }
-}
-
-/* 响应式设计 - 大屏设备 (≥ 414px) */
-@media screen and (min-width: 828rpx) {
-  .background-rectangle {
-    width: 824rpx;
-    height: 1834rpx;
-  }
-  
-  .login-icon {
-    width: 304rpx;
-    height: 344rpx;
-    top: 140rpx;
-  }
-  
-  .memorize-icon {
-    width: 458rpx;
-    height: 150rpx;
-    top: 506rpx;
-  }
-  
-  .login-button {
-    width: 668rpx;
-    height: 100rpx;
-    bottom: 400rpx;
+    bottom: calc(env(safe-area-inset-bottom) + 210rpx);
   }
 }

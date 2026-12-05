@@ -356,12 +356,12 @@
 .icon-item {
   width: 120rpx;
   height: 120rpx;
-  background-color: #18191B;
+  background-color: #222428;
   border-radius: 24rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 4rpx solid transparent;
+  border: 3rpx solid transparent;
   transition: all 0.2s ease;
   cursor: pointer;
   margin: 10rpx;
@@ -373,8 +373,8 @@
 }
 
 .icon-item-selected {
-  background-color: #1E967D;
-  border-color: #53D325;
+  background-color: #1E2726;
+  border-color: #24B494;
 }
 
 /* 图标项内容 */
@@ -389,9 +389,8 @@
 
 /* 图标图片 */
 .icon-item-image {
-  width: 60rpx;
-  height: 60rpx;
-  border-radius: 8rpx;
+  width: 44rpx;
+  height: 44rpx;
 }
 
 /* 确认按钮 */

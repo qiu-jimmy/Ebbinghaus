@@ -1,5 +1,7 @@
 {
-  "usingComponents": {},
+  "usingComponents": {
+    "dark-modal": "/components/dark-modal/dark-modal"
+  },
   "navigationBarTitleText": "登录",
   "navigationBarBackgroundColor": "#18191B",
   "navigationBarTextStyle": "white",

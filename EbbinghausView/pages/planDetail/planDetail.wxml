@@ -38,25 +38,21 @@
     </view>
   </view>
 
-  <!-- 任务列表 -->
+  <!-- 任务列表（方案 4 · 环形进度极简列表） -->
   <scroll-view class="task-list" scroll-y="true">
     <block wx:for="{{taskList}}" wx:key="id" wx:for-item="task">
-      <view class="task-card" bindtap="viewTaskDetail" data-task="{{task}}">
+      <view class="task-card" hover-class="task-card-hover" hover-stay-time="100" bindtap="viewTaskDetail" data-task="{{task}}">
+        <!-- 左侧环形进度指标 -->
+        <image class="task-ring" src="{{task.progressRingSrc}}" mode="aspectFit"></image>
+
         <!-- 任务内容区域 -->
         <view class="task-content">
-          <!-- 任务标题 -->
           <text class="task-title">{{task.title}}</text>
-          
-          <!-- 任务日期 -->
-          <text class="task-date">{{task.createDate}}</text>
-          
-          <!-- 记忆进度或暂停复习提示 -->
-          <view class="task-progress-paused" wx:if="{{task.status === 1}}">
-            <text class="progress-text" >记忆进度：{{task.completedNum}}/{{task.totalNum}}</text>
-          </view>
-
-          <view class="task-progress-pausedtow" wx:if="{{task.status === 0}}">
-            <text class="progress-texttow">暂停复习</text>
+          <view class="task-meta">
+            <text class="task-date">{{task.createDate}}</text>
+            <text class="task-meta-dot">·</text>
+            <text wx:if="{{task.status === 1}}" class="task-progress-text">已复习 {{task.completedNum}}/{{task.totalNum}}</text>
+            <text wx:else class="task-paused-text">已暂停复习</text>
           </view>
         </view>
         
@@ -65,15 +61,16 @@
           <text class="arrow-text">›</text>
         </view>
         
-        <!-- 分隔线 -->
+        <!-- 极细底部分隔线 -->
         <view class="divider"></view>
       </view>
     </block>
     
     <!-- 空状态 -->
     <view wx:if="{{taskList.length === 0}}" class="empty-state">
-      <text class="empty-text">暂无任务，点击下方按钮添加</text>
+      <text class="empty-text">暂无任务，点击右下角按钮添加</text>
     </view>
+    <view class="list-bottom-spacer"></view>
   </scroll-view>
 
   <!-- 浮动添加按钮 -->

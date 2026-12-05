@@ -123,17 +123,14 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     private void addMemoryItems() {
         MemoryItemDTO memoryItemDTO = new MemoryItemDTO();
-        memoryItemDTO.setTitle("bb呀，这是一个教程示例内容💓");
-        memoryItemDTO.setHint("以后你添加的记忆内容都会这样的形式呈现呢bb😘~ " +
-                "\n" +
-                "并且我是按照艾宾浩斯遗忘曲线自动给你推送的哟~你只要找时间来我这复习就好了啦~✋");
-        memoryItemDTO.setContent("bb我已经帮你创建了一些基本的分类，bb你点击底部”计划“就可以看见的！希望你会喜欢！\uD83E\uDD7A以后你要记的东西都可以放在那里面整理好，就不会乱啦\uD83D\uDC7B~\n" +
-                "\n" +
-                "而且那里bb你点击顶部搜索框还可以看看知识库里有没有你想要的资料呢\uD83D\uDE1C~/!&点击俺给你创建的分类，右下角有个”＋“，点击就可以添加要记的内容嘞！俺是支持❗批量上传❗滴bb~\n" +
-                "\n" +
-                "或者点击底部“我的”那里有个“内容管理”丫，也可以添加要记的内容\uD83D\uDE3C~/!&作者是大学生，零花钱不是很充裕\uD83D\uDE2D一些功能（ai功能等）暂时做不到完全免费（要交钱给提供服务方）有需要联系作者，其他一切都free~不影响使用\uD83D\uDE43\n" +
-                "\n" +
-                "剩下的功能bb自己去探索吧~有啥不懂的问题，或者你发现了bug、有啥建议都欢迎来找我呀~✋（联系方式在”我的“使用教程里）/!&\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C长按一下我试试\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C\uD83D\uDE0C");
+        memoryItemDTO.setTitle("新手快速上手指南");
+        memoryItemDTO.setHint("试着先看标题与提示词回忆答案，再点击下方遮罩核对。选择「记得」进入下一复习阶段，「模糊/不记得」会重新安排巩固。");
+        memoryItemDTO.setContent(
+                "打开底部「计划」页即可查看已为你建好的基础分类，把不同科目的笔记分类存放，复习起来更有条理。" +
+                "/!&点进分类后，使用右下角「+」就能添加新卡片；如果笔记较多，可以直接使用 Word / mcp 批量导入功能快速建卡。" +
+                "/!&点击底部「我的」可以调整专属复习周期、在「内容管理」中统一管理条目；如有使用建议，可通过「反馈建议」提交。" +
+                "/!&小提示：长按这条展开的内容卡片试试，可以随时重新遮盖内容，反复抽背更高效。"
+        );
         memoryItemDTO.setCurveId(1L);
         memoryItemDTO.setCategoryId(1L);
         memoryItemDTO.setNeedReview(true);
@@ -143,12 +140,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     private List<MemoryCategory> defaultCategory(Long id) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         List<MemoryCategory> categoryList = new ArrayList<>();
         MemoryCategory c1 = new MemoryCategory();
         c1.setUserId(id);
         c1.setName("错题集");
-        c1.setIconUrl("https://abhs-xcx.oss-cn-beijing.aliyuncs.com/c78ef2d4a5470ad865395d1ea158f87f.jpg");
+        c1.setIconUrl("icon:bookmark");
         c1.setIsOriginal(1);
         c1.setCreatedAt(LocalDateTime.now());
         c1.setUpdatedAt(LocalDateTime.now());
@@ -157,7 +153,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         MemoryCategory c2 = new MemoryCategory();
         c2.setUserId(id);
         c2.setName("政治");
-        c2.setIconUrl("https://abhs-xcx.oss-cn-beijing.aliyuncs.com/2fc6027b9b070a2845fae5363af64954.jpg");
+        c2.setIconUrl("icon:book");
         c2.setIsOriginal(1);
         c2.setCreatedAt(LocalDateTime.now());
         c2.setUpdatedAt(LocalDateTime.now());
@@ -169,15 +165,16 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         c3.setIsOriginal(1);
         c3.setCreatedAt(LocalDateTime.now());
         c3.setUpdatedAt(LocalDateTime.now());
-        c3.setIconUrl("https://abhs-xcx.oss-cn-beijing.aliyuncs.com/e35aaa59d3d9920e14566ade901dc8c7.jpg");
+        c3.setIconUrl("icon:globe");
         categoryList.add(c3);
+
         MemoryCategory c4 = new MemoryCategory();
         c4.setUserId(id);
         c4.setName("专业课");
         c4.setCreatedAt(LocalDateTime.now());
         c4.setUpdatedAt(LocalDateTime.now());
         c4.setIsOriginal(1);
-        c4.setIconUrl("https://abhs-xcx.oss-cn-beijing.aliyuncs.com/ede091f22834358ab7b1183d8bfe43de.jpg");
+        c4.setIconUrl("icon:code");
         categoryList.add(c4);
         return categoryList;
     }

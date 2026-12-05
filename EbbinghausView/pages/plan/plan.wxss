@@ -7,14 +7,18 @@
   flex-direction: column;
 }
 
-/* 固定头部区域：包含状态栏、搜索框、统计信息 */
+/* 固定头部区域：包含状态栏、搜索框、统计信息及自适应滚动列表 */
 .fixed-header {
-  position: fixed; /* 整体固定，背景随区域固定 */
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  z-index: 999; /* 确保在滚动内容上方 */
-  background-color: #18191B; /* 与页面背景一致，保证视觉连续 */
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  z-index: 999;
+  background-color: #18191B;
+  box-sizing: border-box;
 }
 
 /* 状态栏占位：仅保留宽度，高度由WXML动态控制 */
@@ -129,8 +133,18 @@
 /* 滚动内容区域：基础样式（padding-top由WXML动态控制） */
 .content-wrapper {
   width: 100%;
-  padding: 20rpx;
-  box-sizing: border-box; /* 确保padding不撑大容器 */
+  flex: 1;
+  min-height: 0;
+  padding: 16rpx 20rpx 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.scroll-area {
+  width: 100%;
+  height: 100%;
+  flex: 1;
 }
 
 /* 分类列表样式 */
@@ -153,22 +167,22 @@
   padding: 24rpx 32rpx;
 }
 
-/* 分类图标样式 */
+/* 分类图标样式（变体 A · 哑光暗色微圆角方底 + 极简线框） */
 .category-icon {
-  width: 80rpx;
-  height: 80rpx;
-  background-color: #D9D9D9;
-  border-radius: 50%;
+  width: 72rpx;
+  height: 72rpx;
+  background-color: #2A2C31;
+  border-radius: 16rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 32rpx;
+  margin-right: 28rpx;
+  flex-shrink: 0;
 }
 
 .icon-image {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
+  width: 40rpx;
+  height: 40rpx;
 }
 
 .icon-text {
@@ -176,67 +190,113 @@
   color: #861a1a;
 }
 
-/* 分类信息区域样式 */
+/* 分类信息区域样式（1A · 名称 + 副标题收纳数） */
 .category-info {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
+  gap: 6rpx;
 }
 
 .category-name {
-  font-size: 32rpx;
-  color: #D6D6D8;
-  font-weight: 400;
+  font-size: 30rpx;
+  color: #ECEFF4;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+.category-sub {
+  font-size: 22rpx;
+  color: #737882;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 右侧待复习纯文字（1A · 无底框极简风） */
 .category-stats {
   display: flex;
-  flex-direction: column;
-  gap: 4rpx;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8rpx;
+  flex-shrink: 0;
+  margin-left: 16rpx;
 }
 
-.stats-collected {
-  font-size: 22rpx;
-  color: #1E967D;
+.stats-review-label {
+  font-size: 23rpx;
+  color: #7A7F89;
 }
 
-.stats-review {
-  font-size: 22rpx;
-  color: #DC662F;
+.stats-review-num {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #24B494;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-cleared {
+  font-size: 23rpx;
+  color: #5F646D;
 }
 
 /* 右箭头图标样式 */
 .arrow-icon {
-  width: 40rpx;
+  width: 32rpx;
   height: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  margin-left: 10rpx;
+  flex-shrink: 0;
 }
 
 .arrow {
-  font-size: 50rpx;
-  color: #9FA0A3;
+  font-size: 38rpx;
+  color: #5E636B;
+  font-weight: 300;
   line-height: 1;
 }
 
 /* 添加分类按钮样式 */
+/* 添加分类按钮（方案 2 · 极简虚线卡片，与分类卡片完全同宽对齐） */
 .add-category {
   width: 100%;
-  height: 80rpx;
+  height: 92rpx;
+  padding: 0 32rpx;
+  margin-top: 6rpx;
+  margin-bottom: 40rpx;
+  border-radius: 10rpx;
+  background: transparent;
+  border: 2rpx dashed rgba(255, 255, 255, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 32rpx;
-  transform: translateY(-380rpx);
+  gap: 10rpx;
+  box-sizing: content-box;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.add-category-hover {
+  transform: scale(0.98);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.add-category-plus {
+  font-size: 32rpx;
+  color: #9A9FA8;
+  font-weight: 300;
+  line-height: 1;
+  transform: translateY(-2rpx);
 }
 
 .add-category-text {
-  font-size: 32rpx;
-  color: #D7D8DB;
-  font-weight: 300;
-  transform: translateX(-10rpx);
+  font-size: 27rpx;
+  color: #9A9FA8;
+  font-weight: 400;
+  letter-spacing: 1rpx;
 }
 
 /* ========== 添加分类弹出框样式 ========== */
@@ -517,10 +577,10 @@
   opacity: 0.8;
 }
 
-/* 选中的图标项 */
+/* 选中的图标项（变体 A · 纯线无底托） */
 .icon-item-selected {
-  background-color: #1E967D;
-  border-color: #53D325;
+  background-color: #1E2726;
+  border-color: #24B494;
 }
 
 /* 图标项内容 */
@@ -540,19 +600,19 @@
 
 /* 图标图片样式 */
 .icon-item-image {
-  width: 60rpx;
-  height: 60rpx;
+  width: 44rpx;
+  height: 44rpx;
 }
 
 /* 确认按钮 */
 .icon-confirm-btn {
   width: 100%;
-  height: 100rpx;
-  background-color: #1E967D;
+  height: 92rpx;
+  background-color: #176F5D;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 20rpx;
+  margin-top: 16rpx;
 }
 
 .icon-confirm-btn:active {

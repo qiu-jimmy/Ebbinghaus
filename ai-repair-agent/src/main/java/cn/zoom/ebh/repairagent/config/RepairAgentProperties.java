@@ -4,6 +4,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 @ConfigurationProperties(prefix = "repair-agent")
 public class RepairAgentProperties {
@@ -14,8 +16,11 @@ public class RepairAgentProperties {
     private boolean allowPatchApply;
     private boolean allowCommit;
     private boolean allowRemotePublish;
+    private boolean benchmarkEnabled;
+    private String defaultWorker = "legacy-openai";
     private final Model model = new Model();
     private final Github github = new Github();
+    private final Workers workers = new Workers();
 
     public Path getWorkspaceRoot() {
         return workspaceRoot;
@@ -65,12 +70,32 @@ public class RepairAgentProperties {
         this.allowRemotePublish = allowRemotePublish;
     }
 
+    public boolean isBenchmarkEnabled() {
+        return benchmarkEnabled;
+    }
+
+    public void setBenchmarkEnabled(boolean benchmarkEnabled) {
+        this.benchmarkEnabled = benchmarkEnabled;
+    }
+
+    public String getDefaultWorker() {
+        return defaultWorker;
+    }
+
+    public void setDefaultWorker(String defaultWorker) {
+        this.defaultWorker = defaultWorker;
+    }
+
     public Model getModel() {
         return model;
     }
 
     public Github getGithub() {
         return github;
+    }
+
+    public Workers getWorkers() {
+        return workers;
     }
 
     public static class Model {
@@ -130,6 +155,107 @@ public class RepairAgentProperties {
 
         public void setBaseBranch(String baseBranch) {
             this.baseBranch = baseBranch;
+        }
+    }
+
+    public static class Workers {
+        private final External codex = new External("codex", List.of(
+                "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--json",
+                "--sandbox", "workspace-write", "--skip-git-repo-check"
+        ));
+        private final External deepseekHarness = new External("dsh", List.of("--profile", "headless"));
+        private final External openhands = new External("python", List.of());
+
+        public External getCodex() {
+            return codex;
+        }
+
+        public External getDeepseekHarness() {
+            return deepseekHarness;
+        }
+
+        public External getOpenhands() {
+            return openhands;
+        }
+    }
+
+    public static class External {
+        private boolean enabled;
+        private String executable;
+        private List<String> arguments = new ArrayList<>();
+        private String script = "";
+        private String apiKey = "";
+        private String apiKeyEnvironment = "";
+        private String model = "";
+        private String baseUrl = "";
+
+        public External(String executable, List<String> arguments) {
+            this.executable = executable;
+            this.arguments = new ArrayList<>(arguments);
+        }
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public String getExecutable() {
+            return executable;
+        }
+
+        public void setExecutable(String executable) {
+            this.executable = executable;
+        }
+
+        public List<String> getArguments() {
+            return arguments;
+        }
+
+        public void setArguments(List<String> arguments) {
+            this.arguments = new ArrayList<>(arguments);
+        }
+
+        public String getScript() {
+            return script;
+        }
+
+        public void setScript(String script) {
+            this.script = script;
+        }
+
+        public String getApiKey() {
+            return apiKey;
+        }
+
+        public void setApiKey(String apiKey) {
+            this.apiKey = apiKey;
+        }
+
+        public String getApiKeyEnvironment() {
+            return apiKeyEnvironment;
+        }
+
+        public void setApiKeyEnvironment(String apiKeyEnvironment) {
+            this.apiKeyEnvironment = apiKeyEnvironment;
+        }
+
+        public String getModel() {
+            return model;
+        }
+
+        public void setModel(String model) {
+            this.model = model;
+        }
+
+        public String getBaseUrl() {
+            return baseUrl;
+        }
+
+        public void setBaseUrl(String baseUrl) {
+            this.baseUrl = baseUrl;
         }
     }
 }

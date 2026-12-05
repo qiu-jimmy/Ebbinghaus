@@ -2,14 +2,9 @@
 // 页面数据和方法定义
 const navBarUtils = require('../../utils/navBar.js');
 const api = require('../../utils/api.js');
-const iconCache = require('../../utils/iconCache.js');
+const categoryIcons = require('../../utils/categoryIcons.js');
 const app = getApp();
 
-// ========== 图标CDN配置区域 ==========
-// 请将你的图标上传到CDN/OSS后，在这里配置CDN基础地址
-// 例如：'https://your-cdn.com' 或 'https://your-oss.com/images/category'
-const ICON_CDN_BASE_URL = 'https://recall-qzm.oss-cn-beijing.aliyuncs.com/icons_category/icons';  // ✅ 已配置OSS地址
-// ====================================
 Page({
   /**
    * 页面的初始数据
@@ -17,6 +12,15 @@ Page({
   data: {
     // 状态栏高度
     statusBarHeight: 0,
+    darkModal: {
+      visible: false,
+      title: '登录提示',
+      content: '',
+      showCancel: true,
+      cancelText: '暂不登录',
+      confirmText: '去登录',
+      cancelAction: ''
+    },
     // 导航栏高度
     navBarHeight: 0,
     // 总导航高度（状态栏+导航栏）
@@ -52,47 +56,7 @@ Page({
     showIconSelector: false,  // 是否显示图标选择器
     // 知识库列表数据
     knowledgeBaseList: [],
-    // 图标文件名列表（只需配置文件名，完整URL由getIconUrl函数生成）
-    iconFileNames: [
-      '1762237697673.png',
-      '1762237752718.png',
-      '1762237756811.png',
-      '1762237792825.png',
-      '1762237798076.png',
-      '1762237807968.png',
-      '1762237810967.png',
-      '1762237816709.png',
-      '1762237817670.png',
-      '1762237875401.png',
-      '1762237876982.png',
-      '1762244181040.png',
-      '1762244182017.png',
-      '1762244281352.png',
-      '1762244285815.png',
-      '1762244288793.png',
-      '1762244292944.png',
-      '1762244295795.png',
-      '1762244297237.png',
-      '1762244302387.png',
-      '1762244303970.png',
-      '1762244309663.png',
-      '1762244315013.png',
-      '1762244318361.png',
-      '1762244322626.png',
-      '1762244324623.png',
-      '1762244327693.png',
-      '1762244332693.png',
-      '1762244333863.png',
-      '1762244337952.png',
-      '1762244339552.png',
-      '1762244340587.png',
-      '1762244342930.png',
-      '1762244344542.png',
-      '1762244347530.png',
-      '1762244351638.png',
-      '1762244355917.png'
-    ],
-    iconList: [],  // 预设图标列表（完整CDN URL，在onLoad中生成）
+    iconList: [],  // 动态从后端 /memoryCategory/icons 拉取的极简矢量图标列表
     selectedIconIndex: -1,  // 当前选中的图标索引
     tempSelectedIcon: '',  // 临时选中的图标
     // 可滚动内容高度（px）
@@ -102,22 +66,13 @@ Page({
   },
 
   /**
-   * 获取图标的完整CDN URL
-   * @param {string} fileName - 图标文件名（如：1762237697673.png）
-   * @returns {string} 完整的CDN URL地址
+   * 为分类列表附加可渲染的极简矢量图标
    */
-  getIconUrl(fileName) {
-    // 如果 ICON_CDN_BASE_URL 未配置，返回空字符串（避免错误）
-    if (!ICON_CDN_BASE_URL || ICON_CDN_BASE_URL === 'https://your-cdn.com/images/category') {
-      console.warn('⚠️ 请先在 plan.js 顶部配置 ICON_CDN_BASE_URL 为你的实际CDN地址');
-      return '';
-    }
-    // 确保基础URL以 / 结尾，文件名不以 / 开头
-    const baseUrl = ICON_CDN_BASE_URL.endsWith('/') 
-      ? ICON_CDN_BASE_URL.slice(0, -1) 
-      : ICON_CDN_BASE_URL;
-    const fileNameTrimmed = fileName.startsWith('/') ? fileName.slice(1) : fileName;
-    return `${baseUrl}/${fileNameTrimmed}`;
+  decorateCategories(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(item => Object.assign({}, item, {
+      displayIcon: categoryIcons.resolveCategoryIconSrc(item.iconUrl, item.name, false)
+    }));
   },
 
   /**
@@ -126,31 +81,27 @@ Page({
   onLoad(options) {
     // 页面加载时获取系统信息，设置导航栏高度
     this.getSystemInfo();
-    
-    // 生成图标列表（先使用CDN URL，后续异步更新为本地缓存路径）
-    const iconCdnUrls = this.data.iconFileNames.map(fileName => this.getIconUrl(fileName));
+
+    // 先用缓存/内置图标立即渲染，同时从后端 GET /memoryCategory/icons 动态同步最新清单
     this.setData({
-      iconList: iconCdnUrls
+      iconList: categoryIcons.getCachedIcons()
     });
-    
-    // 异步检查本地缓存并更新图标列表（优先使用本地缓存）
-    this.updateIconListWithCache();
-    
-    // 后台预加载所有图标到本地缓存（不阻塞页面加载）
-    this.preloadAllIcons();
-    
+    categoryIcons.fetchCategoryIcons().then((icons) => {
+      this.setData({ iconList: icons });
+      if (this.data.categoryList && this.data.categoryList.length > 0) {
+        this.setData({
+          categoryList: this.decorateCategories(this.data.categoryList),
+          originalCategoryList: this.decorateCategories(this.data.originalCategoryList)
+        });
+      }
+    });
+
     // 先等待每日复习请求完成（如果存在），然后再发起其他请求
     app.waitForDailyReview().then(() => {
-      // 每日复习请求已完成（或无需等待），现在加载数据
-      // 加载分类列表
       this.loadCategoryList();
-      // 加载计划信息
       this.loadPlanMessage();
     }).catch(() => {
-      // 即使每日复习请求失败，也继续执行其他请求
-      // 加载分类列表
       this.loadCategoryList();
-      // 加载计划信息
       this.loadPlanMessage();
     });
   },
@@ -289,8 +240,23 @@ Page({
     const token = userInfo ? userInfo.token : null;
     
     if (!token) {
-      wx.navigateTo({
-        url: '/pages/login/login'
+      const demoCategories = that.decorateCategories([
+        {
+          id: 'demo-cat-1',
+          name: '艾宾浩斯入门示例',
+          iconUrl: 'icon:book',
+          collectNum: 3,
+          reviewNum: 3,
+          isDemo: true
+        }
+      ]);
+      that.setData({
+        categoryList: demoCategories,
+        originalCategoryList: demoCategories,
+        planMessage: {
+          planedNums: 3,
+          reviewNums: 3
+        }
       });
       return;
     }
@@ -317,10 +283,11 @@ Page({
             categoryList = res.data;
           }
           
-          // 更新页面数据
+          // 更新页面数据（附加极简矢量图标）
+          const decorated = that.decorateCategories(categoryList);
           that.setData({
-            categoryList: categoryList,
-            originalCategoryList: categoryList  // 保存原始完整列表
+            categoryList: decorated,
+            originalCategoryList: decorated  // 保存原始完整列表
           });
         } else {
           // 请求失败
@@ -353,8 +320,23 @@ Page({
     const token = userInfo ? userInfo.token : null;
 
     if (!token) {
-      wx.navigateTo({
-        url: '/pages/login/login'
+      const demoCategories = that.decorateCategories([
+        {
+          id: 'demo-cat-1',
+          name: '艾宾浩斯入门示例',
+          iconUrl: 'icon:book',
+          collectNum: 3,
+          reviewNum: 3,
+          isDemo: true
+        }
+      ]);
+      that.setData({
+        categoryList: demoCategories,
+        originalCategoryList: demoCategories,
+        planMessage: {
+          planedNums: 3,
+          reviewNums: 3
+        }
       });
       return;
     }
@@ -837,6 +819,21 @@ Page({
       return;
     }
 
+    if (category.isDemo) {
+      this.setData({
+        darkModal: {
+          visible: true,
+          title: '示例分类',
+          content: '当前为未登录体验示例，可前往「复习」页体验卡片复习；登录后可创建并同步个人分类。',
+          showCancel: true,
+          cancelText: '去复习体验',
+          confirmText: '去登录',
+          cancelAction: 'review'
+        }
+      });
+      return;
+    }
+
     // 跳转到分类详情页面
     wx.navigateTo({
       url: `/pages/planDetail/planDetail?categoryId=${category.id}&categoryName=${encodeURIComponent(category.name)}`
@@ -858,7 +855,36 @@ Page({
   /**
    * 显示添加分类弹出框
    */
+  onDarkModalCancel: function() {
+    const cancelAction = this.data.darkModal && this.data.darkModal.cancelAction;
+    this.setData({ 'darkModal.visible': false });
+    if (cancelAction === 'review') {
+      wx.switchTab({ url: '/pages/review/review' });
+    }
+  },
+
+  onDarkModalConfirm: function() {
+    this.setData({ 'darkModal.visible': false });
+    wx.navigateTo({ url: '/pages/login/login' });
+  },
+
   showAddCategoryPopup: function() {
+    const userInfo = wx.getStorageSync('userInfo');
+    const token = userInfo ? userInfo.token : null;
+    if (!token) {
+      this.setData({
+        darkModal: {
+          visible: true,
+          title: '登录提示',
+          content: '登录后即可创建个人记忆分类并云端同步学习计划。',
+          showCancel: true,
+          cancelText: '暂不登录',
+          confirmText: '去登录',
+          cancelAction: ''
+        }
+      });
+      return;
+    }
     this.setData({
       showAddCategory: true
     });
@@ -928,12 +954,11 @@ Page({
    * 选择图标
    */
   selectIcon: function(e) {
-    const icon = e.currentTarget.dataset.icon;
     const index = e.currentTarget.dataset.index;
-    
+    const item = this.data.iconList[index];
     this.setData({
       selectedIconIndex: index,
-      tempSelectedIcon: icon
+      tempSelectedIcon: item ? item.activeSrc : ''
     });
   },
 
@@ -949,23 +974,16 @@ Page({
       });
       return;
     }
-    
-    // 获取选中的图标文件名，用于后续生成完整的CDN URL
-    const selectedFileName = this.data.iconFileNames[this.data.selectedIconIndex];
-    
-    // 更新分类图标（保存文件名和显示用的URL）
+
+    const selected = this.data.iconList[this.data.selectedIconIndex];
+    if (!selected) return;
+
     this.setData({
-      categoryIcon: this.data.tempSelectedIcon,  // 用于界面显示的URL（可能是本地缓存路径）
-      categoryIconFileName: selectedFileName,    // 保存文件名，用于生成完整的CDN URL
+      categoryIcon: selected.activeSrc,
+      categoryIconFileName: selected.key,
       showIconSelector: false,
       selectedIconIndex: -1,
       tempSelectedIcon: ''
-    });
-    
-    wx.showToast({
-      title: '图标选择成功',
-      icon: 'success',
-      duration: 1500
     });
   },
 
@@ -1028,9 +1046,8 @@ Page({
       return;
     }
     
-    // 生成完整的CDN URL（确保传递给后端的是完整的CDN地址，而不是本地缓存路径）
-    // 这样可以确保即使用户清理了缓存，图标仍然可以正常显示
-    const iconUrl = that.getIconUrl(that.data.categoryIconFileName);
+    // 直接传递轻量图标标识（如 icon:code），不再拼接外部 OSS URL
+    const iconUrl = that.data.categoryIconFileName;
     
     // 向后端发送添加分类的请求
     wx.request({

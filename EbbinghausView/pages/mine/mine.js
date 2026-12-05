@@ -34,7 +34,17 @@ Page({
     },
     // 页面状态
     loading: true,
-    refreshing: false
+    refreshing: false,
+    isLoggedIn: false,
+    darkModal: {
+      visible: false,
+      title: '登录提示',
+      content: '',
+      showCancel: true,
+      cancelText: '暂不登录',
+      confirmText: '去登录',
+      action: ''
+    }
   },
 
   /**
@@ -79,9 +89,7 @@ Page({
     // 从对象中提取 token
     const token = userInfo ? userInfo.token : null;
     if (!token) {
-      wx.navigateTo({
-        url: '/pages/login/login'
-      });
+      that.setGuestState();
       return;
     }
 
@@ -101,6 +109,7 @@ Page({
           
           // 更新页面数据
           that.setData({
+            isLoggedIn: true,
             userInfo: {
               nickname: userData.nickname || '昵称_12138',
               avatarUrl: userData.avatarUrl || '',
@@ -147,9 +156,7 @@ Page({
     // 从对象中提取 token
     const token = userInfo ? userInfo.token : null;
     if (!token) {
-      wx.navigateTo({
-        url: '/pages/login/login'
-      });
+      that.setGuestState();
       return;
     }
 
@@ -194,29 +201,103 @@ Page({
 
 
   /**
+   * 设置未登录游客展示态（不强制跳转登录页）
+   */
+  setGuestState: function() {
+    this.setData({
+      isLoggedIn: false,
+      loading: false,
+      refreshing: false,
+      userInfo: {
+        nickname: '点击登录 / 同步数据',
+        avatarUrl: '/images/URL/def.jpg',
+        signature: '未登录状态，登录后可云端保存记忆与进度'
+      },
+      userStats: {
+        continuousDays: 0,
+        totalDays: 0,
+        totalHours: 0,
+        memoryPlanned: 0,
+        todayReviewNumbers: 0,
+        todayMemoryNumbers: 0
+      }
+    });
+    wx.stopPullDownRefresh();
+  },
+
+  /**
+   * 深色自定义弹窗控制
+   */
+  openDarkModal: function(opts) {
+    this.setData({
+      darkModal: {
+        visible: true,
+        title: opts.title || '提示',
+        content: opts.content || '',
+        showCancel: opts.showCancel !== false,
+        cancelText: opts.cancelText || '暂不登录',
+        confirmText: opts.confirmText || '去登录',
+        action: opts.action || ''
+      }
+    });
+  },
+
+  onDarkModalCancel: function() {
+    this.setData({ 'darkModal.visible': false });
+  },
+
+  onDarkModalConfirm: function() {
+    const action = this.data.darkModal.action;
+    this.setData({ 'darkModal.visible': false });
+    if (action === 'login') {
+      wx.navigateTo({ url: '/pages/login/login' });
+    } else if (action === 'logout') {
+      wx.removeStorageSync('token');
+      wx.removeStorageSync('userInfo');
+      if (app && app.globalData) {
+        app.globalData.token = null;
+        app.globalData.userInfo = null;
+      }
+      this.setGuestState();
+      wx.showToast({
+        title: '已退出登录',
+        icon: 'success'
+      });
+    }
+  },
+
+  /**
+   * 需要登录的统一引导弹窗
+   */
+  requireLogin: function(actionDesc) {
+    const userInfo = wx.getStorageSync('userInfo');
+    const token = userInfo ? userInfo.token : null;
+    if (token) {
+      return true;
+    }
+    this.openDarkModal({
+      title: '登录提示',
+      content: `登录后即可使用${actionDesc || '该功能'}并云端同步数据。`,
+      showCancel: true,
+      cancelText: '暂不登录',
+      confirmText: '去登录',
+      action: 'login'
+    });
+    return false;
+  },
+
+  /**
    * 点击头像/用户信息区域
    */
   onAvatarTap: function() {
+    if (!this.data.isLoggedIn) {
+      wx.navigateTo({
+        url: '/pages/login/login'
+      });
+      return;
+    }
     wx.navigateTo({
       url: '/pages/profile/profile'
-    });
-  },
-
-  /**
-   * 点击设置
-   */
-  onSettingsTap: function() {
-    wx.navigateTo({
-      url: '/pages/settings/settings'
-    });
-  },
-
-  /**
-   * 点击关于我们
-   */
-  onAboutTap: function() {
-    wx.navigateTo({
-      url: '/pages/about/about'
     });
   },
 
@@ -224,53 +305,38 @@ Page({
    * 点击退出登录
    */
   onLogoutTap: function() {
-    wx.showModal({
+    this.openDarkModal({
       title: '确认退出',
       content: '确定要退出登录吗？',
-      success: function(res) {
-        if (res.confirm) {
-          // 清除本地存储
-          wx.removeStorageSync('token');
-          wx.removeStorageSync('userInfo');
-          
-          // 跳转到登录页
-          wx.reLaunch({
-            url: '/pages/login/login'
-          });
-          
-          wx.showToast({
-            title: '已退出登录',
-            icon: 'success'
-          });
-        }
-      }
+      showCancel: true,
+      cancelText: '取消',
+      confirmText: '退出登录',
+      action: 'logout'
     });
   },
 
   /**
-   * 点击帮助与反馈
-   */
-  onHelpTap: function() {
-    wx.navigateTo({
-      url: '/pages/help/help'
-    });
-  },
-
-  /**
-   * 点击隐私政策
+   * 点击隐私保护指引
    */
   onPrivacyTap: function() {
-    wx.navigateTo({
-      url: '/pages/privacy/privacy'
-    });
+    if (wx.openPrivacyContract) {
+      wx.openPrivacyContract({
+        fail: () => {
+          this.showPrivacyFallbackModal();
+        }
+      });
+    } else {
+      this.showPrivacyFallbackModal();
+    }
   },
 
-  /**
-   * 点击用户协议
-   */
-  onAgreementTap: function() {
-    wx.navigateTo({
-      url: '/pages/agreement/agreement'
+  showPrivacyFallbackModal: function() {
+    this.openDarkModal({
+      title: '用户隐私保护指引',
+      content: '本小程序仅在您主动登录或编辑资料时收集必要的账号标识、头像、昵称、邮箱及您主动保存的记忆内容，用于提供艾宾浩斯间隔复习与数据同步服务，不会向无关第三方泄露。',
+      showCancel: false,
+      confirmText: '我知道了',
+      action: ''
     });
   },
 
@@ -278,28 +344,19 @@ Page({
    * 点击复习频率管理
    */
   navigateToFrequencyManagement: function() {
+    if (!this.requireLogin('复习频率管理')) return;
     wx.navigateTo({
       url: '/pages/reviewFrequency/reviewFrequency'
     });
   },
 
   /**
-   * 点击权限管理
+   * 点击内容管理
    */
   navigateToPermissionManagement: function() {
+    if (!this.requireLogin('内容管理')) return;
     wx.navigateTo({
       url: '/pages/contentManage/contentManage'
-    });
-  },
-
-  /**
-   * 点击提醒服务
-   */
-  navigateToReminderService: function() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none',
-      duration: 2000
     });
   },
 
@@ -307,62 +364,18 @@ Page({
    * 点击复习模式管理
    */
   navigateToReviewMode: function() {
+    if (!this.requireLogin('复习模式管理')) return;
     wx.navigateTo({
       url: '/pages/reviewMode/reviewMode'
     });
   },
 
   /**
-   * 点击使用教程
+   * 点击使用教程（打开原生图文使用指南）
    */
   navigateToTutorial: function() {
-    const articleUrl = encodeURIComponent('https://mp.weixin.qq.com/s/DGqRtcj8-s6_dN2_qBKR-A');
     wx.navigateTo({
-      url: `/pages/tutorialArticle/tutorialArticle?url=${articleUrl}`
-    });
-  },
-
-  /**
-   * 点击反馈建议
-   */
-  navigateToFeedback: function() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none',
-      duration: 2000
-    });
-  },
-
-  /**
-   * 点击请作者喝杯coffee
-   */
-  navigateToCoffee: function() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none',
-      duration: 2000
-    });
-  },
-
-  /**
-   * 点击已规划记忆数
-   */
-  navigateToPlanned: function() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none',
-      duration: 2000
-    });
-  },
-
-  /**
-   * 点击今日需复习数
-   */
-  navigateToTodayReview: function() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none',
-      duration: 2000
+      url: '/pages/tutorialArticle/tutorialArticle'
     });
   }
 });

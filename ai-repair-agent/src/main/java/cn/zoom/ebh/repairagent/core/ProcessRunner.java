@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -27,10 +28,24 @@ public class ProcessRunner {
     }
 
     public CommandResult run(Path workingDirectory, List<String> command, Map<String, String> environment) {
+        return run(workingDirectory, command, environment, true);
+    }
+
+    public CommandResult runIsolated(Path workingDirectory, List<String> command, Map<String, String> environment) {
+        return run(workingDirectory, command, environment, false);
+    }
+
+    private CommandResult run(Path workingDirectory, List<String> command, Map<String, String> environment,
+                              boolean inheritEnvironment) {
         try {
             ProcessBuilder processBuilder = new ProcessBuilder(command)
                     .directory(workingDirectory.toFile())
                     .redirectErrorStream(true);
+            if (!inheritEnvironment) {
+                Map<String, String> safeEnvironment = safeEnvironment(processBuilder.environment());
+                processBuilder.environment().clear();
+                processBuilder.environment().putAll(safeEnvironment);
+            }
             processBuilder.environment().putAll(environment);
             Process process = processBuilder.start();
             CompletableFuture<String> outputFuture = CompletableFuture.supplyAsync(
@@ -50,6 +65,19 @@ public class ProcessRunner {
         } catch (ExecutionException exception) {
             throw new IllegalStateException("Unable to read command output.", exception.getCause());
         }
+    }
+
+    private Map<String, String> safeEnvironment(Map<String, String> source) {
+        Map<String, String> safe = new LinkedHashMap<>();
+        for (String name : List.of(
+                "PATH", "Path", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC",
+                "HOME", "USERPROFILE", "TEMP", "TMP", "JAVA_HOME", "MAVEN_HOME", "M2_HOME"
+        )) {
+            if (source.containsKey(name)) {
+                safe.put(name, source.get(name));
+            }
+        }
+        return safe;
     }
 
     private String readOutput(Process process) {

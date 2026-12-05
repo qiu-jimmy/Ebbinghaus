@@ -14,8 +14,11 @@ App({
   },
   
   onLaunch() {
-    // 拦截全局wx.request，统一处理500错误
+    // 拦截全局wx.request与wx.showToast，实现静默续期并杜绝token暴露
     this.interceptWxRequest();
+    this.interceptWxToast();
+    // 静默检查小程序更新（下次冷启动自动生效，不打扰用户）
+    this.setupSilentUpdate();
     
     // 展示本地存储能力
     const logs = wx.getStorageSync('logs') || []
@@ -53,8 +56,85 @@ App({
     const originalRequest = wx.request;
     const that = this;
     
-    // 防抖标志，避免重复跳转
+    // 防抖标志与并发静默续期 Promise 锁
     let isRedirecting = false;
+    let silentRefreshPromise = null;
+
+    // 检测 Sa-Token 返回的 token 无效 / 过期响应（兼容 JSON 对象和 responseType:'text' 字符串）
+    function isTokenInvalidError(res) {
+      if (!res || res.data === undefined || res.data === null) {
+        return false;
+      }
+      let data = res.data;
+      if (typeof data === 'string') {
+        try {
+          data = JSON.parse(data);
+        } catch (e) {
+          return /token\s*无效|未能读取到有效\s*token|token\s*已过期/i.test(data);
+        }
+      }
+      if (!data || typeof data !== 'object') {
+        return false;
+      }
+      const msg = String(data.msg || data.message || '');
+      if (data.code === 401 || res.statusCode === 401) {
+        return true;
+      }
+      if ((data.code === 500 || res.statusCode === 500) &&
+          /token\s*无效|未能读取到有效\s*token|token\s*已过期|登录状态已失效|已被顶下线|已被踢下线/i.test(msg)) {
+        return true;
+      }
+      return false;
+    }
+
+    // 静默通过 wx.login 重新换取新 token（并发请求复用同一个 Promise）
+    function silentRefreshToken() {
+      if (silentRefreshPromise) {
+        return silentRefreshPromise;
+      }
+      silentRefreshPromise = new Promise((resolve, reject) => {
+        wx.login({
+          success: (loginRes) => {
+            if (!loginRes || !loginRes.code) {
+              reject(new Error('wx.login 未返回 code'));
+              return;
+            }
+            originalRequest({
+              url: api.BASE_URL + '/user/login',
+              method: 'POST',
+              header: { 'Content-Type': 'application/json' },
+              data: { code: loginRes.code },
+              success: (res) => {
+                if (res.statusCode === 200 && res.data && res.data.code === 1 && res.data.data && res.data.data.token) {
+                  const userData = res.data.data;
+                  const prevStored = wx.getStorageSync('userInfo') || {};
+                  const nextUserInfo = Object.assign({}, prevStored, {
+                    id: userData.id,
+                    openid: userData.openid,
+                    token: userData.token
+                  });
+                  try {
+                    wx.setStorageSync('userInfo', nextUserInfo);
+                  } catch (e) {}
+                  if (that && that.globalData) {
+                    that.globalData.token = userData.token;
+                    that.globalData.userInfo = nextUserInfo;
+                  }
+                  resolve(userData.token);
+                } else {
+                  reject(new Error('静默续期登录失败'));
+                }
+              },
+              fail: (err) => reject(err)
+            });
+          },
+          fail: (err) => reject(err)
+        });
+      }).finally(() => {
+        silentRefreshPromise = null;
+      });
+      return silentRefreshPromise;
+    }
     
     // 检查响应是否是特定的500错误格式
     // 格式：{"timestamp":"2025-11-17 13:35:55","status":500,"error":"Internal Server Error","path":"/api/path"}
@@ -100,135 +180,187 @@ App({
       return false;
     }
 
-    // 跳转到登录页面
+    // 跳转到登录页面（仅在已登录用户凭证失效时按需引导，游客态不强制跳转）
     function redirectToLogin() {
-      // 如果正在跳转中，直接返回，避免重复跳转
-      if (isRedirecting) {
-        console.log('正在跳转中，跳过重复跳转');
+      const hasToken = !!(that && that.globalData && that.globalData.token);
+      if (!hasToken) {
         return;
       }
-      
-      // 先检查当前页面栈，避免重复跳转
+
+      if (isRedirecting) {
+        return;
+      }
+
       try {
         const pages = getCurrentPages();
         const currentPage = pages[pages.length - 1];
         const currentRoute = currentPage ? currentPage.route : '';
-        
-        // 如果当前已经在登录页面，直接返回
         if (currentRoute === 'pages/login/login') {
-          console.log('当前已在登录页面，无需跳转');
           return;
         }
       } catch (e) {
         console.error('获取页面栈失败:', e);
       }
-      
-      // 设置跳转标志
+
       isRedirecting = true;
-      
-      // 清除本地存储的用户信息
+
       try {
         wx.removeStorageSync('userInfo');
       } catch (e) {
         console.error('清除用户信息失败:', e);
       }
-      
-      // 清除全局数据
+
       if (that && that.globalData) {
         that.globalData.token = null;
         that.globalData.userInfo = null;
       }
-      
-      // 使用 setTimeout 确保在下一个事件循环中执行跳转，避免阻塞
+
+      wx.showToast({
+        title: '登录已失效，请重新登录',
+        icon: 'none',
+        duration: 2000
+      });
+
       setTimeout(() => {
-        try {
-          wx.reLaunch({
-            url: '/pages/login/login',
-            success: () => {
-              console.log('跳转到登录页面成功');
-              // 延迟重置标志，确保跳转完成
-              setTimeout(() => {
-                isRedirecting = false;
-              }, 1000);
-            },
-            fail: (err) => {
-              console.error('跳转到登录页面失败:', err);
-              // 跳转失败时也重置标志，允许重试
-              isRedirecting = false;
-              // 如果 reLaunch 失败，尝试使用 redirectTo
-              try {
-                wx.redirectTo({
-                  url: '/pages/login/login',
-                  success: () => {
-                    console.log('使用 redirectTo 跳转成功');
-                  },
-                  fail: (err2) => {
-                    console.error('使用 redirectTo 跳转也失败:', err2);
-                  }
-                });
-              } catch (e) {
-                console.error('尝试 redirectTo 时发生异常:', e);
-              }
-            }
-          });
-        } catch (e) {
-          console.error('执行跳转时发生异常:', e);
-          isRedirecting = false;
-        }
-      }, 100);
+        isRedirecting = false;
+      }, 1500);
     }
     
-    // 替换wx.request
-    wx.request = function(options) {
+    // 包装后的 wx.request（兼容只读属性的 Object.defineProperty 挂载）
+    const wrappedRequest = function(options) {
       // 保存原始的success和fail回调
       const originalSuccess = options.success;
       const originalFail = options.fail;
-      
+      const requestUrl = String(options.url || '');
+      const isLoginRequest = requestUrl.indexOf('/user/login') !== -1;
+
       // 包装success回调
       options.success = function(res) {
-        // 检查是否是特定的500错误
-        if (isSpecific500Error(res)) {
-          console.error('检测到特定的500错误，跳转到登录页面:', res.data);
-          redirectToLogin();
-          return; // 不执行原始success回调
+        // 1. 检测到 Sa-Token 无效/过期：自动静默续期并重放当前请求
+        if (!isLoginRequest && !options._retriedAfterRefresh && isTokenInvalidError(res)) {
+          const hadToken = !!(
+            (options.header && options.header.satoken) ||
+            (that && that.globalData && that.globalData.token) ||
+            (wx.getStorageSync('userInfo') && wx.getStorageSync('userInfo').token)
+          );
+          if (hadToken) {
+            silentRefreshToken().then((newToken) => {
+              const retryOptions = Object.assign({}, options, {
+                _retriedAfterRefresh: true,
+                header: Object.assign({}, options.header || {}, { satoken: newToken }),
+                success: originalSuccess,
+                fail: originalFail
+              });
+              originalRequest(retryOptions);
+            }).catch(() => {
+              redirectToLogin();
+              if (originalSuccess) {
+                // 脱敏后再回调，绝不透传原始 token
+                const safeRes = Object.assign({}, res, {
+                  data: { code: 401, msg: '登录状态已失效，请重新登录', data: null }
+                });
+                originalSuccess(safeRes);
+              }
+            });
+            return;
+          }
         }
 
-        if (isNotFoundError(res)) {
-          console.error('检测到404未找到，跳转到登录页面');
+        // 2. 检查是否是特定的500错误
+        if (isSpecific500Error(res)) {
+          console.error('检测到特定的500错误');
           redirectToLogin();
           return;
         }
-        
+
+        if (isNotFoundError(res)) {
+          console.error('检测到404未找到');
+          redirectToLogin();
+          return;
+        }
+
         // 正常情况，执行原始success回调
         if (originalSuccess) {
           originalSuccess(res);
         }
       };
-      
-      // 包装fail回调（虽然fail通常不会返回这种格式，但为了完整性也检查一下）
-      options.fail = function(err) {
-        // 如果err中包含响应数据，也检查一下
-        if (err && err.data && isSpecific500Error({ data: err.data })) {
-          console.error('检测到特定的500错误（在fail中），跳转到登录页面:', err.data);
-          redirectToLogin();
-          return; // 不执行原始fail回调
-        }
 
-        if (isNotFoundError(err)) {
-          console.error('检测到404未找到（在fail中），跳转到登录页面');
+      // 包装fail回调
+      options.fail = function(err) {
+        if (err && err.data && isSpecific500Error({ data: err.data })) {
           redirectToLogin();
           return;
         }
-        
-        // 正常情况，执行原始fail回调
+        if (isNotFoundError(err)) {
+          redirectToLogin();
+          return;
+        }
         if (originalFail) {
           originalFail(err);
         }
       };
-      
-      // 调用原始的wx.request
+
       return originalRequest(options);
     };
+
+    try {
+      Object.defineProperty(wx, 'request', {
+        configurable: true,
+        enumerable: true,
+        writable: true,
+        value: wrappedRequest
+      });
+    } catch (e) {
+      try {
+        wx.request = wrappedRequest;
+      } catch (e2) {}
+    }
+  },
+
+  /**
+   * 拦截 wx.showToast，全局兜底防止任何 token / UUID 敏感串被展示在界面上
+   */
+  interceptWxToast() {
+    const originalShowToast = wx.showToast;
+    if (typeof originalShowToast !== 'function') return;
+    const safeShowToast = function(options) {
+      if (options && typeof options.title === 'string') {
+        const hasTokenLeak = /token\s*无效|未能读取到有效\s*token|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(options.title);
+        if (hasTokenLeak) {
+          options = Object.assign({}, options, {
+            title: '正在刷新登录状态，请稍候'
+          });
+        }
+      }
+      return originalShowToast(options);
+    };
+    try {
+      Object.defineProperty(wx, 'showToast', {
+        configurable: true,
+        enumerable: true,
+        writable: true,
+        value: safeShowToast
+      });
+    } catch (e) {
+      try {
+        wx.showToast = safeShowToast;
+      } catch (e2) {}
+    }
+  },
+
+  /**
+   * 前端发版静默更新：后台下载新版本，不打断当前用户，下次冷启动自动生效
+   */
+  setupSilentUpdate() {
+    if (!wx.getUpdateManager) return;
+    try {
+      const updateManager = wx.getUpdateManager();
+      updateManager.onCheckForUpdate(() => {});
+      updateManager.onUpdateReady(() => {
+        // 仅记录标记，不弹窗打断用户；下次冷启动微信将自动启用新版本
+      });
+      updateManager.onUpdateFailed(() => {});
+    } catch (e) {}
   },
 
   /**

@@ -329,7 +329,7 @@ Page({
     const memoryItemId = String(section.memoryItemId || '');
     const title = section.title || '';
     if (!memoryItemId) {
-      wx.showToast({ title: '内容ID不存在', icon: 'none' });
+      wx.showToast({ title: '该记忆内容不存在', icon: 'none' });
       return;
     }
 

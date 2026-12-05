@@ -1,4 +1,4 @@
-<!--登录页面 - 严格按照Figma设计稿实现-->
+<!--登录页面 - 支持先体验后登录与隐私保护指引-->
 <view class="login-container">
   <!-- Rectangle 28 - 背景容器 -->
   <view class="background-rectangle"></view>
@@ -13,8 +13,36 @@
     <image src="/images/URL/Memorize.png" class="memorize-image" mode="aspectFit"></image>
   </view>
   
-  <!-- Rectangle 29 - 微信一键登录按钮 -->
-  <view class="login-button" bindtap="handleWechatLogin">
-    <text class="login-text">微信一键登录</text>
+  <!-- 底部操作区 -->
+  <view class="login-actions">
+    <!-- 微信一键登录按钮 -->
+    <view class="login-button" bindtap="handleWechatLogin">
+      <text class="login-text">{{loading ? '登录中...' : '微信一键登录'}}</text>
+    </view>
+
+    <!-- 暂不登录 / 返回体验按钮 -->
+    <view class="skip-button" bindtap="handleSkipLogin">
+      <text class="skip-text">暂不登录，先体验</text>
+    </view>
+
+    <!-- 隐私保护指引勾选 -->
+    <view class="privacy-row">
+      <view class="privacy-checkbox {{agreedPrivacy ? 'checked' : ''}}" bindtap="togglePrivacyAgree">
+        <text wx:if="{{agreedPrivacy}}" class="checkbox-mark">✓</text>
+      </view>
+      <view class="privacy-text-wrap">
+        <text class="privacy-text" bindtap="togglePrivacyAgree">我已阅读并同意</text>
+        <text class="privacy-link" bindtap="openPrivacyContract">《用户隐私保护指引》</text>
+      </view>
+    </view>
   </view>
+
+  <dark-modal
+    visible="{{privacyModalVisible}}"
+    title="用户隐私保护指引"
+    content="本小程序仅在您主动登录或编辑个人资料时，收集用于账号同步的微信标识、头像、昵称及您主动填写的邮箱与记忆学习数据，不会向无关第三方提供。您可随时选择不登录以游客模式体验复习功能。"
+    showCancel="{{false}}"
+    confirmText="我知道了"
+    bind:confirm="closePrivacyModal"
+  />
 </view>

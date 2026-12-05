@@ -7,6 +7,8 @@ Page({
   data: {
     // 页面数据
     loading: false, // 登录加载状态
+    agreedPrivacy: false, // 默认不勾选隐私协议，由用户主动同意
+    privacyModalVisible: false
   },
 
   /**
@@ -17,11 +19,69 @@ Page({
   },
 
   /**
+   * 切换隐私指引同意状态
+   */
+  togglePrivacyAgree() {
+    this.setData({
+      agreedPrivacy: !this.data.agreedPrivacy
+    });
+  },
+
+  /**
+   * 打开微信官方用户隐私保护指引
+   */
+  openPrivacyContract() {
+    if (wx.openPrivacyContract) {
+      wx.openPrivacyContract({
+        fail: () => {
+          this.showPrivacyFallbackModal();
+        }
+      });
+    } else {
+      this.showPrivacyFallbackModal();
+    }
+  },
+
+  /**
+   * 隐私指引兜底弹窗
+   */
+  showPrivacyFallbackModal() {
+    this.setData({ privacyModalVisible: true });
+  },
+
+  closePrivacyModal() {
+    this.setData({ privacyModalVisible: false });
+  },
+
+  /**
+   * 暂不登录，返回体验
+   */
+  handleSkipLogin() {
+    const pages = getCurrentPages();
+    if (pages && pages.length > 1) {
+      wx.navigateBack({ delta: 1 });
+    } else {
+      wx.switchTab({
+        url: '/pages/review/review'
+      });
+    }
+  },
+
+  /**
    * 微信一键登录处理函数
    */
   handleWechatLogin() {
     if (this.data.loading) {
       return; // 防止重复点击
+    }
+
+    if (!this.data.agreedPrivacy) {
+      wx.showToast({
+        title: '请先阅读并勾选《用户隐私保护指引》',
+        icon: 'none',
+        duration: 2000
+      });
+      return;
     }
 
     this.setData({ loading: true });

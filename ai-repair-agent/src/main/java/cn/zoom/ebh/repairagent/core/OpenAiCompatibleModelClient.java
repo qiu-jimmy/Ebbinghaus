@@ -28,6 +28,10 @@ public class OpenAiCompatibleModelClient {
     }
 
     public RepairProposal propose(IncidentRequest incident, String repositoryContext) {
+        return proposeWithUsage(incident, repositoryContext).proposal();
+    }
+
+    public ModelCallResult proposeWithUsage(IncidentRequest incident, String repositoryContext) {
         RepairAgentProperties.Model model = properties.getModel();
         if (model.getBaseUrl().isBlank() || model.getApiKey().isBlank() || model.getName().isBlank()) {
             throw new IllegalStateException("Model is not configured. Set REPAIR_AGENT_MODEL_BASE_URL, REPAIR_AGENT_MODEL_API_KEY, and REPAIR_AGENT_MODEL_NAME.");
@@ -63,7 +67,10 @@ public class OpenAiCompatibleModelClient {
             }
             JsonNode root = objectMapper.readTree(response.body());
             String content = root.at("/choices/0/message/content").asText();
-            return objectMapper.readValue(stripCodeFence(content), RepairProposal.class);
+            RepairProposal proposal = objectMapper.readValue(stripCodeFence(content), RepairProposal.class);
+            long promptTokens = root.at("/usage/prompt_tokens").asLong(-1);
+            long completionTokens = root.at("/usage/completion_tokens").asLong(-1);
+            return new ModelCallResult(proposal, promptTokens, completionTokens);
         } catch (Exception exception) {
             throw new IllegalStateException("Unable to obtain a repair proposal from the model.", exception);
         }
@@ -83,5 +90,8 @@ public class OpenAiCompatibleModelClient {
 
     private String blankToEmpty(String value) {
         return value == null ? "" : value;
+    }
+
+    public record ModelCallResult(RepairProposal proposal, long promptTokens, long completionTokens) {
     }
 }

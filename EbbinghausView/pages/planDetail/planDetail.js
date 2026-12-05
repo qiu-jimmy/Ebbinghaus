@@ -2,6 +2,46 @@
 const navBarUtils = require('../../utils/navBar.js');
 const api = require('../../utils/api.js');
 
+function encodeBase64(str) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  let output = '';
+  let i = 0;
+  while (i < str.length) {
+    const c1 = str.charCodeAt(i++);
+    const c2 = str.charCodeAt(i++);
+    const c3 = str.charCodeAt(i++);
+    const e1 = c1 >> 2;
+    const e2 = ((c1 & 3) << 4) | (isNaN(c2) ? 0 : c2 >> 4);
+    const e3 = isNaN(c2) ? 64 : ((c2 & 15) << 2) | (isNaN(c3) ? 0 : c3 >> 6);
+    const e4 = isNaN(c3) ? 64 : (c3 & 63);
+    output += chars.charAt(e1) + chars.charAt(e2) +
+      (e3 === 64 ? '=' : chars.charAt(e3)) +
+      (e4 === 64 ? '=' : chars.charAt(e4));
+  }
+  return output;
+}
+
+/**
+ * 生成方案 4 环形进度 SVG Data URI（零图片体积，任意分辨率清晰）
+ */
+function buildProgressRingSvg(completedNum, totalNum, status) {
+  const r = 9;
+  const c = 2 * Math.PI * r;
+  if (status === 0) {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'><circle cx='12' cy='12' r='${r}' fill='none' stroke='#3A2A29' stroke-width='2.2'/><line x1='9.8' y1='9' x2='9.8' y2='15' stroke='#C96A5B' stroke-width='2' stroke-linecap='round'/><line x1='14.2' y1='9' x2='14.2' y2='15' stroke='#C96A5B' stroke-width='2' stroke-linecap='round'/></svg>`;
+    return 'data:image/svg+xml;base64,' + encodeBase64(svg);
+  }
+  const total = totalNum > 0 ? totalNum : 1;
+  const pct = Math.max(0, Math.min(1, (completedNum || 0) / total));
+  const offset = (c * (1 - pct)).toFixed(2);
+  const stroke = pct >= 0.85 ? '#24B494' : (pct >= 0.5 ? '#489E8B' : '#7E848E');
+  const arc = pct > 0
+    ? `<circle cx='12' cy='12' r='${r}' fill='none' stroke='${stroke}' stroke-width='2.3' stroke-linecap='round' stroke-dasharray='${c.toFixed(2)}' stroke-dashoffset='${offset}' transform='rotate(-90 12 12)'/>`
+    : '';
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'><circle cx='12' cy='12' r='${r}' fill='none' stroke='#2D3037' stroke-width='2.3'/>${arc}</svg>`;
+  return 'data:image/svg+xml;base64,' + encodeBase64(svg);
+}
+
 Page({
   /**
    * 页面的初始数据
@@ -137,7 +177,7 @@ Page({
     
     if (!categoryId) {
       wx.showToast({
-        title: '分类ID无效',
+        title: '分类信息异常',
         icon: 'none',
         duration: 2000
       });
@@ -369,13 +409,17 @@ Page({
           // 将后端返回的数据转换为页面显示的数据格式
           // 重要：memoryItemId 必须保持为字符串格式，避免大整数精度丢失
           const taskList = memoryList.map(item => {
+            const completedNum = item.currentStage || 0;
+            const totalNum = item.totalStages || 0;
+            const status = item.status !== undefined ? item.status : 1;
             return {
               id: String(item.memoryItemId),  // 转为字符串，避免精度丢失
               title: item.title,
               createDate: item.createdAt,  // 创建日期
-              completedNum: item.currentStage || 0,  // 当前阶段
-              totalNum: item.totalStages || 0,  // 总阶段
-              status: item.status !== undefined ? item.status : 1  // 状态：0-暂停复习，1-正常复习
+              completedNum: completedNum,  // 当前阶段
+              totalNum: totalNum,  // 总阶段
+              status: status,  // 状态：0-暂停复习，1-正常复习
+              progressRingSrc: buildProgressRingSvg(completedNum, totalNum, status)
             };
           });
           
@@ -463,7 +507,7 @@ Page({
     if (!memoryItemId || memoryItemId === '') {
       console.error('错误: task.id 为空！');
       wx.showToast({
-        title: '任务ID无效',
+        title: '记忆内容异常',
         icon: 'none',
         duration: 2000
       });
@@ -583,7 +627,7 @@ Page({
 
     if (!id) {
       wx.showToast({
-        title: '分类ID无效',
+        title: '分类信息异常',
         icon: 'none',
         duration: 2000
       });

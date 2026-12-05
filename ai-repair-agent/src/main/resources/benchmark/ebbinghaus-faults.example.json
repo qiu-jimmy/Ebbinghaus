@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "id": "string-empty-regression-001",
+      "title": "StringUtil.isEmpty always reports non-empty",
+      "errorLog": "Whitespace and null values are incorrectly treated as non-empty",
+      "stackTrace": "AssertionFailedError: expected isEmpty(null) to be true",
+      "repositoryPath": "D:\\path\\to\\Ebbinghaus",
+      "baseRevision": "main",
+      "faultPatch": "diff --git a/src/main/java/cn/zoom/ebh/utils/StringUtil.java b/src/main/java/cn/zoom/ebh/utils/StringUtil.java\n--- a/src/main/java/cn/zoom/ebh/utils/StringUtil.java\n+++ b/src/main/java/cn/zoom/ebh/utils/StringUtil.java\n@@ -36,3 +36,3 @@ public class StringUtil {\n \tpublic static boolean isEmpty(String str) {\n-\t\treturn !StringUtil.isNotEmpty(str);\n+\t\treturn false;\n \t}\n"
+    }
+  ],
+  "workers": ["legacy-openai", "codex", "openhands", "deepseek-harness"],
+  "applyPatch": true
+}

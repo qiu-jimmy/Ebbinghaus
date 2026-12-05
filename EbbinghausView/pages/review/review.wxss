@@ -64,58 +64,115 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 24rpx;
+  justify-content: flex-start;
+  padding-left: 28rpx;
+  padding-right: 28rpx;
+  box-sizing: content-box;
+}
+.nav-left-group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+  flex-shrink: 0;
 }
 .nav-operate-entry {
-  width: 60rpx;
-  height: 60rpx;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-left: 80rpx;
-  margin-top: -12rpx;
-  transform: translateY(0rpx);
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.nav-operate-entry:active {
+  transform: scale(0.92);
+  background: #2C2F35;
+}
+.nav-operate-entry-active {
+  background: #2C2F35;
 }
 .nav-timer {
-  font-size: 31rpx;
-  font-family: 'Inter';
-  font-weight: 400;
-  color: rgba(37, 189, 157, 0.95);
-  line-height: 36rpx;
-  margin-top: 50rpx;
-  cursor: pointer;
-  min-width: 80rpx; /* 确保隐藏时也有可点击区域 */
-  text-align: center;
-  outline: none; /* 移除点击时的边框 */
-  -webkit-tap-highlight-color: transparent; /* 移除点击高亮 */
-  flex-shrink: 0; /* 不允许收缩 */
-  margin-left: 20rpx; /* 与标题保持间距 */
-  transform: translateX(-20rpx) translateY(230rpx);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10rpx;
+  background: transparent;
+  padding: 6rpx 4rpx;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
 }
-.timer-placeholder {
-  width: 80rpx; /* 占位，确保点击区域 */
-  height: 36rpx;
+.nav-timer:active {
+  opacity: 0.6;
+}
+.nav-timer-hidden {
+  opacity: 1;
+}
+.timer-icon {
+  width: 28rpx;
+  height: 28rpx;
+  flex-shrink: 0;
+}
+.timer-text {
+  font-size: 26rpx;
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-weight: 400;
+  color: #8C919A;
+  line-height: 32rpx;
+  letter-spacing: 0.6rpx;
+  font-variant-numeric: tabular-nums;
+}
+.nav-fullscreen-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 10rpx;
+  margin-left: 6rpx;
+  background: transparent;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+.nav-fullscreen-btn:active {
+  opacity: 0.6;
+  transform: scale(0.92);
+}
+.fullscreen-icon {
+  width: 28rpx;
+  height: 28rpx;
 }
 /* 分隔线 */
 .divider-line {
   width: 680rpx;
-  height: 0rpx;
-  border: 0.1px solid #404040;
-  margin: 0 auto 20rpx;
+  height: 1rpx;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 0 auto 24rpx;
   box-sizing: border-box;
-  transform: translateY(-20rpx);
 }
 
-/* 内容区整体下移导航栏高度，避免导航挡住内容 */
+/* 顶部进度与操作按钮行 */
 .progress-info {
   width: 680rpx;
-  margin: 130rpx auto 0 auto; /* 顶部留出导航栏高度 */
-  font-size: 23rpx;
-  color: #A0A1A3;
-  text-align: left;
-  margin-top: 20rpx;
+  margin: 22rpx auto 18rpx auto;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  box-sizing: border-box;
+}
+.progress-text {
+  font-size: 24rpx;
+  color: #9A9DA3;
+  line-height: 36rpx;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .operate-mask {
   position: fixed;
@@ -123,42 +180,67 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: transparent;
   z-index: 1000;
 }
+@keyframes operatePopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-8rpx);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+/* 方案 B · Linear 极简暗色浮层 */
 .operate-panel {
   position: fixed;
-  right: 20rpx;
-  min-width: 240rpx;
-  background: #2a2b2e;
-  border-radius: 20rpx;
-  box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.4);
+  right: 34rpx;
+  width: 296rpx;
+  background: #202226;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  border-radius: 22rpx;
+  box-shadow: 0 24rpx 64rpx rgba(0, 0, 0, 0.58);
   z-index: 1001;
-  padding: 12rpx 0;
+  padding: 10rpx;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  transform-origin: top right;
+  animation: operatePopIn 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.05) forwards;
 }
 .operate-item {
-  padding: 24rpx 30rpx;
-  font-size: 28rpx;
-  color: #f5f5f5;
-}
-.operate-item-edit {
-  color: #25bd9d;
-}
-.operate-item-stop {
-  color: #d59b47;
-}
-.operate-item-delete {
-  color: #ce3e12;
+  display: flex;
+  align-items: center;
+  padding: 20rpx 22rpx;
+  border-radius: 14rpx;
+  transition: background-color 0.14s ease;
 }
 .operate-item:active {
-  background: rgba(255, 255, 255, 0.05);
+  background: #2B2E34;
+}
+.operate-icon {
+  margin-right: 18rpx;
+  display: flex;
+  align-items: center;
+}
+.operate-label {
+  font-size: 27rpx;
+  font-weight: 450;
+  color: #E6E9EE;
+  line-height: 36rpx;
+}
+.operate-item-delete:active {
+  background: rgba(239, 100, 97, 0.14);
+}
+.operate-label-delete {
+  color: #EF6461;
 }
 .operate-separator {
   height: 1rpx;
-  background: rgba(255, 255, 255, 0.08);
-  margin: 0 20rpx;
+  background: rgba(255, 255, 255, 0.07);
+  margin: 8rpx 12rpx;
 }
 
 /* 主卡片结构（卡片背景+内容） */
@@ -184,85 +266,152 @@
 }
 
 /* 底部操作栏-按钮组（固定在底部导航栏上方） */
+/* 底部操作栏（方案 5 · 主次流光键） */
 .footer-bar {
   position: fixed;
-  left: 0; 
-  bottom: -2rpx; /* 固定在底部，留出底部导航栏的空间（tabBar 高度约 98rpx） */
+  left: 0;
+  bottom: 0;
   width: 100%;
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
   align-items: center;
-  padding: 20rpx 30rpx; /* 增加上下内边距，使按钮更美观 */
-  background-color: #1F2022; /* 添加背景色，避免内容透过按钮显示 */
+  gap: 16rpx;
+  padding: 12rpx 30rpx 14rpx;
+  background: linear-gradient(180deg, rgba(31, 32, 34, 0.92) 0%, #1F2022 40%);
+  border-top: 1rpx solid rgba(255, 255, 255, 0.05);
   box-sizing: border-box;
-  z-index: 100; /* 确保在内容之上，但在底部导航栏之下 */
-  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.1); /* 添加轻微阴影，增强视觉层次 */
-}
-.btn-primary {
-  width: 260rpx !important;
-  height: 80rpx;
-  background: transparent;
-  border: 2rpx solid #38856e;
-  border-radius: 16rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-right: 18rpx;
-  filter: brightness(1.6); 
-}
-.btn-warning {
-  width: 260rpx !important;
-  height: 80rpx;
-  background: transparent;
-  border: 3rpx solid #D59B47;
-  border-radius: 16rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-right: 18rpx;
-}
-.btn-delete {
-  height: 80rpx;
-  background: transparent;
-  border: 3rpx solid #ce3e12;
-  border-radius: 16rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.btn-label {
-  font-size: 26rpx;
-  font-weight: 500;
-}
-.btn-primary .btn-label,
-.btn-primary .btn-desc {
-  color: #38856e;
-}
-.btn-warning .btn-label,
-.btn-warning .btn-desc {
-  color: #D59B47;
-}
-.btn-delete .btn-label {
-  color: #D59B47;
-}
-.btn-desc {
-  font-size: 16rpx;
-  font-weight: 200;
-  line-height: 20rpx;
+  z-index: 100;
 }
 
-/* 只让“删除”按钮变窄，不影响其它按钮和样式，强力锁定宽度 */
-.btn-delete {
-  width: 70rpx !important;
-  min-width: 0 !important;
-  max-width: 100rpx !important;
-  flex: 0 0 70rpx !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+.footer-bar-fullscreen {
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+}
+
+@keyframes btnSheenSweep {
+  0%, 68% {
+    transform: translateX(-160%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(360%) skewX(-22deg);
+  }
+}
+
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  flex: 1.5;
+  height: 78rpx;
+  background: linear-gradient(135deg, #176F5D 0%, #1D826D 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  border-radius: 20rpx;
+  box-shadow: 0 6rpx 16rpx rgba(18, 92, 77, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+}
+
+.btn-primary-hover {
+  transform: scale(0.95);
+  opacity: 0.9;
+}
+
+.btn-sheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.13), transparent);
+  pointer-events: none;
+  animation: btnSheenSweep 3.8s ease-in-out infinite;
+}
+
+.btn-primary-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+.btn-check-mark {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #E8F5F1;
+  line-height: 1;
+}
+
+.btn-warning {
+  flex: 1.05;
+  height: 78rpx;
+  background: #2A2D32;
+  border: 1rpx solid rgba(255, 255, 255, 0.07);
+  border-radius: 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+}
+
+.btn-warning-hover {
+  transform: scale(0.95);
+  background: #33373E;
+}
+
+.btn-delete {
+  width: 72rpx;
+  height: 78rpx;
+  flex: 0 0 72rpx;
+  background: transparent;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+}
+
+.btn-delete-hover {
+  transform: scale(0.9) rotate(-8deg);
+  background: rgba(239, 100, 97, 0.14);
+}
+
+.btn-delete-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.btn-label {
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 36rpx;
+}
+
+.btn-primary .btn-label {
+  color: #FFFFFF;
+}
+
+.btn-primary .btn-desc {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.btn-warning .btn-label {
+  color: #D0D4DB;
+}
+
+.btn-warning .btn-desc {
+  color: #8E939C;
+}
+
+.btn-desc {
+  font-size: 18rpx;
+  font-weight: 400;
+  line-height: 22rpx;
+  margin-top: 2rpx;
 }
 
 /* 遮布样式：绿色半透明盖住内容，只在未点击时出现，卡片内结构只需加一层这个 */
@@ -422,21 +571,24 @@
   }
 }
 
-/* 自定义可爱确认弹窗样式 */
+/* 停止复习确认弹窗样式（方案 1 · 极简哑光居中卡） */
 .custom-modal {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
   z-index: 10000;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0 56rpx;
+  box-sizing: border-box;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.2s ease;
 }
 
 .custom-modal.modal-show {
@@ -445,48 +597,42 @@
 }
 
 .modal-content {
-  width: 600rpx;
-  background: #222325;
-  border-radius: 32rpx;
-  padding: 50rpx 40rpx 30rpx;
+  width: 100%;
+  max-width: 600rpx;
+  background: #232529;
+  border-radius: 26rpx;
+  padding: 46rpx 38rpx 34rpx;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform: scale(0.8);
-  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  border: 2rpx solid rgba(37, 189, 157, 0.3);
-  box-shadow: 0 12rpx 48rpx rgba(0, 0, 0, 0.5);
+  transform: scale(0.96);
+  transition: transform 0.2s ease;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24rpx 64rpx rgba(0, 0, 0, 0.55);
 }
 
 .custom-modal.modal-show .modal-content {
   transform: scale(1);
 }
 
-.modal-icon {
-  font-size: 100rpx;
-  line-height: 100rpx;
-  margin-bottom: 30rpx;
-  animation: bounce 0.6s ease-in-out;
-}
-
 .modal-title {
-  font-size: 36rpx;
+  font-size: 34rpx;
   font-weight: 600;
-  color: #FFFFFF;
-  margin-bottom: 30rpx;
+  color: #F2F4F7;
+  margin-bottom: 20rpx;
   text-align: center;
-  letter-spacing: 2rpx;
+  letter-spacing: 0.5rpx;
 }
 
 .modal-message {
-  font-size: 28rpx;
+  font-size: 27rpx;
   font-weight: 400;
-  color: #BCB7B7;
+  color: #A6ABB3;
   line-height: 44rpx;
   text-align: center;
   margin-bottom: 40rpx;
-  padding: 0 20rpx;
+  padding: 0 8rpx;
   word-break: break-word;
 }
 
@@ -494,53 +640,42 @@
   width: 100%;
   display: flex;
   flex-direction: row;
-  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
-  padding-top: 20rpx;
+  align-items: center;
+  gap: 20rpx;
 }
 
 .modal-btn {
   flex: 1;
-  height: 88rpx;
-  line-height: 88rpx;
+  height: 82rpx;
+  line-height: 82rpx;
   text-align: center;
-  font-size: 32rpx;
+  font-size: 28rpx;
   font-weight: 500;
   border: none;
-  border-radius: 20rpx;
-  background: transparent;
+  border-radius: 16rpx;
   padding: 0;
   margin: 0;
-  position: relative;
+  transition: opacity 0.15s ease, transform 0.12s ease;
 }
 
 .modal-btn::after {
   border: none;
 }
 
-.modal-btn-cancel {
-  color: #A0A1A3;
-  margin-right: 20rpx;
+.modal-btn:active {
+  opacity: 0.85;
+  transform: scale(0.98);
 }
 
-.modal-btn-cancel:active {
-  background-color: rgba(255, 255, 255, 0.05);
+.modal-btn-cancel {
+  background-color: #2E3137;
+  color: #C4C8CF;
+  border: 1rpx solid rgba(255, 255, 255, 0.06);
 }
 
 .modal-btn-confirm {
-  color: rgba(37, 189, 157, 0.95);
-  background-color: rgba(37, 189, 157, 0.15);
-  margin-left: 20rpx;
-}
-
-.modal-btn-confirm:active {
-  background-color: rgba(37, 189, 157, 0.25);
-}
-
-.modal-btn-divider {
-  width: 1rpx;
-  height: 60rpx;
-  background-color: rgba(255, 255, 255, 0.1);
-  margin: 14rpx 0;
+  background-color: #1E967D;
+  color: #FFFFFF;
 }
 
 /* 空页面样式 */
@@ -1062,4 +1197,5 @@
   transform: scale(0.95);
   opacity: 0.8;
 }
+
 

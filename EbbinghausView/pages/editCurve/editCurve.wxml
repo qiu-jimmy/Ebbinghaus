@@ -1,81 +1,80 @@
-<!-- 编辑曲线页面 - 严格按照Figma设计还原 -->
+<!-- 编辑曲线页面 - 方案三：纯哑光间隔天数节奏卡（后端联调与交互 100% 保持不变） -->
 <view class="edit-curve-container">
   <!-- 顶部导航栏 -->
-  <view class="status-bar" style="height: {{navBarHeight}}px; background-color: #18191B;">
-    <!-- 返回按钮 -->
-    <view class="nav-back" bindtap="goBack">
-      <fui-icon name="arrowleft" size="{{60}}" color="#FFFFFF"></fui-icon>
+  <view class="status-bar" style="height: {{navBarHeight}}px;">
+    <view class="nav-inner" style="padding-top: {{statusBarHeight || 20}}px;">
+      <view class="nav-back" bindtap="goBack">
+        <fui-icon name="arrowleft" size="{{50}}" color="#F0F2F5"></fui-icon>
+      </view>
+      <view class="nav-title">{{pageTitle}}</view>
+      <view class="nav-placeholder"></view>
     </view>
-    <!-- 标题 -->
-    <view class="nav-title">{{pageTitle}}</view>
   </view>
 
   <!-- 主要内容区域 -->
-  <view class="content-section">
+  <view class="content-section" style="padding-top: calc({{navBarHeight}}px + 24rpx);">
     <!-- 曲线名称卡片 -->
     <view class="curve-name-card">
-      <text class="name-label">曲线名称：</text>
-      <input class="name-input" type="text" placeholder="请输入曲线名称" value="{{curveName}}" bindinput="onNameInput"/>
+      <text class="name-label">曲线名称</text>
+      <input
+        class="name-input"
+        type="text"
+        placeholder="请输入曲线名称"
+        placeholder-class="name-placeholder"
+        value="{{curveName}}"
+        bindinput="onNameInput"
+      />
     </view>
 
-    <!-- 复习节点列表区域 -->
+    <!-- 复习节点列表区域（方案三：左侧间隔天数节奏卡） -->
     <view class="nodes-container">
-      <!-- 第一个节点 - 第1次复习（初次记忆）固定项 -->
-      <view class="node-item node-fixed">
-        <view class="node-dot"></view>
-        <view class="node-content">
-          <text class="node-title">第1次复习（添加内容的那天）</text>
+      <!-- 第1次复习（固定项） -->
+      <view class="node-card node-card-fixed">
+        <view class="interval-badge interval-badge-primary">
+          <text class="interval-badge-text">当天</text>
         </view>
+        <view class="node-info">
+          <text class="node-title">第1次复习</text>
+          <text class="node-interval">添加内容当天（初始记忆）</text>
+        </view>
+        <view class="node-fixed-tag">固定</view>
       </view>
 
-      <!-- 动态节点列表 -->
-      <view wx:for="{{reviewNodes}}" wx:key="index" wx:for-item="node" class="node-item">
-        <!-- 时间轴连接线 -->
-        <view class="node-connector"></view>
-        <view class="node-dot"></view>
-        <view class="node-content">
+      <!-- 动态复习节点列表 -->
+      <view wx:for="{{reviewNodes}}" wx:key="index" wx:for-item="node" class="node-card">
+        <view class="interval-badge">
+          <text class="interval-badge-text">+{{node.interval}}天</text>
+        </view>
+        <view class="node-info">
           <text class="node-title">第{{node.index + 2}}次复习</text>
-          <text class="node-interval">距上次复习后{{node.interval}}天</text>
-          <view class="node-actions">
-            <text class="node-action-btn" bindtap="onModifyNode" data-index="{{node.index}}">修改</text>
-            <text class="node-action-btn delete-btn" bindtap="onDeleteNode" data-index="{{node.index}}">删除</text>
-          </view>
+          <text class="node-interval">距上次复习后 {{node.interval}} 天</text>
+        </view>
+        <view class="node-actions">
+          <text class="node-action-btn edit-btn" bindtap="onModifyNode" data-index="{{node.index}}">修改</text>
+          <text class="node-action-btn delete-btn" bindtap="onDeleteNode" data-index="{{node.index}}">删除</text>
         </view>
       </view>
 
       <!-- 添加节点按钮 -->
-      <view class="add-node-container" bindtap="onAddNode">
-        <view class="add-node-btn">
-          <text class="add-node-text">添加节点</text>
-        </view>
+      <view class="add-node-btn" hover-class="add-node-btn-hover" hover-stay-time="120" bindtap="onAddNode">
+        <text class="add-node-plus">+</text>
+        <text class="add-node-text">添加复习节点</text>
       </view>
     </view>
 
     <!-- 汇总信息 -->
     <view class="summary-container">
-      <view class="summary-card">
-        <text class="summary-text">预计记忆周期{{memoryCycle}}天，共复习{{totalReviewCount}}次</text>
-      </view>
+      <text class="summary-text">预计记忆周期 {{memoryCycle}} 天  ·  共复习 {{totalReviewCount}} 次</text>
     </view>
 
-    <!-- 操作按钮区域 -->
+    <!-- 底部操作按钮区域 -->
     <view class="action-buttons-container">
-      <!-- 删除按钮 - 仅在编辑模式下显示 -->
       <view class="action-btn action-delete" wx:if="{{isEditMode}}" bindtap="onDeleteClick">
-        <text class="action-btn-text">删除曲线</text>
+        <text class="action-btn-text delete-text">删除曲线</text>
       </view>
-      <!-- 保存按钮 -->
       <view class="action-btn action-save" bindtap="onSaveClick">
-        <text class="action-btn-text">保存曲线</text>
+        <text class="action-btn-text save-text">保存曲线</text>
       </view>
-    </view>
-
-    <!-- 底部提示信息 -->
-    <view class="info-container">
-      <!-- 分隔线 -->
-      <view class="divider"></view>
-      
-
     </view>
   </view>
 
@@ -85,7 +84,15 @@
       <view class="modal-title">修改间隔时间</view>
       <view class="modal-input-group">
         <text class="modal-label">距上次复习后</text>
-        <input class="modal-input" type="text" inputmode="numeric" placeholder="请输入天数" value="{{editingNodeInterval}}" bindinput="onModalInput" />
+        <input
+          class="modal-input"
+          type="text"
+          inputmode="numeric"
+          placeholder="天数"
+          placeholder-class="modal-input-placeholder"
+          value="{{editingNodeInterval}}"
+          bindinput="onModalInput"
+        />
         <text class="modal-label">天</text>
       </view>
       <view class="modal-actions">
@@ -123,14 +130,13 @@
   <view class="modal-overlay" wx:if="{{showSaveCurveModal}}" bindtap="onCloseSaveCurveModal">
     <view class="modal-content modal-content-success" catchtap="stopPropagation">
       <view class="modal-icon-success">
-        <fui-icon name="check" size="{{80}}" color="#1E967D"></fui-icon>
+        <fui-icon name="check" size="{{68}}" color="#1E967D"></fui-icon>
       </view>
       <view class="modal-title">保存成功</view>
       <view class="modal-message">记忆曲线已保存</view>
-      <view class="modal-actions">
+      <view class="modal-actions modal-actions-single">
         <text class="modal-btn confirm-btn" bindtap="onConfirmSaveCurve">确定</text>
       </view>
     </view>
   </view>
 </view>
-

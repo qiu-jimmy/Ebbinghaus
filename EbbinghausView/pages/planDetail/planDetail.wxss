@@ -2,7 +2,7 @@
 .container {
   width: 100%;
   min-height: 100vh;
-  background-color: #1D1F1E;
+  background-color: #18191B;
   position: relative;
   box-sizing: border-box; /* 确保内边距不撑大容器 */
 }
@@ -134,138 +134,108 @@
 /* 任务列表容器：控制滚动区域大小和位置 */
 .task-list {
   width: 100%;
-  height: calc(100vh - 200rpx); /* 滚动高度，可根据需求调整 */
-  padding: 0 26rpx;
+  height: calc(100vh - 180rpx);
+  padding: 0 30rpx;
   box-sizing: border-box;
 }
 
-/* 任务卡片样式：使用flex横向布局，左侧内容区域+右侧箭头 */
+/* 任务行样式（方案 4 · 环形进度列表，无毛玻璃哑光暗黑风） */
 .task-card {
   width: 100%;
-  min-height: 140rpx;
   position: relative;
-  padding: 24rpx 0;
+  padding: 26rpx 6rpx;
   display: flex;
   align-items: center;
-  transition: all 0.2s ease; /* 点击反馈效果 */
+  gap: 24rpx;
+  box-sizing: border-box;
+  transition: background-color 0.14s ease;
 }
 
-/* 任务内容区域样式：左侧内容区域，占据剩余空间 */
+.task-card-hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+/* 左侧环形进度图标 */
+.task-ring {
+  width: 46rpx;
+  height: 46rpx;
+  flex-shrink: 0;
+}
+
+/* 任务内容区域样式 */
 .task-content {
-  flex: 1; /* 占据剩余空间 */
-  min-width: 0; /* 允许flex子元素收缩 */
+  flex: 1;
+  min-width: 0;
 }
 
 /* 任务标题样式 */
 .task-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #FEFFFF;
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #ECEFF4;
   display: block;
-  margin-bottom: 16rpx;
+  margin-bottom: 10rpx;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap; /* 标题过长省略 */
+  white-space: nowrap;
 }
 
-/* 任务日期样式 */
+/* 次行元信息（日期 + 复习进度） */
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  font-size: 23rpx;
+  line-height: 30rpx;
+}
+
 .task-date {
-  font-size: 26rpx;
-  color: #1E967D;
-  display: block;
-  margin-bottom: 16rpx;
-  font-weight: 400;
-  letter-spacing: 0.5rpx;
+  color: #767B85;
+  font-variant-numeric: tabular-nums;
 }
 
-/* 记忆进度容器样式 */
-.task-progress {
-  width: fit-content;
-  min-width: 100rpx;
-  height: 56rpx;
-  background: linear-gradient(135deg, rgba(30, 150, 125, 0.25) 0%, rgba(53, 252, 210, 0.15) 100%);
-  border: 1rpx solid rgba(53, 252, 210, 0.3);
-  border-radius: 28rpx;
-  display: flex;
-  align-items: center;
-  padding: 0 24rpx;
-  margin-top: 8rpx;
-  box-shadow: 0 2rpx 8rpx rgba(53, 252, 210, 0.1); /* 立体感阴影 */
+.task-meta-dot {
+  color: #4D525B;
 }
-.task-progress-paused {
-  width: fit-content;
-  min-width: 100rpx;
-  height: 56rpx;
-  background: linear-gradient(135deg, rgba(30, 150, 125, 0.25) 0%, rgba(53, 252, 210, 0.15) 100%);
-  border: 1rpx solid rgba(53, 252, 210, 0.3);
-  border-radius: 28rpx;
-  display: flex;
-  align-items: center;
-  padding: 0 24rpx;
-  margin-top: 8rpx;
-  box-shadow: 0 2rpx 8rpx rgba(53, 252, 210, 0.1); /* 立体感阴影 */
+
+.task-progress-text {
+  color: #8E949E;
+  font-variant-numeric: tabular-nums;
 }
-.task-progress-pausedtow {
-  width: fit-content;
-  min-width: 100rpx;
-  height: 56rpx;
-  background: linear-gradient(135deg, rgba(215, 60, 21, 0.25) 0%, rgba(215, 60, 21, 0.15) 100%);
-  border: 1rpx solid rgba(215, 60, 21, 0.3);
-  border-radius: 28rpx;
-  display: flex;
-  align-items: center;
-  padding: 0 24rpx;
-  margin-top: 8rpx;
-  box-shadow: 0 2rpx 8rpx rgba(53, 252, 210, 0.1); /* 立体感阴影 */
+
+.task-paused-text {
+  color: #C96A5B;
 }
-/* 任务卡片右侧箭头容器样式 */
+
+/* 右侧箭头 */
 .task-arrow {
-  width: 60rpx;
-  height: 60rpx;
+  width: 40rpx;
+  height: 40rpx;
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin-left: 20rpx; /* 与左侧内容保持间距 */
-  flex-shrink: 0; /* 不允许收缩 */
+  justify-content: flex-end;
+  flex-shrink: 0;
 }
 
-/* 箭头文字样式 */
 .arrow-text {
-  font-size: 48rpx;
-  color: #9FA0A3; /* 灰色箭头 */
+  font-size: 38rpx;
+  color: #5E636B;
   font-weight: 300;
   line-height: 1;
 }
 
-/* 进度文字样式 */
-.progress-text {
-  font-size: 25rpx;
-  color: #35FCD2;
-  font-weight: 500;
-  letter-spacing: 0.5rpx;
-}
-/* 进度文字样式 */
-.progress-texttow {
-  font-size: 25rpx;
-  color: #D73C15;
-  font-weight: 500;
-  letter-spacing: 0.5rpx;
-}
-
-/* 暂停复习文字样式 */
-.progress-text-paused {
-  color: #FF8C64;
-  font-weight: 500;
-}
-
-/* 分隔线样式：绝对定位，显示在卡片底部 */
+/* 极细底部分隔线 */
 .divider {
   position: absolute;
   bottom: 0;
-  left: 0;
-  width: 100%;
+  left: 70rpx;
+  right: 0;
   height: 1rpx;
-  background: linear-gradient(to right, transparent 0%, rgba(64, 64, 64, 0.8) 20%, rgba(64, 64, 64, 0.8) 80%, transparent 100%);
+  background-color: #25272C;
+}
+
+.list-bottom-spacer {
+  height: 160rpx;
 }
 
 /* 空状态样式 */
@@ -280,31 +250,38 @@
 /* 空状态文字样式 */
 .empty-text {
   font-size: 28rpx;
-  color: #9FA0A3;
+  color: #7A7F89;
 }
 
-/* 浮动添加按钮样式 */
+/* 浮动添加按钮样式（低饱和深翡翠绿，克制清晰） */
 .fab-button {
-  width: 130rpx;
-  height: 130rpx;
-  background-color: #303133;
+  width: 96rpx;
+  height: 96rpx;
+  background: linear-gradient(135deg, #176F5D 0%, #1D826D 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
   border-radius: 50%;
   position: fixed;
-  right: 50rpx;
-  bottom: 100rpx;
+  right: 40rpx;
+  bottom: calc(56rpx + env(safe-area-inset-bottom));
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.3); /* 阴影增强立体感 */
+  box-shadow: 0 10rpx 28rpx rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.fab-button:active {
+  transform: scale(0.92);
+  opacity: 0.9;
 }
 
 /* 浮动按钮图标样式 */
 .fab-icon {
-  font-size: 60rpx;
-  color: #FFFFFF;
+  font-size: 48rpx;
+  color: #EBF7F4;
   font-weight: 300;
   line-height: 1;
+  transform: translateY(-2rpx);
 }
 
 /* 浮动按钮文字样式（若需要可启用） */

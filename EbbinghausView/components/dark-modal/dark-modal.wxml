@@ -1,0 +1,10 @@
+<view class="dm-mask" wx:if="{{visible}}" catchtouchmove="noop" bindtap="onMaskTap">
+  <view class="dm-dialog" catchtap="noop">
+    <view class="dm-title" wx:if="{{title}}">{{title}}</view>
+    <view class="dm-content">{{content}}</view>
+    <view class="dm-actions {{showCancel ? '' : 'dm-actions-single'}}">
+      <view wx:if="{{showCancel}}" class="dm-btn dm-btn-cancel" bindtap="onCancel">{{cancelText}}</view>
+      <view class="dm-btn dm-btn-confirm" bindtap="onConfirm">{{confirmText}}</view>
+    </view>
+  </view>
+</view>

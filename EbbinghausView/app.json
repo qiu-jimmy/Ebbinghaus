@@ -1,11 +1,12 @@
 {
+  "entryPagePath": "pages/review/review",
   "pages": [
-    "pages/login/login",
     "pages/review/review",
     "pages/plan/plan",
+    "pages/mine/mine",
+    "pages/login/login",
     "pages/categoryDetail/categoryDetail",
     "pages/editCategory/editCategory",
-    "pages/mine/mine",
     "pages/profile/profile",
     "pages/signature/signature",
     "pages/editEmail/editEmail",
@@ -21,8 +22,7 @@
     "pages/batchUploadTutorial/batchUploadTutorial",
     "pages/previewMemory/previewMemory",
     "pages/tutorialArticle/tutorialArticle",
-    "pages/reviewMode/reviewMode",
-    "pages/aiDialog/aiDialog"
+    "pages/reviewMode/reviewMode"
   ],
   "window": {
     "navigationBarTextStyle": "white",

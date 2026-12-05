@@ -42,7 +42,7 @@ Page({
    */
   onSelectPdf() {
     wx.showToast({
-      title: '功能开发中',
+      title: '当前仅支持 .docx 格式导入',
       icon: 'none',
       duration: 2000
     });

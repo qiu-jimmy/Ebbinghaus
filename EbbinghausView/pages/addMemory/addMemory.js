@@ -182,9 +182,7 @@ Page({
     
     // 从本地存储获取token
     const userInfo = wx.getStorageSync('userInfo');
-    console.log('从本地存储获取的用户信息:', userInfo);
     const token = userInfo ? userInfo.token : null;
-    console.log('获取到的token:', token);
     
     if (!token) {
       console.log('用户未登录，无法获取曲线列表');
@@ -197,11 +195,6 @@ Page({
       return;
     }
 
-    console.log('开始向后端发送请求');
-    console.log('请求URL: ' + api.BASE_URL + '/curves/getCurves');
-    console.log('请求方法: GET');
-    console.log('请求头中的token:', token);
-    
     // 向后端发送请求获取曲线列表
     wx.request({
       url: api.BASE_URL + '/curves/getCurves',
@@ -750,7 +743,7 @@ Page({
       if (!curveId) {
         wx.hideLoading();
         wx.showToast({
-          title: '获取曲线ID失败',
+          title: '获取复习曲线失败',
           icon: 'none',
           duration: 2000
         });

@@ -584,7 +584,7 @@ Page({
     if (!this.data.curveId) {
       console.error('曲线ID不存在，无法删除');
       wx.showToast({
-        title: '删除失败：缺少曲线ID',
+        title: '删除失败，请重试',
         icon: 'none',
         duration: 2000
       });

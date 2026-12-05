@@ -233,6 +233,9 @@ Page({
     timerText: '00:00:00', // 计时器显示文本
     timerStartTime: null, // 本次开始计时的时间戳
     timerVisible: true, // 计时器显示/隐藏状态，默认显示
+    timerPosX: 250, // 可拖动计时器X坐标(px)
+    timerPosY: 220, // 可拖动计时器Y坐标(px)，默认在功能栏下方
+    isDraggingTimer: false,
     // 标题字体大小（动态计算）
     titleFontSize: 40, // 默认字体大小（rpx）
     // 签到覆盖层相关
@@ -261,6 +264,11 @@ Page({
     // 进度跟踪
     originalReviewCount: 0, // 最初的复习总数
     completedCount: 0, // 已完成的数量
+    // 游客体验模式
+    isGuestMode: false,
+    darkModalVisible: false,
+    // 全屏专注模式（隐藏底部 TabBar）
+    isFullScreen: false,
   },
 
   /**
@@ -269,6 +277,8 @@ Page({
   onLoad(options) {
     // 页面加载时获取系统信息，设置导航栏高度
     this.getSystemInfo();
+    // 初始化可拖动计时器默认位置
+    this.initTimerPosition();
     // 检查并初始化计时器数据
     this.checkAndResetTimer();
     // 设置复习模式
@@ -276,6 +286,82 @@ Page({
     this.setData({
       reviewMode: reviewMode
     });
+  },
+
+  initTimerPosition: function() {
+    try {
+      const sys = wx.getSystemInfoSync();
+      const winW = sys.windowWidth || 375;
+      const winH = sys.windowHeight || 667;
+      this._winWidth = winW;
+      this._winHeight = winH;
+
+      const navH = this.data.navBarHeight || 88;
+      // 默认靠右下一点，完全避开顶部状态栏、游客提示栏和进度功能栏
+      const defaultX = Math.max(12, winW - 118);
+      const defaultY = Math.min(winH - 180, navH + 145);
+
+      const saved = wx.getStorageSync('reviewTimerPos');
+      if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
+        const clampedX = Math.max(8, Math.min(winW - 96, saved.x));
+        const clampedY = Math.max(navH + 8, Math.min(winH - 140, saved.y));
+        this.setData({ timerPosX: clampedX, timerPosY: clampedY });
+      } else {
+        this.setData({ timerPosX: defaultX, timerPosY: defaultY });
+      }
+    } catch (e) {
+      // 保持默认位置
+    }
+  },
+
+  onTimerTouchStart: function(e) {
+    const touch = e.touches && e.touches[0];
+    if (!touch) return;
+    this._timerTouchStartX = touch.clientX;
+    this._timerTouchStartY = touch.clientY;
+    this._timerOriginX = this.data.timerPosX;
+    this._timerOriginY = this.data.timerPosY;
+    this._timerMoved = false;
+  },
+
+  onTimerTouchMove: function(e) {
+    const touch = e.touches && e.touches[0];
+    if (!touch) return;
+    const dx = touch.clientX - (this._timerTouchStartX || 0);
+    const dy = touch.clientY - (this._timerTouchStartY || 0);
+    if (!this._timerMoved && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+      this._timerMoved = true;
+      this.setData({ isDraggingTimer: true });
+    }
+    if (!this._timerMoved) return;
+
+    const winW = this._winWidth || 375;
+    const winH = this._winHeight || 667;
+    const navH = this.data.navBarHeight || 88;
+    const nextX = Math.max(8, Math.min(winW - 96, this._timerOriginX + dx));
+    const nextY = Math.max(navH + 8, Math.min(winH - 140, this._timerOriginY + dy));
+    this.setData({
+      timerPosX: Math.round(nextX),
+      timerPosY: Math.round(nextY)
+    });
+  },
+
+  onTimerTouchEnd: function() {
+    if (this._timerMoved) {
+      this.setData({ isDraggingTimer: false });
+      try {
+        wx.setStorageSync('reviewTimerPos', {
+          x: this.data.timerPosX,
+          y: this.data.timerPosY
+        });
+      } catch (e) {}
+    } else {
+      // 未拖动，视为点击：切换计时器显示/隐藏
+      if (typeof this.toggleTimer === 'function') {
+        this.toggleTimer();
+      }
+    }
+    this._timerMoved = false;
   },
   
   getSystemInfo: function() {
@@ -293,6 +379,20 @@ Page({
    * 生命周期函数--监听页面显示
    */
   onShow() {
+    // 检查登录状态：未登录时进入游客示例体验模式，不强制跳转登录页
+    const storedUser = wx.getStorageSync('userInfo');
+    const app = getApp();
+    const token = (storedUser && storedUser.token) || (app && app.globalData && app.globalData.token);
+    if (!token) {
+      this.enterGuestDemoMode();
+      this.startTimer();
+      return;
+    }
+
+    if (this.data.isGuestMode) {
+      this.setData({ isGuestMode: false });
+    }
+
     // 处理跨日边界
     if (this.handleDayBoundary()) {
       // 已处理边界，重新获取数据
@@ -331,11 +431,34 @@ Page({
   },
 
   /**
+   * 切换全屏模式（隐藏/显示底部 TabBar 三个标签）
+   */
+  toggleFullScreenMode: function() {
+    const next = !this.data.isFullScreen;
+    this.setData({ isFullScreen: next });
+    if (next) {
+      wx.hideTabBar({
+        animation: true,
+        fail: () => {}
+      });
+    } else {
+      wx.showTabBar({
+        animation: true,
+        fail: () => {}
+      });
+    }
+  },
+
+  /**
    * 生命周期函数--监听页面隐藏
    */
   onHide() {
     this.stopTimer(); // 停止计时
     this.hideOperateMenu();
+    if (this.data.isFullScreen) {
+      this.setData({ isFullScreen: false });
+      wx.showTabBar({ animation: false, fail: () => {} });
+    }
   },
 
   /**
@@ -344,6 +467,9 @@ Page({
   onUnload() {
     // 页面卸载时停止计时并保存
     this.stopTimer();
+    if (this.data.isFullScreen) {
+      wx.showTabBar({ animation: false, fail: () => {} });
+    }
   },
 
   /**
@@ -388,10 +514,104 @@ Page({
     arr[idx] = true;
     this.setData({ maskContentShowArr: arr });
   },
+  // 游客模式：构建本地示例卡片，支持完整复习体验
+  getGuestDemoCards: function() {
+    return [
+      {
+        memoryItemId: 'demo-1',
+        title: '艾宾浩斯遗忘曲线',
+        hint: '遗忘规律与科学复习时间节点',
+        content: '德国心理学家艾宾浩斯发现，遗忘在学习之后立即开始，且呈先快后慢的趋势。\n\n在第 1、2、4、7、15 天等关键节点进行间隔重复复习，能够以更少的时间显著提升长期记忆留存率。',
+        currentStage: 1,
+        totalStages: 7,
+        reviewNums: 1
+      },
+      {
+        memoryItemId: 'demo-2',
+        title: '主动回忆法（Active Recall）',
+        hint: '先独立回想，再点击遮罩核对答案',
+        content: '相比被动重复阅读，先借助提示词主动从大脑中提取答案，再点击遮罩核对内容，能更有效地强化记忆神经连接。\n\n点击下方「记得」将进入下一卡片，「模糊/不记得」会安排稍后再次复习。',
+        currentStage: 2,
+        totalStages: 7,
+        reviewNums: 2
+      },
+      {
+        memoryItemId: 'demo-3',
+        title: '自定义分类与复习曲线',
+        hint: '按学科建立专属复习计划',
+        content: '在「计划」页可按英语单词、专业课、考证笔记等建立分类并添加记忆卡片；在「我的 → 复习频率管理」中还可自由定制属于自己的艾宾浩斯复习间隔曲线。',
+        currentStage: 3,
+        totalStages: 7,
+        reviewNums: 3
+      }
+    ];
+  },
+
+  enterGuestDemoMode: function() {
+    const demoList = this.getGuestDemoCards();
+    this.renderGuestCard(demoList, 0, 0, demoList.length);
+  },
+
+  renderGuestCard: function(list, idx, completedCount, originalCount) {
+    const safeList = Array.isArray(list) && list.length > 0 ? list : this.getGuestDemoCards();
+    const safeIdx = idx >= 0 && idx < safeList.length ? idx : 0;
+    const review = safeList[safeIdx];
+    const arr = parseContent(review.content || '');
+    const imgUrls = arr.filter(function(it){ return it.type === 'img'; }).map(function(it){ return it.value; });
+    const titleFontSize = this.calculateTitleFontSize(review.title);
+    this.setData({
+      isGuestMode: true,
+      reviewList: safeList,
+      curIndex: safeIdx,
+      reviewHint: review.hint,
+      reviewContent: review.content,
+      reviewTitle: review.title,
+      reviewCurrentStage: review.currentStage,
+      reviewTotalStages: review.totalStages,
+      reviewNums: review.reviewNums,
+      memoryItemId: review.memoryItemId,
+      reviewContentArr: arr,
+      reviewImageUrls: imgUrls,
+      originalReviewCount: originalCount || safeList.length,
+      completedCount: completedCount || 0,
+      maskTipShow: true,
+      maskContentShowArr: Array(arr.length).fill(true),
+      showEmptyPage: false,
+      showCheckinOverlay: false,
+      titleFontSize: titleFontSize,
+      showOperateMenu: false
+    });
+  },
+
+  goToLogin: function() {
+    wx.navigateTo({
+      url: '/pages/login/login'
+    });
+  },
+
+  promptLoginForManage: function() {
+    this.setData({ darkModalVisible: true });
+  },
+
+  onDarkModalCancel: function() {
+    this.setData({ darkModalVisible: false });
+  },
+
+  onDarkModalConfirm: function() {
+    this.setData({ darkModalVisible: false });
+    this.goToLogin();
+  },
+
   // 页面加载复习计划，存reviewList
   getReviewPlan: function() {
     const app = getApp();
     const that = this;
+    const storedUser = wx.getStorageSync('userInfo');
+    const token = (storedUser && storedUser.token) || (app && app.globalData && app.globalData.token);
+    if (!token) {
+      this.enterGuestDemoMode();
+      return;
+    }
     wx.request({
       url: api.BASE_URL + '/ebbinghausPlans/reviewPlan',
       method: 'GET',
@@ -543,11 +763,37 @@ Page({
   },
   // 记得按钮点击事件
   onRemember: function() {
+    if (this.data.isGuestMode) {
+      const list = (this.data.reviewList || []).slice();
+      const curIndex = this.data.curIndex || 0;
+      const nextCompleted = (this.data.completedCount || 0) + 1;
+      const originalCount = this.data.originalReviewCount || list.length;
+      list.splice(curIndex, 1);
+      if (list.length === 0) {
+        wx.showToast({
+          title: '示例已完成，已重新开始',
+          icon: 'none',
+          duration: 1800
+        });
+        setTimeout(() => {
+          this.enterGuestDemoMode();
+        }, 600);
+      } else {
+        wx.showToast({
+          title: '已记住',
+          icon: 'success',
+          duration: 800
+        });
+        this.renderGuestCard(list, 0, nextCompleted, originalCount);
+      }
+      return;
+    }
+
     // 确保 memoryItemId 是字符串格式，避免大整数精度丢失
     const memoryItemId = String(this.data.memoryItemId || '');
     
     if (!memoryItemId || memoryItemId === 'null' || memoryItemId === 'undefined' || memoryItemId === '') {
-      wx.showToast({title: '缺少记忆项ID', icon: 'none'});
+      wx.showToast({title: '当前记忆内容异常', icon: 'none'});
       return;
     }
     
@@ -562,11 +808,27 @@ Page({
   },
   // 模糊/不记得按钮点击事件
   onUnRemember: function() {
+    if (this.data.isGuestMode) {
+      const list = (this.data.reviewList || []).slice();
+      const curIndex = this.data.curIndex || 0;
+      if (list.length > 1) {
+        const current = list.splice(curIndex, 1)[0];
+        list.push(current);
+      }
+      wx.showToast({
+        title: '已安排稍后重背',
+        icon: 'none',
+        duration: 1000
+      });
+      this.renderGuestCard(list, 0, this.data.completedCount || 0, this.data.originalReviewCount || list.length);
+      return;
+    }
+
     // 确保 memoryItemId 是字符串格式，避免大整数精度丢失
     const memoryItemId = String(this.data.memoryItemId || '');
     
     if (!memoryItemId || memoryItemId === 'null' || memoryItemId === 'undefined' || memoryItemId === '') {
-      wx.showToast({title: '缺少记忆项ID', icon: 'none'});
+      wx.showToast({title: '当前记忆内容异常', icon: 'none'});
       return;
     }
     
@@ -1115,6 +1377,11 @@ Page({
 
   // 删除按钮点击事件
   onDeleteReview: function() {
+    if (this.data.isGuestMode) {
+      this.setData({ showOperateMenu: false });
+      this.promptLoginForManage();
+      return;
+    }
     // 显示自定义确认弹窗
     this.setData({
       modalShow: true,
@@ -1150,7 +1417,7 @@ Page({
     const memoryItemId = String(this.data.memoryItemId || '');
     
     if (!memoryItemId || memoryItemId === 'null' || memoryItemId === 'undefined' || memoryItemId === '') {
-      wx.showToast({title: '缺少记忆项ID', icon: 'none'});
+      wx.showToast({title: '当前记忆内容异常', icon: 'none'});
       return;
     }
     
@@ -1403,9 +1670,13 @@ Page({
   // 操作菜单 - 编辑内容
   onOperateEdit: function() {
     this.hideOperateMenu();
+    if (this.data.isGuestMode) {
+      this.promptLoginForManage();
+      return;
+    }
     const memoryItemId = String(this.data.memoryItemId || '');
     if (!memoryItemId || memoryItemId === 'null' || memoryItemId === 'undefined') {
-      wx.showToast({ title: '缺少记忆项ID', icon: 'none' });
+      wx.showToast({ title: '当前记忆内容异常', icon: 'none' });
       return;
     }
     const title = this.data.reviewTitle || '';
@@ -1425,11 +1696,15 @@ Page({
   // 操作菜单 - 删除内容
   onOperateDeleteContent: function() {
     this.hideOperateMenu();
+    if (this.data.isGuestMode) {
+      this.promptLoginForManage();
+      return;
+    }
     const app = getApp();
     const token = app && app.globalData ? app.globalData.token : null;
     const memoryItemId = String(this.data.memoryItemId || '');
     if (!memoryItemId || memoryItemId === 'null' || memoryItemId === 'undefined' || memoryItemId === '') {
-      wx.showToast({ title: '缺少记忆项ID', icon: 'none' });
+      wx.showToast({ title: '当前记忆内容异常', icon: 'none' });
       return;
     }
     if (!token) {
