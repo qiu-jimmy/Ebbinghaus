@@ -1,4 +1,4 @@
-<view class="dm-mask" wx:if="{{visible}}" catchtouchmove="noop" bindtap="onMaskTap">
+<view class="dm-mask {{flat || destructive ? 'dm-mask--flat' : ''}} {{destructive ? 'dm-mask--destructive' : ''}}" wx:if="{{visible}}" catchtouchmove="noop" bindtap="onMaskTap">
   <view class="dm-dialog" catchtap="noop">
     <view class="dm-title" wx:if="{{title}}">{{title}}</view>
     <view class="dm-content">{{content}}</view>

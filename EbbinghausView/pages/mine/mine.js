@@ -371,6 +371,15 @@ Page({
   },
 
   /**
+   * 点击 MCP 连接
+   */
+  navigateToMcpConnect: function() {
+    wx.navigateTo({
+      url: '/pages/mcpConnect/mcpConnect'
+    });
+  },
+
+  /**
    * 点击使用教程（打开原生图文使用指南）
    */
   navigateToTutorial: function() {

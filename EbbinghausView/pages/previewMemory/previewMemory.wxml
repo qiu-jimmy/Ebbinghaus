@@ -1,9 +1,9 @@
-<!-- 预览记忆内容页面（可编辑模式） -->
-<view class="container" style="padding-top: calc({{navBarHeight}}px + 20rpx);">
+<!-- 记忆内容预览与批量上传 -->
+<view class="preview-page" style="padding-top: calc({{navBarHeight}}px + 20rpx);">
   <!-- 顶部导航栏（固定，不随页面滚动） -->
   <view class="status-bar" style="height: {{navBarHeight}}px;">
     <view class="nav-container">
-      <!-- 返回按钮 -->
+      <!-- 返回按钮（区分暂存离开与二次确认放弃） -->
       <view class="nav-back" bindtap="goBack">
         <fui-icon name="arrowleft" size="50" catchtap="goBack" color="#FAFCFB" style="transform: translateY(53rpx);"></fui-icon>
       </view>
@@ -16,34 +16,53 @@
     </view>
   </view>
 
-  <!-- 页面内容区域 -->
-  <scroll-view class="content-container" scroll-y="true">
+  <scroll-view class="content-container preview-scroll" scroll-y="true" scroll-into-view="{{validationAnchor}}">
+    <!-- 部分文件解析失败提示条（AC-007） -->
+    <view class="failed-banner" wx:if="{{failedFiles.length > 0}}">
+      <view class="failed-banner__header" bindtap="toggleFailedDetail">
+        <text class="failed-banner__title">⚠️ {{failedFiles.length}} 个文件未能解析导入（已展示其余成功条目）</text>
+        <text class="failed-banner__toggle">{{showFailedDetail ? '收起' : '查看明细'}}</text>
+      </view>
+      <view class="failed-banner__list" wx:if="{{showFailedDetail}}">
+        <view class="failed-banner__item" wx:for="{{failedFiles}}" wx:key="fileName">
+          <text class="failed-banner__file">{{item.fileName}}</text>
+          <text class="failed-banner__reason">{{item.reason}}</text>
+        </view>
+      </view>
+    </view>
+
     <!-- 记忆信息卡片 -->
     <view class="info-card">
-      <text class="card-label">记忆信息</text>
-      <!-- 标题行 -->
-      <view class="info-row">
+      <view class="card-header-row">
+        <text class="card-label">记忆信息</text>
+        <text class="source-file-tag" wx:if="{{sourceFileName}}">来源：{{sourceFileName}}</text>
+      </view>
+
+      <!-- 标题行（对齐 memory_items.title varchar(100)） -->
+      <view id="preview-title" class="info-row {{missingTitle ? 'preview-validation-target' : ''}}">
         <text class="label">标题</text>
         <textarea
           class="input-field textarea-field"
-          placeholder="填写标题"
+          placeholder="填写标题（最多100字）"
           placeholder-class="placeholder-text"
           value="{{title}}"
+          focus="{{focusMissingTitle}}"
           bindinput="onTitleInput"
           placeholder-style="transform: translateX(50rpx);"
-          maxlength="200"
+          maxlength="100"
           auto-height
           show-confirm-bar="{{false}}"
         />
       </view>
+      <text wx:if="{{missingTitle}}" class="preview-validation-hint">请填写标题</text>
       <view class="divider"></view>
 
-      <!-- 内容提示词行 -->
+      <!-- 内容提示词行（对齐 memory_items.hint varchar(200)） -->
       <view class="info-row">
         <text class="label">提示词</text>
         <textarea
           class="input-field input-field-hint textarea-field"
-          placeholder="提示词将用来复习时主动回忆的提示"
+          placeholder="提示词将用来复习时主动回忆的提示（最多200字）"
           placeholder-class="placeholder-text"
           value="{{contentPrompt}}"
           bindinput="onContentPromptInput"
@@ -56,12 +75,13 @@
       <view class="divider"></view>
     </view>
 
-    <!-- 记忆内容卡片 -->
-    <view class="content-card">
+    <!-- 记忆内容卡片（结构化 modules 渲染） -->
+    <view id="preview-content" class="content-card {{missingContent ? 'preview-validation-target' : ''}}">
       <text class="card-label">记忆内容</text>
+      <text wx:if="{{missingContent}}" class="preview-validation-hint">请添加文字或图片</text>
       <view class="content-area">
         <view wx:if="{{contentModules.length > 0}}" class="module-list">
-          <view class="module-item" wx:for="{{contentModules}}" wx:key="id" wx:for-index="index" wx:for-item="module">
+          <view class="module-item" wx:for="{{contentModules}}" wx:key="moduleId" wx:for-index="index" wx:for-item="module">
             <view class="module-actions">
               <view class="action-btn up-btn" bindtap="moveModuleUp" data-index="{{index}}" wx:if="{{index > 0}}"><text class="action-icon">↑</text></view>
               <view class="action-btn down-btn" bindtap="moveModuleDown" data-index="{{index}}" wx:if="{{index < contentModules.length - 1}}"><text class="action-icon">↓</text></view>
@@ -69,6 +89,7 @@
               <view class="action-btn delete-btn" bindtap="deleteModule" data-index="{{index}}"><text class="action-icon">×</text></view>
             </view>
 
+            <!-- 文本模块 -->
             <view wx:if="{{module.type === 'text'}}" class="module-text-container">
               <view class="module-text-preview">
                 <rich-text nodes="{{module.html}}"></rich-text>
@@ -76,29 +97,47 @@
             </view>
 
             <view wx:if="{{module.type === 'image'}}" class="module-image-container">
-              <image class="module-image" src="{{module.imageUrl}}" mode="widthFix" bindtap="previewImage" data-url="{{module.imageUrl}}" data-urls="{{imageUrls || []}}"/>
+              <image wx:if="{{module.status === 'ready' && module.localPath}}"
+                class="module-image" src="{{module.localPath}}" mode="widthFix" lazy-load="{{true}}"
+                bindtap="previewImage" binderror="onImageLoadError"
+                data-module-id="{{module.moduleId}}" data-url="{{module.localPath}}" />
+              <view wx:elif="{{module.status === 'unsupported'}}" class="expired-image-card">
+                <text>该图片格式不支持，提交时将跳过</text>
+              </view>
+              <view wx:elif="{{module.status === 'oversize'}}" class="expired-image-card">
+                <text>该条目的图片超过可用预览空间</text>
+              </view>
+              <view wx:elif="{{module.status === 'pending'}}" class="loading-image-card">
+                <text>图片等待本地解析</text>
+              </view>
+              <view wx:else class="expired-image-card">
+                <text>本地图片无法加载</text>
+                <view wx:if="{{module.source === 'user_local'}}" class="expired-btn expired-btn--reselect"
+                  bindtap="reselectExpiredImage" data-index="{{index}}">重新选择</view>
+              </view>
             </view>
 
             <view class="module-number">模块{{index + 1}}</view>
           </view>
         </view>
         <view wx:else>
-          <text class="placeholder-content">点击添加内容模块</text>
+          <text class="placeholder-content">点击下方按钮添加文本模块或本地预览图片</text>
         </view>
       </view>
     </view>
 
     <!-- 底部操作区域 -->
     <view class="bottom-section">
-      <view class="add-module" bindtap="addModule"><text class="add-module-text">添加模块</text></view>
-      <view class="images-container" wx:if="{{images.length > 0}}">
-        <view class="image-item" wx:for="{{images}}" wx:key="index" wx:for-item="image">
-          <image class="preview-image" src="{{image}}" mode="aspectFill" bindtap="previewImage" data-url="{{image}}" data-urls="{{images}}"></image>
-          <view class="delete-btn" bindtap="deleteImage" data-index="{{index}}"><text class="delete-icon">×</text></view>
-        </view>
+      <view class="preview-add-actions">
+        <button class="preview-text-action" bindtap="addModule">＋ 添加模块</button>
+        <button class="preview-text-action preview-text-action--image" bindtap="addImage">＋ 添加图片</button>
       </view>
-      <view class="add-image" bindtap="addImage"><text class="add-image-text">添加图片</text></view>
-      <view class="upload-btn" bindtap="onUploadTap"><text class="upload-btn-text">上传全部</text></view>
+
+      <view class="upload-btn {{submitting ? 'upload-btn--disabled' : ''}}" bindtap="onUploadAll">
+        <text class="upload-btn-text">{{submitting ? '正在上传…' : pending ? '上传本批并继续' : fromMcp ? '确认后保存' : '上传全部'}}</text>
+      </view>
+
+      <button class="preview-text-action preview-text-action--discard" bindtap="onDiscardTap">放弃本次预览</button>
     </view>
   </scroll-view>
 
@@ -125,46 +164,6 @@
     </view>
   </view>
 
-  <!-- 分类选择弹出框 -->
-  <view class="popup-mask" wx:if="{{showCategoryPopup}}" bindtap="closeCategoryPopup">
-    <view class="popup-content" catchtap="preventClose">
-      <view class="popup-header">
-        <view class="popup-back-btn" bindtap="closeCategoryPopup">
-          <fui-icon name="arrowleft" size="44" color="#A0A1A3"></fui-icon>
-        </view>
-        <text class="popup-title">选择分类</text>
-        <view class="popup-save-btn" bindtap="confirmCategory">
-          <text class="save-text">确定</text>
-        </view>
-      </view>
-      <view class="popup-body">
-        <view class="popup-section">
-          <text class="section-label">请选择分类</text>
-          <scroll-view class="curve-options scrollable" wx:if="{{categoryList.length > 0}}" scroll-y="true" style="max-height:600rpx;">
-            <view
-              class="curve-option {{selectedCategoryIndex === index ? 'curve-option-active' : ''}}"
-              wx:for="{{categoryList}}"
-              wx:key="id"
-              wx:for-item="category"
-              wx:for-index="index"
-              bindtap="onCategoryOptionTap"
-              data-index="{{index}}"
-              data-id="{{category.id}}"
-            >
-              <view class="curve-option-header">
-                <view class="curve-radio {{selectedCategoryIndex === index ? 'curve-radio-checked' : ''}}"></view>
-                <text class="curve-option-name">{{category.name}}</text>
-              </view>
-            </view>
-          </scroll-view>
-          <view class="curve-empty" wx:else>
-            <text class="curve-empty-text">暂无可用分类，请先前往添加分类。</text>
-          </view>
-        </view>
-      </view>
-    </view>
-  </view>
-
   <!-- 底部切换按钮区域 -->
   <view class="bottom-nav-section">
     <view class="nav-btn prev-btn" bindtap="prevItem" wx:if="{{currentIndex > 0}}">
@@ -172,11 +171,11 @@
       <text class="nav-btn-text">上一个</text>
     </view>
     <view class="nav-btn-placeholder" wx:else></view>
-    
+
     <view class="page-indicator">
       <text class="page-indicator-text">{{currentIndex + 1}} / {{totalCount}}</text>
     </view>
-    
+
     <view class="nav-btn next-btn" bindtap="nextItem" wx:if="{{currentIndex < totalCount - 1}}">
       <text class="nav-btn-text">下一个</text>
       <fui-icon name="arrowright" size="40" color="#FAFCFB"></fui-icon>
@@ -184,4 +183,11 @@
     <view class="nav-btn-placeholder" wx:else></view>
   </view>
 </view>
-
+<dark-picker visible="{{showCategoryPicker}}" mode="selector" title="选择分类"
+  range="{{categoryNames}}" value="{{0}}" bindconfirm="onBatchCategoryConfirm" bindcancel="closeCategoryPicker" />
+<fui-actionsheet show="{{showExitSheet}}" itemList="{{exitActions}}" theme="dark" maskClosable="{{true}}"
+  bind:click="onExitAction" bind:cancel="closeExitSheet" />
+<dark-modal visible="{{!!batchDialog}}" title="{{batchDialog.title}}" content="{{batchDialog.content}}"
+  showCancel="{{batchDialog.showCancel}}" cancelText="{{batchDialog.cancelText}}"
+  confirmText="{{batchDialog.confirmText}}" destructive="{{batchDialog.destructive}}" flat="{{true}}"
+  bind:cancel="cancelDialog" bind:confirm="confirmDialog" />

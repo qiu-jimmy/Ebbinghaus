@@ -1,27 +1,35 @@
 package cn.zoom.ebh.controller;
 
+import cn.dev33.satoken.stp.StpUtil;
 import cn.zoom.ebh.dto.*;
 import cn.zoom.ebh.entity.MemoryItem;
 import cn.zoom.ebh.mapper.EbbinghausPlanMapper;
+import cn.zoom.ebh.mapper.MemoryCategoryMapper;
 import cn.zoom.ebh.result.Result;
-import cn.zoom.ebh.result.WordParseResult;
 import cn.zoom.ebh.service.MemoryItemService;
-import cn.zoom.ebh.utils.WordDocxParserUtil;
+import cn.zoom.ebh.utils.PreviewImportParser;
+import cn.zoom.ebh.service.UploadQuotaService;
 import cn.zoom.ebh.vo.ContentManageVO;
 import cn.zoom.ebh.vo.MemoryItemVO;
 import cn.zoom.ebh.vo.MemoryItemsListVO;
 import jakarta.annotation.Resource;
-import lombok.extern.java.Log;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * 记忆内容控制器
@@ -30,34 +38,107 @@ import java.util.Map;
 @RequestMapping("/memoryItems")
 @Slf4j
 public class MemoryItemController {
+    private static final Set<String> PREVIEW_EXTENSIONS = Set.of(".docx", ".txt", ".md", ".xlsx");
     @Resource
     private MemoryItemService memoryItemService;
     @Resource
     private EbbinghausPlanMapper ebbinghausPlanMapper;
+    @Resource
+    private UploadQuotaService uploadQuotaService;
+    @Resource
+    private MemoryCategoryMapper memoryCategoryMapper;
 
-    // TODO: ， 前端添加记忆需要有样式
-    @PostMapping(value = "/memory/import-docx", 
-                 consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
-                 produces = MediaType.APPLICATION_JSON_VALUE + ";charset=UTF-8")
-    public Result<?> importDocx(
-            @RequestPart("file") MultipartFile file) {
-        try (InputStream in = file.getInputStream()) {
-            WordParseResult parsed = WordDocxParserUtil.parseWordDocx(in);
-            // 分段：如果你的文档里有“###”分隔符段落，则会被切分为多个 MemoryItem
-            List<MemoryItem> items = WordDocxParserUtil.splitBySeparatorWithFormat(parsed, "###");
-            // 返回你关心的字段
-            List<Map<String, Object>> dto = new ArrayList<>();
-            for (MemoryItem it : items) {
-                Map<String, Object> row = new HashMap<>();
-                row.put("title", it.getTitle());
-                row.put("hint", it.getHint());
-                row.put("content", it.getContent()); // 规则拼好的内容（含 ### 和 /!&）
-                dto.add(row);
-            }
-            return Result.success(dto);
-        } catch (Exception e) {
-            return Result.error(e.getMessage());
+    /**
+     * 获取当前登录用户 ID（统一由 Sa-Token 提取，严禁信任客户端传入的 userId）
+     */
+    protected Long currentLoginUserId() {
+        return StpUtil.getLoginIdAsLong();
+    }
+
+    @PostMapping(value = "/memory/import-docx", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Result<?> importDocx(@RequestParam(value = "file", required = false) MultipartFile file,
+                                @RequestParam(value = "fileName", required = false) String fileName) {
+        return importPreview(file, fileName, Set.of(".docx"));
+    }
+
+    @PostMapping(value = "/memory/import-preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Result<?> importPreview(@RequestParam(value = "file", required = false) MultipartFile file,
+                                   @RequestParam(value = "fileName", required = false) String fileName) {
+        return importPreview(file, fileName, PREVIEW_EXTENSIONS);
+    }
+
+    @GetMapping("/memory/excel-template")
+    public ResponseEntity<ClassPathResource> downloadExcelTemplate() {
+        currentLoginUserId();
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename("记忆卡片批量导入模板.xlsx", StandardCharsets.UTF_8).build().toString())
+                .body(new ClassPathResource("templates/memory-import.xlsx"));
+    }
+
+    private Result<?> importPreview(MultipartFile file, String fileName, Set<String> allowedExtensions) {
+        Long userId = currentLoginUserId();
+        String name = fileName == null || fileName.isBlank()
+                ? (file == null ? "" : file.getOriginalFilename()) : fileName;
+        String normalizedName = name == null ? "" : name.strip().toLowerCase(Locale.ROOT);
+        int dot = normalizedName.lastIndexOf('.');
+        String extension = dot < 0 ? "" : normalizedName.substring(dot);
+        if (file == null || file.isEmpty() || !allowedExtensions.contains(extension)) {
+            String message = allowedExtensions.size() == 1 ? "请上传有效的 .docx 格式 Word 文档"
+                    : "请上传 .docx、.txt、.md 或 .xlsx 文件";
+            return Result.error(message, Map.of("bizCode", "FILE_INVALID"));
         }
+
+        try {
+            long remaining = uploadQuotaService.consume(userId, file.getSize());
+            if (remaining >= 0) {
+                return Result.error(String.format(Locale.ROOT,
+                                "本月批量上传额度（10GB）剩余不足（剩余 %.2f MB），额度将于下月1日自动重置",
+                                remaining / (1024.0 * 1024)),
+                        Map.of("bizCode", "MONTHLY_QUOTA_EXCEEDED", "remainingBytes", remaining));
+            }
+        } catch (RuntimeException e) {
+            return quotaUnavailable(e);
+        }
+
+        Path tempFile = null;
+        try {
+            tempFile = Files.createTempFile("ebh-preview-", extension);
+            file.transferTo(tempFile.toFile());
+            List<Map<String, String>> items = PreviewImportParser.parse(tempFile, extension, name.strip());
+            if (!items.isEmpty()) {
+                return Result.success(items);
+            }
+        } catch (PreviewImportParser.InvalidTemplate e) {
+            return Result.error(e.getMessage(), Map.of("bizCode", "PARSE_FAILED"));
+        } catch (Exception e) {
+            log.warn("批量预览解析失败，格式 {}，异常类型 {}", extension, e.getClass().getSimpleName());
+        } finally {
+            if (tempFile != null) {
+                try {
+                    Files.deleteIfExists(tempFile);
+                } catch (IOException e) {
+                    log.warn("无法删除批量预览临时文件", e);
+                }
+            }
+        }
+        return Result.error("文档解析失败或未识别到有效记忆内容", Map.of("bizCode", "PARSE_FAILED"));
+    }
+
+    @GetMapping("/upload-quota")
+    public Result<?> getUploadQuota() {
+        Long userId = currentLoginUserId();
+        try {
+            return Result.success(uploadQuotaService.getQuota(userId));
+        } catch (RuntimeException e) {
+            return quotaUnavailable(e);
+        }
+    }
+
+    private Result<?> quotaUnavailable(RuntimeException e) {
+        log.warn("月度上传额度查询或扣减失败", e);
+        return Result.error("暂时无法核验本月上传额度，请稍后重试", Map.of("bizCode", "QUOTA_UNAVAILABLE"));
     }
 
     /**
@@ -114,8 +195,20 @@ public class MemoryItemController {
      * @return
      */
     @PostMapping("/batchAddMemoryItems")
-    public Result batchAddMemoryItems(@RequestBody List<MemoryItemsDTO> MemoryItemsDTO) {
-        memoryItemService.batchAddMemoryItems(MemoryItemsDTO);
+    public Result batchAddMemoryItems(@RequestBody List<MemoryItemsDTO> items) {
+        if (items == null || items.isEmpty() || items.stream().anyMatch(item -> item == null
+                || item.getCategoryId() == null || item.getTitle() == null || item.getTitle().isBlank()
+                || item.getContent() == null || item.getContent().isBlank())) {
+            return Result.error("请检查卡片的分类、标题和内容");
+        }
+        var accessibleCategories = new java.util.HashSet<Long>();
+        for (var category : memoryCategoryMapper.getCategoryList(currentLoginUserId())) {
+            accessibleCategories.add(category.getId());
+        }
+        if (items.stream().anyMatch(item -> !accessibleCategories.contains(item.getCategoryId()))) {
+            return Result.error("分类不存在或无权写入");
+        }
+        memoryItemService.batchAddMemoryItems(items);
         return Result.success();
     }
     /**

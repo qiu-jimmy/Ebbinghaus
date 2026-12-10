@@ -89,5 +89,16 @@
     <fui-icon bindtap="toggleOperateMenu" name="delete" color="#919294" size="{{50}}" fontWeight="bold" style="transform: translateX(40rpx) translateY(35rpx);"></fui-icon>
     <view class="operate-item operate-item-delete" bindtap="onDelete">删除内容</view>
   </view>
+
+  <dark-modal
+    visible="{{deleteModalVisible}}"
+    title="确认删除"
+    content="删除后不可恢复，确定删除该内容吗？"
+    showCancel="{{true}}"
+    cancelText="取消"
+    confirmText="确认删除"
+    bind:cancel="onDeleteModalCancel"
+    bind:confirm="onDeleteModalConfirm"
+  />
 </view>
 

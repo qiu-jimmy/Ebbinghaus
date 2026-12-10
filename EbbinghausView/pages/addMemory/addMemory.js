@@ -24,7 +24,19 @@ Page({
     selectedCurveIndex: 0,
     needReviewIndex: 0, // 推送复习选择索引（0-是，1-否）
     needReviewText: '是', // 推送复习显示文本
-    needReviewList: ['是', '否'], // 推送复习选项列表
+    // 推送复习选项列表
+    needReviewList: ['是', '否'],
+    // 深色底部选择器状态
+    darkPicker: {
+      visible: false,
+      field: '',
+      mode: 'selector',
+      title: '请选择',
+      range: [],
+      value: 0,
+      dateValue: '',
+      startDate: ''
+    },
     
     // 曲线列表（预设）
     curveList: [
@@ -224,13 +236,15 @@ Page({
             curvesList = curvesArray.map(curve => curve.name);
           }
           
-          // 如果获取到曲线列表，更新数据
+          // 如果获取到曲线列表，更新数据并默认选中「标准艾宾浩斯曲线」（若不存在则默认选第 1 条）
           if (curvesList.length > 0) {
+            const defaultIdx = curvesList.indexOf('标准艾宾浩斯曲线');
+            const targetIdx = defaultIdx !== -1 ? defaultIdx : 0;
             that.setData({
               curveList: curvesList,
               curveListFull: curvesArray, // 保存完整的曲线对象列表
-              selectedCurve: '',  // 不设置默认值，用户必须手动选择
-              selectedCurveIndex: 0
+              selectedCurve: curvesList[targetIdx],
+              selectedCurveIndex: targetIdx
             });
             
             console.log('曲线列表加载成功，共', curvesList.length, '条曲线');
@@ -268,10 +282,94 @@ Page({
   /**
    * 选择曲线
    */
-  onCurveChange(e) {
+  /**
+   * 深色底部选择器：打开 / 取消 / 确认
+   */
+  openDatePicker() {
     this.setData({
-      selectedCurve: this.data.curveList[e.detail.value],
-      selectedCurveIndex: e.detail.value
+      darkPicker: {
+        visible: true,
+        field: 'date',
+        mode: 'date',
+        title: '选择开始日期',
+        range: [],
+        value: 0,
+        dateValue: this.data.startDate,
+        startDate: this.data.startDate
+      }
+    });
+  },
+
+  openCurvePicker() {
+    this.setData({
+      darkPicker: {
+        visible: true,
+        field: 'curve',
+        mode: 'selector',
+        title: '选择记忆曲线',
+        range: this.data.curveList || [],
+        value: Number(this.data.selectedCurveIndex) || 0,
+        dateValue: '',
+        startDate: ''
+      }
+    });
+  },
+
+  openCategoryPicker() {
+    this.setData({
+      darkPicker: {
+        visible: true,
+        field: 'category',
+        mode: 'selector',
+        title: '选择分类',
+        range: this.data.categoryListNames || [],
+        value: Number(this.data.selectedCategoryIndex) || 0,
+        dateValue: '',
+        startDate: ''
+      }
+    });
+  },
+
+  openNeedReviewPicker() {
+    this.setData({
+      darkPicker: {
+        visible: true,
+        field: 'needReview',
+        mode: 'selector',
+        title: '今日是否推送复习',
+        range: this.data.needReviewList || ['是', '否'],
+        value: Number(this.data.needReviewIndex) || 0,
+        dateValue: '',
+        startDate: ''
+      }
+    });
+  },
+
+  onDarkPickerCancel() {
+    this.setData({ 'darkPicker.visible': false });
+  },
+
+  onDarkPickerConfirm(e) {
+    const field = this.data.darkPicker.field;
+    const value = e.detail ? e.detail.value : 0;
+    this.setData({ 'darkPicker.visible': false });
+    const fakeEvent = { detail: { value } };
+    if (field === 'date') {
+      this.onDateChange(fakeEvent);
+    } else if (field === 'curve') {
+      this.onCurveChange(fakeEvent);
+    } else if (field === 'category') {
+      this.onCategoryChange(fakeEvent);
+    } else if (field === 'needReview') {
+      this.onNeedReviewChange(fakeEvent);
+    }
+  },
+
+  onCurveChange(e) {
+    const idx = Number(e.detail.value) || 0;
+    this.setData({
+      selectedCurve: this.data.curveList[idx] || '',
+      selectedCurveIndex: idx
     });
   },
 

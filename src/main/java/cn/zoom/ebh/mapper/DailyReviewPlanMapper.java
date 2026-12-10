@@ -47,6 +47,9 @@ public interface DailyReviewPlanMapper extends BaseMapper<DailyReviewPlan> {
     @Select("select memory_item_id from daily_review_plans where user_id = #{userId} and review_date = #{now} and is_completed = 0")
     List<Long> getMemoryItemId(@Param("userId") Long userId, @Param("now") LocalDate now);
 
+    @Select("select memory_item_id from daily_review_plans where user_id = #{userId} and review_date = #{day}")
+    List<Long> findScheduledItemIds(@Param("userId") Long userId, @Param("day") LocalDate day);
+
     /**
      * 获取用户今日预复习计划数量
      * @param userId

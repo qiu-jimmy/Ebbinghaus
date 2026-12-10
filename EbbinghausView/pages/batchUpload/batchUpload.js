@@ -1,483 +1,432 @@
-// 批量上传页面
 const navBarUtils = require('../../utils/navBar.js');
 const api = require('../../utils/api.js');
+const previewDraft = require('../../utils/previewDraft.js');
+
+const previewUrl = '/pages/previewMemory/previewMemory';
+const mcpConnectUrl = '/pages/mcpConnect/mcpConnect';
+const mcpPreviewPollInterval = 3000;
+const totalBytes = files => files.reduce((total, file) => total + file.size, 0);
+const formats = [
+  { label: 'Word', extension: 'docx' },
+  { label: 'TXT', extension: 'txt' },
+  { label: 'Markdown', extension: 'md' },
+  { label: 'Excel', extension: 'xlsx' }
+];
 
 Page({
-  /**
-   * 页面的初始数据
-   */
+  ...require('../../utils/batchDialog'),
   data: {
-    // 顶部导航相关（通过工具函数统一设置）
-    statusBarHeight: 0,
+    batchDialog: null,
     navBarHeight: 0,
-    totalNavHeight: 0,
-    menuButtonInfo: null,
-    // 上传文件列表
     fileList: [],
-    // 上传状态
-    uploading: false
+    uploading: false,
+    remainingBytes: null,
+    quotaLabel: '',
+    activePreview: false,
+    checkingMcpPreview: false,
+    formatSheetOpen: false,
+    downloadingTemplate: false,
+    formats
   },
 
-  /**
-   * 返回按钮点击
-   */
-  onBackTap() {
-    const pages = getCurrentPages();
-    if (pages.length > 1) {
-      wx.navigateBack();
-    } else {
-      wx.switchTab({ url: '/pages/mine/mine' });
-    }
-  },
-
-  /**
-   * 选择 Word 文件
-   */
-  onSelectWord() {
-    this.selectFile(['docx']);
-  },
-
-  /**
-   * 选择 PDF 文件
-   */
-  onSelectPdf() {
-    wx.showToast({
-      title: '当前仅支持 .docx 格式导入',
-      icon: 'none',
-      duration: 2000
-    });
-  },
-
-  /**
-   * 选择文件
-   * @param {Array} fileTypes 文件类型数组
-   */
-  selectFile(fileTypes) {
-    const that = this;
-    // 判断是否为Word文件选择（只允许.docx）
-    const isWordFile = fileTypes && fileTypes.length === 1 && fileTypes[0] === 'docx';
-    
-    wx.chooseMessageFile({
-      count: 9, // 最多可以选择9个文件
-      type: 'file',
-      extension: fileTypes,
-      success: (res) => {
-        const files = res.tempFiles || [];
-        if (files.length === 0) {
-          return;
-        }
-        
-        // 如果是Word文件选择，验证文件格式（只允许.docx文件）
-        if (isWordFile) {
-          const invalidFiles = [];
-          const validFiles = [];
-          
-          files.forEach(file => {
-            const fileName = file.name || '';
-            const ext = fileName.split('.').pop().toLowerCase();
-            if (ext === 'docx') {
-              validFiles.push({
-                name: file.name,
-                path: file.path,
-                size: file.size,
-                formattedSize: this.formatFileSize(file.size),
-                type: this.getFileType(file.name)
-              });
-            } else {
-              invalidFiles.push(fileName);
-            }
-          });
-          
-          // 如果有无效格式的文件，提示用户
-          if (invalidFiles.length > 0) {
-            wx.showToast({
-              title: `只能上传.docx格式文件，已跳过：${invalidFiles.join('、')}`,
-              icon: 'none',
-              duration: 3000
-            });
-          }
-          
-          // 只添加有效文件
-          if (validFiles.length > 0) {
-            that.setData({
-              fileList: [...that.data.fileList, ...validFiles]
-            });
-          }
-        } else {
-          // 非Word文件选择，直接添加（如PDF等）
-          const newFiles = files.map(file => ({
-            name: file.name,
-            path: file.path,
-            size: file.size,
-            formattedSize: this.formatFileSize(file.size),
-            type: this.getFileType(file.name)
-          }));
-          
-          that.setData({
-            fileList: [...that.data.fileList, ...newFiles]
-          });
-        }
-      },
-      fail: (err) => {
-        console.error('选择文件失败', err);
-        if (err.errMsg && !err.errMsg.includes('cancel')) {
-          wx.showToast({
-            title: '选择文件失败',
-            icon: 'none',
-            duration: 2000
-          });
-        }
-      }
-    });
-  },
-
-  /**
-   * 获取文件类型
-   * @param {String} fileName 文件名
-   */
-  getFileType(fileName) {
-    const ext = fileName.split('.').pop().toLowerCase();
-    if (['doc', 'docx'].includes(ext)) {
-      return 'word';
-    } else if (ext === 'pdf') {
-      return 'pdf';
-    }
-    return 'unknown';
-  },
-
-  /**
-   * 删除文件
-   */
-  onDeleteFile(e) {
-    const index = e.currentTarget.dataset.index;
-    const fileList = this.data.fileList;
-    fileList.splice(index, 1);
-    this.setData({
-      fileList: fileList
-    });
-  },
-
-  /**
-   * 跳转到批量上传教程
-   */
-  onTutorialTap() {
-    wx.navigateTo({
-      url: '/pages/batchUploadTutorial/batchUploadTutorial'
-    });
-  },
-
-  /**
-   * 修复UTF-8编码问题
-   * 当微信小程序错误地将UTF-8编码的响应解析为ISO-8859-1时，使用此函数修复
-   * 原理：将字符串按ISO-8859-1转换为字节数组，然后按UTF-8重新解析
-   * @param {string} str 可能编码错误的字符串
-   * @returns {string} 修复后的字符串
-   */
-  fixUtf8Encoding(str) {
-    if (typeof str !== 'string') {
-      return str;
-    }
-    
-    try {
-      // 将字符串按ISO-8859-1编码转换为字节数组
-      const bytes = [];
-      for (let i = 0; i < str.length; i++) {
-        bytes.push(str.charCodeAt(i) & 0xFF);
-      }
-      
-      // 将字节数组按UTF-8编码重新解析为字符串
-      let utf8Str = '';
-      let i = 0;
-      while (i < bytes.length) {
-        const byte = bytes[i];
-        
-        if (byte < 0x80) {
-          // ASCII字符，直接使用
-          utf8Str += String.fromCharCode(byte);
-          i++;
-        } else if ((byte & 0xE0) === 0xC0) {
-          // 2字节UTF-8字符 (110xxxxx 10xxxxxx)
-          if (i + 1 < bytes.length && (bytes[i + 1] & 0xC0) === 0x80) {
-            const codePoint = ((byte & 0x1F) << 6) | (bytes[i + 1] & 0x3F);
-            utf8Str += String.fromCharCode(codePoint);
-            i += 2;
-          } else {
-            // 不完整的UTF-8序列，保留原字符
-            utf8Str += String.fromCharCode(byte);
-            i++;
-          }
-        } else if ((byte & 0xF0) === 0xE0) {
-          // 3字节UTF-8字符 (1110xxxx 10xxxxxx 10xxxxxx)
-          if (i + 2 < bytes.length && 
-              (bytes[i + 1] & 0xC0) === 0x80 && 
-              (bytes[i + 2] & 0xC0) === 0x80) {
-            const codePoint = ((byte & 0x0F) << 12) | 
-                             ((bytes[i + 1] & 0x3F) << 6) | 
-                             (bytes[i + 2] & 0x3F);
-            utf8Str += String.fromCharCode(codePoint);
-            i += 3;
-          } else {
-            // 不完整的UTF-8序列，保留原字符
-            utf8Str += String.fromCharCode(byte);
-            i++;
-          }
-        } else if ((byte & 0xF8) === 0xF0) {
-          // 4字节UTF-8字符 (11110xxx 10xxxxxx 10xxxxxx 10xxxxxx)
-          if (i + 3 < bytes.length && 
-              (bytes[i + 1] & 0xC0) === 0x80 && 
-              (bytes[i + 2] & 0xC0) === 0x80 && 
-              (bytes[i + 3] & 0xC0) === 0x80) {
-            const codePoint = ((byte & 0x07) << 18) | 
-                             ((bytes[i + 1] & 0x3F) << 12) | 
-                             ((bytes[i + 2] & 0x3F) << 6) | 
-                             (bytes[i + 3] & 0x3F);
-            // JavaScript的String.fromCharCode只能处理BMP字符（0-0xFFFF）
-            // 对于超出BMP的字符，需要使用代理对
-            if (codePoint > 0xFFFF) {
-              const surrogate1 = 0xD800 + ((codePoint - 0x10000) >> 10);
-              const surrogate2 = 0xDC00 + ((codePoint - 0x10000) & 0x3FF);
-              utf8Str += String.fromCharCode(surrogate1, surrogate2);
-            } else {
-              utf8Str += String.fromCharCode(codePoint);
-            }
-            i += 4;
-          } else {
-            utf8Str += String.fromCharCode(byte);
-            i++;
-          }
-        } else {
-          // 无效的UTF-8起始字节，保留原字符
-          utf8Str += String.fromCharCode(byte);
-          i++;
-        }
-      }
-      
-      return utf8Str;
-    } catch (e) {
-      // 如果修复失败，返回原字符串
-      console.error('修复UTF-8编码失败:', e);
-      return str;
-    }
-  },
-
-  /**
-   * 修复JSON字符串中的UTF-8编码问题并解析
-   * @param {string} jsonStr JSON字符串
-   * @returns {object} 解析后的对象
-   */
-  parseJsonWithUtf8Fix(jsonStr) {
-    try {
-      // 先尝试直接解析
-      return JSON.parse(jsonStr);
-    } catch (e) {
-      // 如果解析失败，尝试修复编码后再解析
-      try {
-        const fixedStr = this.fixUtf8Encoding(jsonStr);
-        return JSON.parse(fixedStr);
-      } catch (e2) {
-        console.error('修复编码后仍无法解析JSON:', e2);
-        throw e;
-      }
-    }
-  },
-
-  /**
-   * 上传文件
-   */
-  onUpload() {
-    const that = this;
-    const fileList = that.data.fileList;
-    
-    if (fileList.length === 0) {
-      wx.showToast({
-        title: '请先选择文件',
-        icon: 'none',
-        duration: 2000
-      });
-      return;
-    }
-
-    // 过滤出 docx 文件（后端接口只支持 docx）
-    const docxFiles = fileList.filter(file => file.type === 'word');
-    if (docxFiles.length === 0) {
-      wx.showToast({
-        title: '请选择 Word 文件（.docx）',
-        icon: 'none',
-        duration: 2000
-      });
-      return;
-    }
-
-    const token = that.getUserToken({ redirectOnEmpty: true, toastOnEmpty: true });
-    if (!token) {
-      return;
-    }
-
-    that.setData({ uploading: true });
-    wx.showLoading({
-      title: '上传中...',
-      mask: true
-    });
-
-    // 逐个上传文件
-    let uploadCount = 0;
-    let successCount = 0;
-    let failCount = 0;
-    let totalItems = 0; // 解析出的记忆项总数
-    let allMemoryItems = []; // 收集所有上传成功的记忆项
-
-    const uploadNext = () => {
-      if (uploadCount >= docxFiles.length) {
-        // 所有文件上传完成
-        wx.hideLoading();
-        that.setData({ uploading: false });
-        
-        if (successCount > 0) {
-          let message = `成功上传 ${successCount} 个文件`;
-          if (totalItems > 0) {
-            message += `，共解析出 ${totalItems} 条记忆项`;
-          }
-          wx.showToast({
-            title: message,
-            icon: 'success',
-            duration: 3000
-          });
-          
-          // 如果有解析出的记忆项，跳转到预览页面
-          if (allMemoryItems.length > 0) {
-            // 使用本地存储传递数据，避免URL参数长度限制
-            const storageKey = 'previewMemoryItems_' + Date.now();
-            wx.setStorageSync(storageKey, allMemoryItems);
-            setTimeout(() => {
-              wx.navigateTo({
-                url: `/pages/previewMemory/previewMemory?storageKey=${storageKey}`
-              });
-            }, 1500);
-          } else {
-            // 清空文件列表
-            that.setData({ fileList: [] });
-          }
-        } else {
-          // 清空文件列表
-          that.setData({ fileList: [] });
-        }
-        
-        if (failCount > 0) {
-          wx.showToast({
-            title: `${failCount} 个文件上传失败`,
-            icon: 'none',
-            duration: 2000
-          });
-        }
-        
-        return;
-      }
-
-      const file = docxFiles[uploadCount];
-      uploadCount++;
-
-      wx.uploadFile({
-        url: `${api.BASE_URL}/memoryItems/memory/import-docx`,
-        filePath: file.path,
-        name: 'file',
-        header: {
-          'satoken': token
-        },
-        success: (res) => {
-          try {
-            // 使用修复函数来解析JSON，处理UTF-8编码问题
-            const data = typeof res.data === 'string' 
-              ? that.parseJsonWithUtf8Fix(res.data) 
-              : res.data;
-            if (res.statusCode === 200 && data.code === 1) {
-              successCount++;
-              // 统计解析出的记忆项数量并收集数据
-              if (data.data && Array.isArray(data.data)) {
-                totalItems += data.data.length;
-                // 将当前文件解析出的记忆项添加到总列表
-                allMemoryItems = allMemoryItems.concat(data.data);
-              }
-              console.log('上传成功，解析结果：', data.data);
-            } else {
-              failCount++;
-              const errorMsg = data.message || '上传失败';
-              console.error('上传失败', errorMsg);
-              wx.showToast({
-                title: `${file.name}: ${errorMsg}`,
-                icon: 'none',
-                duration: 2000
-              });
-            }
-          } catch (e) {
-            failCount++;
-            console.error('解析响应失败', e);
-            wx.showToast({
-              title: `${file.name}: 解析响应失败`,
-              icon: 'none',
-              duration: 2000
-            });
-          }
-          uploadNext();
-        },
-        fail: (err) => {
-          failCount++;
-          console.error('上传失败', err);
-          wx.showToast({
-            title: `${file.name}: 上传失败`,
-            icon: 'none',
-            duration: 2000
-          });
-          uploadNext();
-        }
-      });
-    };
-
-    uploadNext();
-  },
-
-  /**
-   * 格式化文件大小
-   */
-  formatFileSize(size) {
-    if (size < 1024) {
-      return size + 'B';
-    } else if (size < 1024 * 1024) {
-      return (size / 1024).toFixed(2) + 'KB';
-    } else {
-      return (size / (1024 * 1024)).toFixed(2) + 'MB';
-    }
-  },
-
-  /**
-   * 生命周期：设置统一导航栏占位
-   */
   onLoad() {
     navBarUtils.setPageNavBarData(this);
   },
 
-  /**
-   * 获取用户 token
-   * @param {Object} options
-   */
-  getUserToken(options = {}) {
-    const { redirectOnEmpty = false, toastOnEmpty = false } = options;
-    const userInfo = wx.getStorageSync('userInfo');
-    const token = userInfo ? userInfo.token : null;
-    if (!token) {
-      if (toastOnEmpty) {
-        wx.showToast({
-          title: '请先登录',
-          icon: 'none',
-          duration: 2000
-        });
+  onShow() {
+    this.setData({ activePreview: Boolean(previewDraft.load()) });
+    this.refreshQuota().catch(() => {});
+    this.stopMcpPreviewPolling();
+    this.mcpPreviewTimer = setInterval(() => this.checkMcpPreview(), mcpPreviewPollInterval);
+    return this.checkMcpPreview();
+  },
+
+  onHide() {
+    this.stopMcpPreviewPolling();
+  },
+
+  onUnload() {
+    this.stopMcpPreviewPolling();
+  },
+
+  stopMcpPreviewPolling() {
+    clearInterval(this.mcpPreviewTimer);
+    this.mcpPreviewTimer = null;
+  },
+
+  refreshQuota() {
+    if (this.quotaRequest) return this.quotaRequest;
+    this.quotaRequest = new Promise((resolve, reject) => {
+      wx.request({
+        url: api.BASE_URL + '/memoryItems/upload-quota',
+        header: { satoken: wx.getStorageSync('userInfo')?.token || '' },
+        success: res => {
+          const value = res.data?.data?.remainingBytes;
+          if (res.statusCode === 200 && res.data?.code === 1 && Number.isSafeInteger(value) && value >= 0) {
+            this.setData({ remainingBytes: value, quotaLabel: formatFileSize(value) });
+            resolve(value);
+          } else {
+            reject(new Error(res.data?.msg || '无法查询本月额度，请稍后重试'));
+          }
+        },
+        fail: () => reject(new Error('无法查询本月额度，请检查网络'))
+      });
+    }).catch(error => {
+      this.setData({ remainingBytes: null, quotaLabel: '' });
+      throw error;
+    }).finally(() => { this.quotaRequest = null; });
+    return this.quotaRequest;
+  },
+
+  checkQuota(bytes, remaining) {
+    if (bytes <= remaining) return true;
+    this.showDialog({
+      title: '本月批量上传额度不足',
+      content: '已选文件共 ' + formatFileSize(bytes) + '，超过本月剩余额度 ' + formatFileSize(remaining) + '，额度将于下月1日重置。',
+      showCancel: false
+    });
+    return false;
+  },
+
+  onOpenFormats() {
+    if (!this.data.uploading) this.setData({ formatSheetOpen: true });
+  },
+
+  onCloseFormats() {
+    this.setData({ formatSheetOpen: false });
+  },
+
+  onSelectFormat(event) {
+    this.selectFiles(event.currentTarget.dataset.extension);
+  },
+
+  onSelectWord() {
+    return this.selectFiles('docx');
+  },
+
+  selectFiles(extension) {
+    if (this.data.uploading) return;
+    const format = formats.find(item => item.extension === extension);
+    if (!format) return;
+    this.onCloseFormats();
+    this.choosingFiles = true;
+    wx.chooseMessageFile({
+      count: 100,
+      type: 'file',
+      extension: [extension],
+      success: async ({ tempFiles }) => {
+        try {
+          const files = (tempFiles || []).filter(file => file.name?.toLowerCase().endsWith('.' + extension) &&
+            Number.isSafeInteger(file.size) && file.size > 0);
+          if (!files.length || this.data.uploading) return;
+          const remaining = this.data.remainingBytes ?? await this.refreshQuota();
+          if (this.data.uploading) return;
+          const selected = this.data.fileList;
+          if (!this.checkQuota(totalBytes(selected) + totalBytes(files), remaining)) return;
+          const entries = files.map(file => ({
+            path: file.path, name: file.name, size: file.size,
+            extension, formattedSize: formatFileSize(file.size)
+          }));
+          this.setData({ fileList: selected.concat(entries) });
+        } catch (error) {
+          this.showError(error.message);
+        } finally {
+          this.choosingFiles = false;
+        }
+      },
+      fail: error => {
+        this.choosingFiles = false;
+        if (!error.errMsg?.includes('cancel')) this.showError('无法选择 ' + format.label + ' 文件');
       }
-      if (redirectOnEmpty) {
-        wx.navigateTo({
-          url: '/pages/login/login'
+    });
+  },
+
+  onDownloadTemplate() {
+    if (this.data.uploading || this.data.downloadingTemplate) return;
+    const token = wx.getStorageSync('userInfo')?.token;
+    if (!token) return this.showError('请先登录');
+    this.setData({ downloadingTemplate: true });
+    wx.downloadFile({
+      url: api.BASE_URL + '/memoryItems/memory/excel-template',
+      header: { satoken: token },
+      filePath: wx.env.USER_DATA_PATH + '/memory-import.xlsx',
+      success: res => {
+        if (res.statusCode !== 200) return this.showError('Excel 模板下载失败');
+        wx.openDocument({
+          filePath: res.filePath,
+          fileType: 'xlsx',
+          showMenu: true,
+          fail: () => this.showError('无法打开 Excel 模板')
         });
+      },
+      fail: () => this.showError('Excel 模板下载失败'),
+      complete: () => this.setData({ downloadingTemplate: false })
+    });
+  },
+
+  onDeleteFile(e) {
+    if (this.data.uploading) return;
+    const index = Number(e.currentTarget.dataset.index);
+    this.setData({ fileList: this.data.fileList.filter((_, i) => i !== index) });
+  },
+
+  async onUpload() {
+    if (this.data.uploading || !this.data.fileList.length) return;
+    const token = wx.getStorageSync('userInfo')?.token;
+    if (!token) return this.showError('请先登录');
+    this.setData({ uploading: true });
+    const files = this.data.fileList;
+    const draft = previewDraft.createDraft();
+    try {
+      if (this.quotaRequest) await this.quotaRequest.catch(() => {});
+      const remaining = await this.refreshQuota();
+      if (!this.checkQuota(totalBytes(files), remaining)) return;
+      const previous = previewDraft.load();
+      if (previous && !await this.confirm('覆盖当前草稿？', '继续上传将删除旧草稿及其中的本地图片。')) return;
+      if (previous) {
+        previewDraft.discard(previous.id);
+        this.setData({ activePreview: false });
       }
+
+      for (const file of files) {
+        try {
+          previewDraft.addDocument(draft, file, await this.uploadDocument(file, token));
+        } catch (error) {
+          draft.failedFiles.push({ fileName: file.name, reason: error.message });
+        }
+      }
+      if (!draft.items.length) {
+        this.showDialog({
+          title: '文档解析失败',
+          content: draft.failedFiles.map(file => file.fileName + '：' + file.reason).join('\n'),
+          showCancel: false
+        });
+        return;
+      }
+
+      previewDraft.stageNextBatch(draft);
+      previewDraft.save(draft);
+      this.setData({ fileList: [], activePreview: true });
+      wx.navigateTo({ url: previewUrl });
+    } catch (error) {
+      previewDraft.discard(draft.id);
+      this.showError(error.message);
+    } finally {
+      this.setData({ uploading: false });
+      this.refreshQuota().catch(() => {});
     }
-    return token;
+  },
+
+  uploadDocument(file, token) {
+    return new Promise((resolve, reject) => {
+      wx.uploadFile({
+        url: api.BASE_URL + '/memoryItems/memory/' +
+          (file.extension === 'docx' ? 'import-docx' : 'import-preview'),
+        filePath: file.path,
+        name: 'file',
+        formData: { fileName: file.name },
+        header: { satoken: token },
+        success: res => {
+          try {
+            const body = typeof res.data === 'string' ? JSON.parse(res.data.replace(/^\uFEFF/, '')) : res.data;
+            if (res.statusCode !== 200 || body?.code !== 1 || !Array.isArray(body.data)) {
+              reject(new Error(body?.msg || '服务器未能解析文档'));
+              return;
+            }
+            resolve(body.data);
+          } catch (_) {
+            reject(new Error('无法读取解析结果'));
+          }
+        },
+        fail: () => reject(new Error('网络连接失败或上传超时'))
+      });
+    });
+  },
+
+  confirm(title, content) {
+    return new Promise(resolve => this.showDialog({
+      title, content, destructive: true, success: res => resolve(res.confirm)
+    }));
+  },
+
+  showError(title) {
+    wx.showToast({ title, icon: 'none' });
+  },
+
+  onResumePreview() {
+    if (!this.data.uploading) wx.navigateTo({ url: previewUrl });
+  },
+
+  canOpenIncomingPreview() {
+    return this.mcpPreviewTimer !== null && this.mcpPreviewTimer !== undefined && !this.choosingFiles &&
+      !this.data.uploading && !this.data.fileList.length && !this.data.formatSheetOpen &&
+      !this.data.downloadingTemplate && !this.data.batchDialog && !previewDraft.load();
+  },
+
+  async checkMcpPreview() {
+    if (!this.mcpPreviewTimer || this.mcpPreviewRequest) return;
+    const { token, id: ownerId } = wx.getStorageSync('userInfo') || {};
+    if (!token || !ownerId) return;
+    const afterPreviewId = previewDraft.lastClosedMcpPreviewId(ownerId);
+    const existing = previewDraft.load();
+    if (!existing || !previewDraft.hasPending(existing)) {
+      this.acknowledgeMcpPreview(existing?.mcpPreviewId || afterPreviewId, token);
+    }
+    if (!this.canOpenIncomingPreview()) return;
+    const timer = this.mcpPreviewTimer;
+    this.mcpPreviewRequest = true;
+    try {
+      const preview = await new Promise(resolve => wx.request({
+        url: api.BASE_URL + '/user/mcp-import-preview',
+        timeout: 8000,
+        header: { satoken: token },
+        data: afterPreviewId ? { afterPreviewId } : {},
+        success: res => resolve(res.statusCode === 200 ? res.data : null),
+        fail: () => resolve(null)
+      }));
+      if (preview?.status !== 'PREVIEW_ONLY' || !preview.previewId || !Array.isArray(preview.items) ||
+        !preview.items.length || timer !== this.mcpPreviewTimer || wx.getStorageSync('userInfo')?.id !== ownerId ||
+        !this.canOpenIncomingPreview() || previewDraft.lastClosedMcpPreviewId(ownerId) === preview.previewId) return;
+      let draft;
+      if (preview.uploadId) {
+        draft = previewDraft.createMcpFileDraft(preview, ownerId);
+        try {
+          await previewDraft.stageMcpFileBatch(draft, token);
+          if (timer !== this.mcpPreviewTimer || wx.getStorageSync('userInfo')?.id !== ownerId || !this.canOpenIncomingPreview()) {
+            previewDraft.discard(draft.id);
+            return;
+          }
+          previewDraft.save(draft);
+        } catch (error) {
+          previewDraft.discard(draft.id);
+          throw error;
+        }
+      } else {
+        draft = previewDraft.saveMcpPreview(preview, ownerId);
+      }
+      if (!previewDraft.hasPending(draft)) this.acknowledgeMcpPreview(preview.previewId, token);
+      this.setData({ activePreview: true });
+      wx.navigateTo({ url: previewUrl });
+    } catch (error) {
+      this.showError(error.message);
+    } finally {
+      this.mcpPreviewRequest = false;
+    }
+  },
+
+  acknowledgeMcpPreview(previewId, token) {
+    if (!previewId || this.mcpAcknowledgedId === previewId || this.mcpAcknowledgingId === previewId) return;
+    this.mcpAcknowledgingId = previewId;
+    previewDraft.acknowledgeMcpPreview(previewId, token)
+      .then(received => { if (received) this.mcpAcknowledgedId = previewId; })
+      .catch(() => {})
+      .finally(() => {
+        if (this.mcpAcknowledgingId === previewId) this.mcpAcknowledgingId = null;
+      });
+  },
+
+  async onDiscardActivePreview() {
+    const draft = previewDraft.load();
+    if (!draft || this.data.uploading ||
+      !await this.confirm('确认放弃预览？', '草稿及其中的本地图片将被删除。')) return;
+    try {
+      previewDraft.discard(draft.id);
+      this.setData({ activePreview: false });
+    } catch (error) {
+      this.showError(error.message);
+    }
+  },
+
+  onBackTap() {
+    if (this.data.uploading) return;
+    if (getCurrentPages().length > 1) wx.navigateBack();
+    else wx.switchTab({ url: '/pages/mine/mine' });
+  },
+
+  onTutorialTap() {
+    wx.navigateTo({ url: '/pages/batchUploadTutorial/batchUploadTutorial' });
+  },
+
+  onMcpTutorialTap() {
+    wx.navigateTo({ url: mcpConnectUrl });
+  },
+
+  async onOpenMcpPreview() {
+    if (this.data.uploading || this.data.checkingMcpPreview) return;
+    const existing = previewDraft.load();
+    if (existing) {
+      this.setData({ activePreview: true });
+      wx.navigateTo({ url: previewUrl });
+      return;
+    }
+    const { token, id: ownerId } = wx.getStorageSync('userInfo') || {};
+    if (!token || !ownerId) {
+      this.showDialog({
+        title: '登录提示',
+        content: '请先登录后再查看电脑端生成的 MCP 预览草稿。',
+        cancelText: '取消',
+        confirmText: '去登录',
+        success: res => {
+          if (res.confirm) wx.navigateTo({ url: '/pages/login/login' });
+        }
+      });
+      return;
+    }
+    if (this.mcpPreviewRequest) return;
+    this.mcpPreviewRequest = true;
+    this.setData({ checkingMcpPreview: true });
+    try {
+      const afterPreviewId = previewDraft.lastClosedMcpPreviewId(ownerId);
+      const preview = await new Promise(resolve => wx.request({
+        url: api.BASE_URL + '/user/mcp-import-preview',
+        timeout: 8000,
+        header: { satoken: token },
+        data: afterPreviewId ? { afterPreviewId } : {},
+        success: res => resolve(res.statusCode === 200 ? res.data : null),
+        fail: () => resolve(null)
+      }));
+      if (preview?.status === 'PREVIEW_ONLY' && preview.previewId && Array.isArray(preview.items) &&
+        preview.items.length && wx.getStorageSync('userInfo')?.id === ownerId &&
+        previewDraft.lastClosedMcpPreviewId(ownerId) !== preview.previewId) {
+        let draft;
+        if (preview.uploadId) {
+          draft = previewDraft.createMcpFileDraft(preview, ownerId);
+          try {
+            await previewDraft.stageMcpFileBatch(draft, token);
+            previewDraft.save(draft);
+          } catch (error) {
+            previewDraft.discard(draft.id);
+            throw error;
+          }
+        } else {
+          draft = previewDraft.saveMcpPreview(preview, ownerId);
+        }
+        if (!previewDraft.hasPending(draft)) this.acknowledgeMcpPreview(preview.previewId, token);
+        this.setData({ activePreview: true });
+        wx.navigateTo({ url: previewUrl });
+        return;
+      }
+      this.showDialog({
+        title: '暂未发现预览草稿',
+        content: '请先在电脑上的 AI 客户端中生成批量导入预览，再用同一账号回到这里核对并保存。',
+        cancelText: '我知道了',
+        confirmText: '查看连接教程',
+        success: res => {
+          if (res.confirm) wx.navigateTo({ url: mcpConnectUrl });
+        }
+      });
+    } catch (error) {
+      this.showError(error.message || '获取 MCP 预览失败');
+    } finally {
+      this.mcpPreviewRequest = false;
+      this.setData({ checkingMcpPreview: false });
+    }
   }
 });
 
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 ** 2) return (bytes / 1024).toFixed(2) + ' KB';
+  if (bytes < 1024 ** 3) return (bytes / 1024 ** 2).toFixed(2) + ' MB';
+  return (bytes / 1024 ** 3).toFixed(2) + ' GB';
+}

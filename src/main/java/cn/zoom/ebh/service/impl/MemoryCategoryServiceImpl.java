@@ -167,7 +167,11 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
      * 添加记忆内容分类
      */
     public void addCategory(CategoryDTO categoryDTO) {
-        Long userId = getUserIdBySaToken();
+        addCategory(getUserIdBySaToken(), categoryDTO);
+    }
+
+    @Override
+    public Long addCategory(Long userId, CategoryDTO categoryDTO) {
         MemoryCategory memoryCategory = new MemoryCategory();
         memoryCategory.setUserId(userId);
         memoryCategory.setName(categoryDTO.getName());
@@ -177,7 +181,7 @@ public class MemoryCategoryServiceImpl extends ServiceImpl<MemoryCategoryMapper,
         memoryCategory.setIsOriginal(1);
         memoryCategory.setDetails(categoryDTO.getDetails());
         memoryCategoryMapper.insert(memoryCategory);
-
+        return memoryCategory.getId();
     }
 
     @Override

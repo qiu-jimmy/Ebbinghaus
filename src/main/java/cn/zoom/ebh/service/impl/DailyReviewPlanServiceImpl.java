@@ -12,6 +12,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -20,6 +21,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * 每日预复习计划表 Service 实现类
@@ -31,6 +34,8 @@ public class DailyReviewPlanServiceImpl extends ServiceImpl<DailyReviewPlanMappe
     private EbbinghausPlanMapper ebbinghausPlanMapper;
     @Resource
     private DailyReviewPlanMapper dailyReviewPlanMapper;
+    @Resource
+    private JdbcTemplate jdbc;
 
 
     /**
@@ -38,15 +43,23 @@ public class DailyReviewPlanServiceImpl extends ServiceImpl<DailyReviewPlanMappe
      */
     @Transactional
     public void generateDailyReviewPlan() {
-        LocalDate today = LocalDate.now();
-        Long userId = getUserIdBySaToken();
-        // 防止一天内重复请求
-        Integer numsPlan = dailyReviewPlanMapper.getReviewNumsPlan(userId, today);
-        if (numsPlan != 0){
+        generateDailyReviewPlan(getUserIdBySaToken(), LocalDate.now());
+    }
+
+    @Override
+    @Transactional
+    public void generateDailyReviewPlan(Long userId, LocalDate today) {
+        // Serialize generation for this account, including concurrent calls from the mini program.
+        if (jdbc.queryForList("SELECT id FROM users WHERE id = ? FOR UPDATE", Long.class, userId).isEmpty()) {
             return;
         }
+        Set<Long> scheduled = new HashSet<>(dailyReviewPlanMapper.findScheduledItemIds(userId, today));
         List<EbbinghausPlan> ebbinghausPlanList = ebbinghausPlanMapper.getEbbinghausPlanByUserId(userId);
         for (EbbinghausPlan ebbinghausPlan : ebbinghausPlanList) {
+            if (scheduled.contains(ebbinghausPlan.getMemoryItemId()) || ebbinghausPlan.getCategoryId() == null
+                    || Boolean.TRUE.equals(ebbinghausPlan.getIsCompleted())) {
+                continue;
+            }
             String revDate = "";
             String reviewDates = ebbinghausPlan.getReviewDates();
             // 2. 分割为日期数组（按逗号分割）
@@ -62,7 +75,7 @@ public class DailyReviewPlanServiceImpl extends ServiceImpl<DailyReviewPlanMappe
                 }
                 // 比对逻辑(找到今天需复习的任务)
                 if (date.isEqual(today)&& ebbinghausPlan.getCurrentStage() < (i + 1)) {
-                    insertDailyReview(ebbinghausPlan, i);
+                    insertDailyReview(ebbinghausPlan, i, today);
                     break;
                 }
                 // 错误逻辑：要复习的天是昨天，而且昨天没复习，继续安排复习 而且计划表中复习日子都往后推一天（缺陷：如果前几天都没登录，则检测不出来）
@@ -80,7 +93,7 @@ public class DailyReviewPlanServiceImpl extends ServiceImpl<DailyReviewPlanMappe
                     }
                     ebbinghausPlan.setReviewDates(revDate);
                     ebbinghausPlanMapper.updateById(ebbinghausPlan);
-                    insertDailyReview(ebbinghausPlan, ebbinghausPlan.getCurrentStage());
+                    insertDailyReview(ebbinghausPlan, ebbinghausPlan.getCurrentStage(), today);
                     break;
                 }
                 revDate = revDate + datas[i] + ",";
@@ -95,7 +108,7 @@ public class DailyReviewPlanServiceImpl extends ServiceImpl<DailyReviewPlanMappe
      * @param ebbinghausPlan
      * @param i
      */
-    private void insertDailyReview(EbbinghausPlan ebbinghausPlan, int i) {
+    private void insertDailyReview(EbbinghausPlan ebbinghausPlan, int i, LocalDate today) {
         DailyReviewPlan dailyReviewPlan = new DailyReviewPlan();
         Long userId = ebbinghausPlan.getUserId();
         Long memoryItemId = ebbinghausPlan.getMemoryItemId();
@@ -104,7 +117,7 @@ public class DailyReviewPlanServiceImpl extends ServiceImpl<DailyReviewPlanMappe
         dailyReviewPlan.setUserId(userId);
         dailyReviewPlan.setMemoryItemId(memoryItemId);
         dailyReviewPlan.setCategoryId(categoryId);
-        dailyReviewPlan.setReviewDate(LocalDate.now());
+        dailyReviewPlan.setReviewDate(today);
         dailyReviewPlan.setReviewStage(currentStage);
         dailyReviewPlan.setCreatedAt(LocalDateTime.now());
         dailyReviewPlan.setUpdatedAt(LocalDateTime.now());

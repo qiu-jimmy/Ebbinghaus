@@ -1,4 +1,4 @@
-<page-meta page-style="{{showOperateMenu || modalShow || darkModalVisible ? 'overflow: hidden;' : ''}}" />
+<page-meta page-style="{{showOperateMenu || modalShow || darkModalVisible || deleteContentModalVisible ? 'overflow: hidden;' : ''}}" />
 <!-- 复习页面主结构，顶部导航栏固定 -->
 <!-- 自定义可爱提示弹窗 -->
 <view class="custom-toast {{toastShow ? 'toast-show' : ''}}" wx:if="{{toastShow && reviewMode === 'single'}}">
@@ -217,4 +217,15 @@
   confirmText="去登录"
   bind:cancel="onDarkModalCancel"
   bind:confirm="onDarkModalConfirm"
+/>
+
+<dark-modal
+  visible="{{deleteContentModalVisible}}"
+  title="删除内容"
+  content="删除后将无法恢复，确认删除该记忆内容吗？"
+  showCancel="{{true}}"
+  cancelText="取消"
+  confirmText="确认删除"
+  bind:cancel="onDeleteContentModalCancel"
+  bind:confirm="onDeleteContentModalConfirm"
 />

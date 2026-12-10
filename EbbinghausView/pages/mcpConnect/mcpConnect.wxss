@@ -1,0 +1,506 @@
+/* MCP 连接页面 - 纯哑光深灰极简风（与我的、批量上传页保持视觉统一） */
+
+page {
+  background-color: #18191B;
+  color: #F4F6F8;
+}
+
+.mcp-page {
+  min-height: 100vh;
+  background-color: #18191B;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* 顶部自定义导航栏 */
+.status-bar {
+  width: 100%;
+  position: relative;
+  background-color: #18191B;
+  flex-shrink: 0;
+}
+
+.nav-back {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  padding: 20rpx;
+  box-sizing: content-box;
+  z-index: 11;
+  margin-left: -20rpx;
+  margin-top: -20rpx;
+}
+
+.nav-back:active {
+  opacity: 0.6;
+}
+
+.nav-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-weight: 600;
+  font-size: 30rpx;
+  color: #F4F6F8;
+  pointer-events: none;
+}
+
+/* 页面主体 */
+.page-body {
+  padding: 24rpx 28rpx calc(48rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  flex: 1;
+}
+
+/* 顶部 3 步分步条 */
+.stepper-card {
+  background-color: #222428;
+  border: 1rpx solid #2E3036;
+  border-radius: 24rpx;
+  padding: 20rpx 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.step-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.step-circle {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background-color: #2C2F36;
+  color: #8E939C;
+  font-size: 24rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-circle--active {
+  background-color: #1E967D;
+  color: #FFFFFF;
+}
+
+.step-circle--done {
+  background-color: rgba(30, 150, 125, 0.22);
+  color: #46CFAF;
+}
+
+.step-label {
+  font-size: 22rpx;
+  color: #8E939C;
+}
+
+.step-label--active {
+  color: #F4F6F8;
+  font-weight: 600;
+}
+
+/* 卡片容器 */
+.section-card {
+  background-color: #222428;
+  border: 1rpx solid #2E3036;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 22rpx;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #F4F6F8;
+}
+
+.bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.bullet-item {
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #9DA4B0;
+}
+
+.info-banner {
+  padding: 20rpx 22rpx;
+  border-radius: 18rpx;
+  background-color: #1B1D21;
+  border: 1rpx solid #2B2E35;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #A8B0BC;
+}
+
+/* 令牌展示区：纯哑光去塑料感 */
+.token-panel {
+  background-color: #18191C;
+  border: 1rpx solid #2C2F36;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.token-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.token-label {
+  font-size: 24rpx;
+  color: #C9CDD4;
+  font-weight: 500;
+}
+
+.token-hint {
+  font-size: 22rpx;
+  color: #7C828D;
+}
+
+.token-value {
+  font-family: Menlo, Monaco, Consolas, monospace;
+  font-size: 24rpx;
+  line-height: 1.65;
+  color: #F0F3F5;
+  word-break: break-all;
+}
+
+.token-divider {
+  height: 1rpx;
+  background-color: #262930;
+}
+
+.muted-note {
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #8E95A0;
+}
+
+/* 提示词预览区 */
+.prompt-preview {
+  background-color: #18191C;
+  border: 1rpx solid #2C2F36;
+  border-radius: 20rpx;
+  padding: 22rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.prompt-preview-line {
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #D6DBE2;
+  word-break: break-all;
+}
+
+/* 按钮体系（纯哑光，与项目现有风格统一） */
+.btn {
+  width: 100%;
+  height: 82rpx;
+  line-height: 82rpx;
+  border-radius: 18rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  text-align: center;
+  padding: 0 24rpx;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.btn::after,
+.btn-sm::after {
+  border: none;
+}
+
+.btn[disabled] {
+  opacity: 0.55;
+}
+
+.btn-primary {
+  background-color: #1D5B4E;
+  color: #FFFFFF;
+}
+
+.btn-primary:active {
+  background-color: #226D5D;
+}
+
+.btn-secondary {
+  background-color: #2A2D33;
+  color: #E2E6EC;
+  border: 1rpx solid #393D45;
+}
+
+.btn-secondary:active {
+  background-color: #32363E;
+}
+
+.btn-danger-matte {
+  background-color: #2A2D33;
+  color: #D39A92;
+  border: 1rpx solid #393D45;
+}
+
+.btn-danger-matte:active {
+  background-color: #332B2D;
+}
+
+.btn-sm {
+  height: 56rpx;
+  line-height: 54rpx;
+  padding: 0 22rpx;
+  border-radius: 12rpx;
+  font-size: 22rpx;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.btn-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.btn-row .btn {
+  flex: 1;
+}
+
+/* 折叠抽屉（单行不换行 + 精致极细旋转箭头） */
+.collapse-card {
+  background-color: #222428;
+  border: 1rpx solid #2E3036;
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+
+.collapse-head {
+  padding: 26rpx 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.collapse-head:active {
+  opacity: 0.8;
+}
+
+.collapse-title {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #D0D5DD;
+  flex: 1;
+  min-width: 0;
+}
+
+.collapse-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  font-size: 23rpx;
+  color: #8E939C;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.arrow-down {
+  width: 12rpx;
+  height: 12rpx;
+  border-right: 3rpx solid #8E939C;
+  border-bottom: 3rpx solid #8E939C;
+  transform: rotate(45deg) translateY(-3rpx);
+  transition: transform 0.18s ease;
+}
+
+.arrow-down--open {
+  transform: rotate(-135deg) translateY(-3rpx);
+}
+
+.collapse-body {
+  padding: 22rpx 28rpx 28rpx;
+  border-top: 1rpx solid #2B2E35;
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+/* 子卡片与代码块 */
+.sub-box {
+  background-color: #18191C;
+  border: 1rpx solid #2B2E35;
+  border-radius: 18rpx;
+  padding: 20rpx 22rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.sub-label {
+  font-size: 22rpx;
+  color: #8E939C;
+}
+
+.sub-tag {
+  font-size: 22rpx;
+  color: #46CFAF;
+  font-weight: 500;
+}
+
+.instruction-text {
+  font-size: 25rpx;
+  line-height: 1.65;
+  color: #E4E7EC;
+}
+
+.url-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.url-text {
+  font-family: Menlo, Monaco, Consolas, monospace;
+  font-size: 22rpx;
+  color: #E4EAE8;
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+
+/* 3 分段客户端切换 */
+.seg-3 {
+  display: flex;
+  gap: 8rpx;
+  padding: 8rpx;
+  border-radius: 18rpx;
+  background-color: #14161A;
+  border: 1rpx solid #2C2F36;
+}
+
+.seg-btn {
+  flex: 1;
+  text-align: center;
+  padding: 12rpx 0;
+  border-radius: 12rpx;
+  font-size: 23rpx;
+  color: #9FA5AF;
+  font-weight: 500;
+}
+
+.seg-btn--active {
+  background-color: #1D5B4E;
+  color: #FFFFFF;
+}
+
+.os-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.os-tabs {
+  display: flex;
+  gap: 12rpx;
+}
+
+.os-btn {
+  padding: 6rpx 18rpx;
+  border-radius: 10rpx;
+  font-size: 22rpx;
+  color: #8E939C;
+  background-color: #18191C;
+}
+
+.os-btn--active {
+  background-color: #2E343B;
+  color: #46CFAF;
+  font-weight: 600;
+}
+
+.manual-text {
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #C5CBD4;
+  word-break: break-all;
+}
+
+.code-box {
+  background-color: #141517;
+  border: 1rpx solid #2A2D34;
+  border-radius: 16rpx;
+  padding: 18rpx 20rpx;
+}
+
+.code-text {
+  font-family: Menlo, Monaco, Consolas, monospace;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #D7E3DF;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* FAQ 列表 */
+.faq-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.faq-q {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #E2E6EC;
+}
+
+.faq-a {
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #9DA4B0;
+}
+
+/* 底部步进操作栏 */
+.step-footer {
+  margin-top: auto;
+  padding-top: 12rpx;
+  display: flex;
+  gap: 16rpx;
+}
+
+.step-footer .btn {
+  flex: 1;
+}

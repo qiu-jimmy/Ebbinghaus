@@ -16,6 +16,14 @@ Component({
       type: Boolean,
       value: true
     },
+    destructive: {
+      type: Boolean,
+      value: false
+    },
+    flat: {
+      type: Boolean,
+      value: false
+    },
     cancelText: {
       type: String,
       value: '暂不登录'

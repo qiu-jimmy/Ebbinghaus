@@ -27,7 +27,7 @@ public class SaTokenConfigure implements WebMvcConfigurer {
             return new SaServletFilter()
 
                     // 指定 拦截路由 与 放行路由
-                    .addInclude("/**").addExclude("/user/login", "/memoryCategory/icons")    /* 排除登录与公共图标清单 */
+                    .addInclude("/**").addExclude("/user/login", "/memoryCategory/icons", "/mcp", "/mcp/import-file")
 
                     // 认证函数: 每次请求执行
                     .setAuth(obj -> {
@@ -76,7 +76,7 @@ public class SaTokenConfigure implements WebMvcConfigurer {
         // 注册 Sa-Token 拦截器，校验规则为 StpUtil.checkLogin() 登录校验。
         registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
                 .addPathPatterns("/**")
-                .excludePathPatterns("/user/login", "/memoryCategory/icons");
+                .excludePathPatterns("/user/login", "/memoryCategory/icons", "/mcp", "/mcp/import-file");
 //                .excludePathPatterns("/**");
     }
 }

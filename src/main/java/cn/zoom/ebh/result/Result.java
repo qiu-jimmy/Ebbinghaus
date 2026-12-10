@@ -29,8 +29,16 @@ public class Result<T> implements Serializable {
     }
 
     public static <T> Result<T> error(String msg) {
-        Result result = new Result();
+        Result<T> result = new Result<T>();
         result.msg = msg;
+        result.code = 0;
+        return result;
+    }
+
+    public static <T> Result<T> error(String msg, T data) {
+        Result<T> result = new Result<T>();
+        result.msg = msg;
+        result.data = data;
         result.code = 0;
         return result;
     }

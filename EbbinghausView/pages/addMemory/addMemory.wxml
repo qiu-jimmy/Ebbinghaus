@@ -58,50 +58,42 @@
       <view class="divider"></view>
 
       <!-- 开始日期行 -->
-      <view class="info-row">
+      <view class="info-row" bindtap="openDatePicker">
         <text class="label">开始日期</text>
-        <picker mode="date" value="{{startDate}}" start="{{startDate}}" bindchange="onDateChange">
-          <view class="picker-container">
-            <view class="picker-text">{{startDate}}</view>
-            <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="transform: translateX(300rpx);"></fui-icon>
-          </view>
-        </picker>
+        <view class="picker-container">
+          <view class="picker-text">{{startDate}}</view>
+          <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="transform: translateX(300rpx);"></fui-icon>
+        </view>
       </view>
       <view class="divider"></view>
 
       <!-- 选择曲线行 -->
-      <view class="info-row">
+      <view class="info-row" bindtap="openCurvePicker">
         <text class="label">选择曲线</text>
-        <picker mode="selector" range="{{curveList}}" value="{{selectedCurveIndex}}" bindchange="onCurveChange">
-          <view class="picker-container">
-            <view class="picker-text">{{selectedCurve || '标准艾宾浩斯曲线'}}</view>
-            <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="position: absolute; right: 40rpx;"></fui-icon>
-          </view>
-        </picker>
+        <view class="picker-container">
+          <view class="picker-text">{{selectedCurve || '请选择曲线'}}</view>
+          <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="position: absolute; right: 40rpx;"></fui-icon>
+        </view>
       </view>
       <view class="divider"></view>
 
       <!-- 选择分类行（仅从内容管理页面进入时显示） -->
-      <view class="info-row" wx:if="{{fromContentManage}}">
+      <view class="info-row" wx:if="{{fromContentManage}}" bindtap="openCategoryPicker">
         <text class="label">选择分类</text>
-        <picker mode="selector" range="{{categoryListNames}}" value="{{selectedCategoryIndex}}" bindchange="onCategoryChange">
-          <view class="picker-container">
-            <view class="picker-text">{{selectedCategoryName || '请选择分类'}}</view>
-            <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="position: absolute; right: 40rpx;"></fui-icon>
-          </view>
-        </picker>
+        <view class="picker-container">
+          <view class="picker-text">{{selectedCategoryName || '请选择分类'}}</view>
+          <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="position: absolute; right: 40rpx;"></fui-icon>
+        </view>
       </view>
       <view class="divider" wx:if="{{fromContentManage}}"></view>
 
       <!-- 今日是否需要推送复习行 -->
-      <view class="info-row">
+      <view class="info-row" bindtap="openNeedReviewPicker">
         <text class="labellast">今日是否需要推送复习</text>
-        <picker mode="selector" range="{{needReviewList}}" value="{{needReviewIndex}}" bindchange="onNeedReviewChange">
-          <view class="picker-container">
-            <view class="picker-textlast">{{needReviewText || '是'}}</view>
-            <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="transform: translateX(228rpx);"></fui-icon>
-          </view>
-        </picker>
+        <view class="picker-container">
+          <view class="picker-textlast">{{needReviewText || '是'}}</view>
+          <fui-icon name="arrowdown" size="40" color="#FAFCFB" style="transform: translateX(228rpx);"></fui-icon>
+        </view>
       </view>
       
     </view>
@@ -194,5 +186,18 @@
       </view>
     </view>
   </scroll-view>
+
+  <!-- 深色统一底部选择器（替换所有原生白色 picker） -->
+  <dark-picker
+    visible="{{darkPicker.visible}}"
+    mode="{{darkPicker.mode}}"
+    title="{{darkPicker.title}}"
+    range="{{darkPicker.range}}"
+    value="{{darkPicker.value}}"
+    dateValue="{{darkPicker.dateValue}}"
+    startDate="{{darkPicker.startDate}}"
+    bind:cancel="onDarkPickerCancel"
+    bind:confirm="onDarkPickerConfirm"
+  />
 </view>
 

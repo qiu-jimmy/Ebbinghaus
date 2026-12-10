@@ -267,6 +267,7 @@ Page({
     // 游客体验模式
     isGuestMode: false,
     darkModalVisible: false,
+    deleteContentModalVisible: false,
     // 全屏专注模式（隐藏底部 TabBar）
     isFullScreen: false,
   },
@@ -1711,47 +1712,52 @@ Page({
       wx.showToast({ title: '请先登录', icon: 'none' });
       return;
     }
+    this._pendingDeleteContent = { memoryItemId, token };
+    this.setData({ deleteContentModalVisible: true });
+  },
+  onDeleteContentModalCancel: function() {
+    this._pendingDeleteContent = null;
+    this.setData({ deleteContentModalVisible: false });
+  },
+  onDeleteContentModalConfirm: function() {
+    const pending = this._pendingDeleteContent;
+    this._pendingDeleteContent = null;
+    this.setData({ deleteContentModalVisible: false });
+    if (!pending || !pending.memoryItemId || !pending.token) {
+      return;
+    }
+    const { memoryItemId, token } = pending;
     const that = this;
-    wx.showModal({
-      title: '删除内容',
-      content: '删除后将无法恢复，确认删除该记忆内容吗？',
-      confirmColor: '#f56c6c',
-      success(res) {
-        if (!res.confirm) {
-          return;
+    wx.showLoading({ title: '删除中...', mask: true });
+    wx.request({
+      url: api.BASE_URL + `/memoryItems/deleteMemoryItem?memoryItemId=${memoryItemId}`,
+      method: 'DELETE',
+      header: {
+        'satoken': token,
+        'Content-Type': 'application/json'
+      },
+      success(resp) {
+        wx.hideLoading();
+        if (resp.statusCode === 200 && resp.data && resp.data.code === 1) {
+          wx.showToast({ title: '删除成功', icon: 'success', duration: 1200 });
+          const currentList = that.data.reviewList || [];
+          const updatedList = currentList.filter(function(item) {
+            const itemId = String(item.memoryItemId || '');
+            return itemId !== memoryItemId;
+          });
+          const clickedRecord = that.data.cardButtonClicked || {};
+          delete clickedRecord[memoryItemId];
+          that.setData({ cardButtonClicked: clickedRecord });
+          that.applyReviewListAfterRemoval(updatedList, that.data.curIndex);
+        } else {
+          const msg = (resp.data && resp.data.msg) ? resp.data.msg : '删除失败';
+          wx.showToast({ title: msg, icon: 'none' });
         }
-        wx.showLoading({ title: '删除中...', mask: true });
-        wx.request({
-          url: api.BASE_URL + `/memoryItems/deleteMemoryItem?memoryItemId=${memoryItemId}`,
-          method: 'DELETE',
-          header: {
-            'satoken': token,
-            'Content-Type': 'application/json'
-          },
-          success(resp) {
-            wx.hideLoading();
-            if (resp.statusCode === 200 && resp.data && resp.data.code === 1) {
-              wx.showToast({ title: '删除成功', icon: 'success', duration: 1200 });
-              const currentList = that.data.reviewList || [];
-              const updatedList = currentList.filter(function(item) {
-                const itemId = String(item.memoryItemId || '');
-                return itemId !== memoryItemId;
-              });
-              const clickedRecord = that.data.cardButtonClicked || {};
-              delete clickedRecord[memoryItemId];
-              that.setData({ cardButtonClicked: clickedRecord });
-              that.applyReviewListAfterRemoval(updatedList, that.data.curIndex);
-            } else {
-              const msg = (resp.data && resp.data.msg) ? resp.data.msg : '删除失败';
-              wx.showToast({ title: msg, icon: 'none' });
-            }
-          },
-          fail(err) {
-            wx.hideLoading();
-            console.error('删除记忆内容失败:', err);
-            wx.showToast({ title: '网络错误', icon: 'none' });
-          }
-        });
+      },
+      fail(err) {
+        wx.hideLoading();
+        console.error('删除记忆内容失败:', err);
+        wx.showToast({ title: '网络错误', icon: 'none' });
       }
     });
   },

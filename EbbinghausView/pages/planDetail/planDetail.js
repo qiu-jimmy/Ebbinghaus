@@ -197,17 +197,23 @@ Page({
       return;
     }
     
-    // 显示确认提示
-    wx.showModal({
-      title: '确认删除',
-      content: '确定要删除该分类吗？',
-      success: function(res) {
-        if (res.confirm) {
-          // 用户确认删除
-          that.doDeleteCategoryRequest(categoryId, token);
-        }
-      }
-    });
+    // 显示深色确认弹窗
+    this._pendingDeleteCategory = { categoryId, token };
+    this.setData({ deleteModalVisible: true });
+  },
+
+  onDeleteModalCancel: function() {
+    this._pendingDeleteCategory = null;
+    this.setData({ deleteModalVisible: false });
+  },
+
+  onDeleteModalConfirm: function() {
+    const pending = this._pendingDeleteCategory;
+    this._pendingDeleteCategory = null;
+    this.setData({ deleteModalVisible: false });
+    if (pending && pending.categoryId && pending.token) {
+      this.doDeleteCategoryRequest(pending.categoryId, pending.token);
+    }
   },
 
   /**

@@ -2,12 +2,28 @@
 // 用于管理所有API请求的基础地址
 // 只需修改此文件中的BASE_URL，即可全局切换API地址
 
-// 生产环境地址（上线时使用）
-const BASE_URL = 'https://qmemorizezm.top';
+// 生产环境地址（正式版与兜底使用）
+const PROD_BASE_URL = 'https://qmemorizezm.top';
 
+// 开发环境地址（开发时使用，上线前切换为 PROD_BASE_URL）
+const BASE_URL = 'http://localhost:8090';
 
-// 开发环境地址（开发时使用，上线前注释掉上面的BASE_URL，取消注释下面的）
-// const BASE_URL = 'http://localhost:8090';
+/**
+ * 判断地址是否为本地开发地址
+ * @param {string} url
+ * @returns {boolean}
+ */
+function isLocalUrl(url) {
+  return /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(\/|$)/i.test(String(url || '').trim());
+}
+
+/**
+ * 获取供桌面客户端配置的生产 MCP Streamable HTTP 地址
+ * @returns {string}
+ */
+function getMcpUrl() {
+  return PROD_BASE_URL + '/mcp';
+}
 
 /**
  * 检查响应是否是特定的500错误格式
@@ -158,9 +174,12 @@ function request(options) {
   return wx.request(options);
 }
 
-// 导出BASE_URL和request函数供其他文件使用
+// 导出BASE_URL、MCP地址派生与request函数供其他文件使用
 module.exports = {
+  PROD_BASE_URL: PROD_BASE_URL,
   BASE_URL: BASE_URL,
+  isLocalUrl: isLocalUrl,
+  getMcpUrl: getMcpUrl,
   request: request
 };
 

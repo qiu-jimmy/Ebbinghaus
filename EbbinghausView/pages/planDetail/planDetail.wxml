@@ -115,4 +115,15 @@
       </view>
     </view>
   </view>
+
+  <dark-modal
+    visible="{{deleteModalVisible}}"
+    title="确认删除"
+    content="确定要删除该分类吗？"
+    showCancel="{{true}}"
+    cancelText="取消"
+    confirmText="确认删除"
+    bind:cancel="onDeleteModalCancel"
+    bind:confirm="onDeleteModalConfirm"
+  />
 </view>

@@ -1,0 +1,249 @@
+<view class="mcp-page">
+  <!-- 顶部自定义导航栏 -->
+  <view class="status-bar" style="height: {{navBarHeight}}px;">
+    <view class="nav-back" catchtap="onBackTap">
+      <fui-icon name="arrowleft" size="50" color="#FAFCFB" style="transform: translateY(69rpx);"></fui-icon>
+    </view>
+    <view class="nav-title" style="transform: translateY(30rpx);">MCP 连接</view>
+  </view>
+
+  <view class="page-body">
+    <!-- 顶部 3 步分步向导 -->
+    <view class="stepper-card">
+      <view class="step-item" bindtap="onSelectStep" data-step="1">
+        <view class="step-circle {{currentStep === 1 ? 'step-circle--active' : (currentStep > 1 ? 'step-circle--done' : '')}}">
+          {{currentStep > 1 ? '✓' : '1'}}
+        </view>
+        <text class="step-label {{currentStep === 1 ? 'step-label--active' : ''}}">获取令牌</text>
+      </view>
+      <view class="step-item" bindtap="onSelectStep" data-step="2">
+        <view class="step-circle {{currentStep === 2 ? 'step-circle--active' : (currentStep > 2 ? 'step-circle--done' : '')}}">
+          {{currentStep > 2 ? '✓' : '2'}}
+        </view>
+        <text class="step-label {{currentStep === 2 ? 'step-label--active' : ''}}">AI 自动配置</text>
+      </view>
+      <view class="step-item" bindtap="onSelectStep" data-step="3">
+        <view class="step-circle {{currentStep === 3 ? 'step-circle--active' : ''}}">3</view>
+        <text class="step-label {{currentStep === 3 ? 'step-label--active' : ''}}">验证连接</text>
+      </view>
+    </view>
+
+    <!-- 第 1 步：获取连接令牌 -->
+    <view wx:if="{{currentStep === 1}}" class="section-card">
+      <view class="section-head">
+        <text class="section-title">第 1 步 · 获取连接令牌</text>
+      </view>
+
+      <view class="bullet-list">
+        <text class="bullet-item">• 连接后，客户端可查询今日复习和分类进度，也可新增或删除卡片和分类。</text>
+        <text class="bullet-item">• 重新生成会让旧令牌立即失效。</text>
+      </view>
+
+      <view wx:if="{{!isLoggedIn}}" class="info-banner">
+        当前未登录。你可以先点击上方步骤浏览配置说明，登录后即可生成个人连接令牌。
+      </view>
+
+      <!-- 已生成令牌：纯哑光直接展示 -->
+      <view wx:if="{{isLoggedIn && tokenStatus === 'active'}}" class="token-panel">
+        <view class="token-header">
+          <text class="token-label">当前连接令牌</text>
+          <text class="token-hint">请妥善保管</text>
+        </view>
+        <text class="token-value" user-select="{{true}}">{{mcpToken}}</text>
+        <view class="token-divider"></view>
+        <text class="muted-note">请只把令牌填到个人电脑客户端配置中，不要分享给他人或提交到公开仓库。</text>
+        <button class="btn btn-primary" bindtap="onCopyToken" disabled="{{issuing || revoking}}">复制令牌</button>
+      </view>
+
+      <view wx:elif="{{isLoggedIn && tokenStatus === 'loading'}}" class="info-banner">正在读取连接令牌…</view>
+      <view wx:elif="{{isLoggedIn && tokenStatus === 'legacy'}}" class="info-banner">
+        此账号有一枚仍可使用的旧令牌。旧记录只保存了摘要。如需在此页查看并复制令牌，请点击重新生成。
+      </view>
+      <view wx:elif="{{isLoggedIn && tokenStatus === 'error'}}" class="info-banner">
+        <text>暂时无法读取连接令牌。</text>
+        <button class="btn btn-secondary" bindtap="loadCredential">重试</button>
+      </view>
+      <block wx:else>
+        <button class="btn btn-primary" bindtap="onIssueTap" disabled="{{issuing || revoking}}">
+          {{issuing ? '生成中...' : (isLoggedIn ? '生成连接令牌' : '登录后生成令牌')}}
+        </button>
+      </block>
+
+      <view wx:if="{{isLoggedIn && (tokenStatus === 'active' || tokenStatus === 'legacy')}}" class="btn-row">
+        <button class="btn btn-secondary" bindtap="onRegenerateTap" disabled="{{issuing || revoking}}">
+          {{issuing ? '处理中...' : '重新生成'}}
+        </button>
+        <button class="btn btn-danger-matte" bindtap="onRevokeTap" disabled="{{issuing || revoking}}">
+          {{revoking ? '撤销中...' : '撤销令牌'}}
+        </button>
+      </view>
+    </view>
+
+    <!-- 第 2 步：发给 AI 自动配置 + 折叠手动配置 -->
+    <block wx:if="{{currentStep === 2}}">
+      <view class="section-card">
+        <view class="section-head">
+          <text class="section-title">第 2 步 · 发给 AI 自动配置</text>
+        </view>
+
+        <text class="muted-note">支持 Codex、Cursor 和 Antigravity。复制下方提示词发给你的电脑 AI，让它自动完成配置。</text>
+
+        <view class="prompt-preview">
+          <text class="prompt-preview-line">请帮我在当前电脑上配置「艾宾浩斯记忆助手」的 MCP 服务：</text>
+          <text class="prompt-preview-line">• 地址：{{mcpUrl}}</text>
+          <text class="prompt-preview-line">• 令牌：{{tokenStatus === 'active' ? (tokenPreview + '（复制时自动填入完整令牌）') : '请返回第 1 步查看令牌状态'}}</text>
+          <text class="prompt-preview-line">• 自动识别 Codex / Cursor / Antigravity 写入本机配置…</text>
+        </view>
+
+        <button class="btn btn-primary" bindtap="onCopySetupPrompt">复制配置提示词</button>
+
+        <text class="muted-note">提示词包含你的个人令牌，请仅粘贴给本机 AI 客户端。AI 改完配置后，请重启客户端并打开新对话。</text>
+      </view>
+
+      <!-- 手动配置折叠抽屉（默认收起） -->
+      <view class="collapse-card">
+        <view class="collapse-head" bindtap="onToggleManual">
+          <text class="collapse-title">手动配置与模板</text>
+          <view class="collapse-toggle">
+            <text>{{manualOpen ? '收起' : '展开'}}</text>
+            <view class="arrow-down {{manualOpen ? 'arrow-down--open' : ''}}"></view>
+          </view>
+        </view>
+
+        <view wx:if="{{manualOpen}}" class="collapse-body">
+          <view class="sub-box">
+            <text class="sub-label">MCP 服务器地址</text>
+            <view class="url-row">
+              <text class="url-text" user-select="{{true}}">{{mcpUrl}}</text>
+              <button class="btn-sm btn-secondary" bindtap="onCopyServerUrl">复制</button>
+            </view>
+          </view>
+
+          <view class="seg-3">
+            <view class="seg-btn {{manualTab === 'codex' ? 'seg-btn--active' : ''}}" bindtap="onSelectManualTab" data-tab="codex">Codex</view>
+            <view class="seg-btn {{manualTab === 'cursor' ? 'seg-btn--active' : ''}}" bindtap="onSelectManualTab" data-tab="cursor">Cursor</view>
+            <view class="seg-btn {{manualTab === 'antigravity' ? 'seg-btn--active' : ''}}" bindtap="onSelectManualTab" data-tab="antigravity">Antigravity</view>
+          </view>
+
+          <!-- Codex 手动配置 -->
+          <block wx:if="{{manualTab === 'codex'}}">
+            <view class="os-row">
+              <text class="sub-label">电脑系统</text>
+              <view class="os-tabs">
+                <view class="os-btn {{codexOs === 'windows' ? 'os-btn--active' : ''}}" bindtap="onSelectCodexOs" data-os="windows">Windows</view>
+                <view class="os-btn {{codexOs === 'macos' ? 'os-btn--active' : ''}}" bindtap="onSelectCodexOs" data-os="macos">macOS</view>
+              </view>
+            </view>
+            <text class="manual-text">1. 设置系统环境变量 EBH_MCP_TOKEN：</text>
+            <view class="code-box">
+              <text class="code-text" user-select="{{true}}">{{codexEnvCmd}}</text>
+            </view>
+            <button class="btn btn-secondary" bindtap="onCopyCodexEnv">复制环境变量命令</button>
+
+            <text class="manual-text">2. 打开 {{codexOs === 'windows' ? '%USERPROFILE%\\.codex\\config.toml' : '~/.codex/config.toml'}}（不存在则新建），加入：</text>
+            <view class="code-box">
+              <text class="code-text" user-select="{{true}}">{{codexToml}}</text>
+            </view>
+            <button class="btn btn-secondary" bindtap="onCopyConfigTemplate">复制 Codex 配置模板</button>
+            <text class="muted-note">3. 保存后完全重启 Codex 并打开新对话。</text>
+          </block>
+
+          <!-- Cursor 手动配置 -->
+          <block wx:if="{{manualTab === 'cursor'}}">
+            <text class="manual-text">打开 ~/.cursor/mcp.json（Windows 为 %USERPROFILE%\.cursor\mcp.json）。若已有其他服务，仅将 ebbinghaus 项合并到 mcpServers 中，并将令牌填在个人电脑配置里：</text>
+            <view class="code-box">
+              <text class="code-text" user-select="{{true}}">{{cursorJson}}</text>
+            </view>
+            <button class="btn btn-secondary" bindtap="onCopyConfigTemplate">复制 Cursor 配置模板</button>
+            <text class="muted-note">保存后重启 Cursor 或刷新 MCP 服务，并打开新对话。</text>
+          </block>
+
+          <!-- Antigravity 手动配置 -->
+          <block wx:if="{{manualTab === 'antigravity'}}">
+            <text class="manual-text">打开 ~/.gemini/config/mcp_config.json（Windows 为 %USERPROFILE%\.gemini\config\mcp_config.json），将 ebbinghaus 项合并到 mcpServers 中：</text>
+            <view class="code-box">
+              <text class="code-text" user-select="{{true}}">{{antigravityJson}}</text>
+            </view>
+            <button class="btn btn-secondary" bindtap="onCopyConfigTemplate">复制 Antigravity 配置模板</button>
+            <text class="muted-note">保存后可在 Antigravity 右上角「... → MCP Servers」查看连接状态。</text>
+          </block>
+        </view>
+      </view>
+    </block>
+
+    <!-- 第 3 步：重启后验证并试用 + 常见问题 -->
+    <block wx:if="{{currentStep === 3}}">
+      <view class="section-card">
+        <view class="section-head">
+          <text class="section-title">第 3 步 · 重启后验证并试用</text>
+        </view>
+
+        <view class="sub-box">
+          <text class="sub-tag">指令 1 · 验证连接（只查询，不修改数据）</text>
+          <text class="instruction-text" user-select="{{true}}">{{testReviewPrompt}}</text>
+          <button class="btn btn-secondary" bindtap="onCopyTestReview">复制测试指令</button>
+        </view>
+
+        <view class="sub-box">
+          <text class="sub-tag">指令 2 · 试用文件整理导入</text>
+          <text class="instruction-text" user-select="{{true}}">{{testImportPrompt}}</text>
+          <button class="btn btn-secondary" bindtap="onCopyTestImport">复制导入指令</button>
+        </view>
+
+        <view class="bullet-list">
+          <text class="bullet-item">• AI 调用艾宾浩斯工具并返回任务列表，即使列表为空，也说明连接成功。</text>
+          <text class="bullet-item">• 点击「复制测试指令」按钮本身不代表客户端已连接。</text>
+          <text class="bullet-item">• 生成导入预览后，用同一账号回到小程序「批量上传 → 打开 MCP 预览」，核对后再保存。</text>
+        </view>
+      </view>
+
+      <!-- 常见问题折叠抽屉（默认收起） -->
+      <view class="collapse-card">
+        <view class="collapse-head" bindtap="onToggleFaq">
+          <text class="collapse-title">常见问题</text>
+          <view class="collapse-toggle">
+            <text>{{faqOpen ? '收起' : '展开'}}</text>
+            <view class="arrow-down {{faqOpen ? 'arrow-down--open' : ''}}"></view>
+          </view>
+        </view>
+
+        <view wx:if="{{faqOpen}}" class="collapse-body">
+          <view class="faq-item">
+            <text class="faq-q">找不到配置文件怎么办？</text>
+            <text class="faq-a">在用户目录下新建对应文件（Codex 为 .codex/config.toml，Cursor 为 .cursor/mcp.json，Antigravity 为 .gemini/config/mcp_config.json），或直接把第 2 步提示词发给 AI 让它自动创建。</text>
+          </view>
+          <view class="faq-item">
+            <text class="faq-q">调用时返回 401 未授权？</text>
+            <text class="faq-a">请核对令牌是否复制完整、JSON 配置中是否保留了 "Bearer " 前缀、以及修改环境变量或配置文件后是否已完全重启客户端。</text>
+          </view>
+          <view class="faq-item">
+            <text class="faq-q">重新生成令牌后要改哪里？</text>
+            <text class="faq-a">Codex 需更新系统环境变量 EBH_MCP_TOKEN 并重启；Cursor 与 Antigravity 需更新对应 JSON 里的 headers.Authorization 并重启（也可以直接复制第 2 步的新提示词发给 AI 更新）。</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 底部步进操作栏 -->
+    <view class="step-footer">
+      <button wx:if="{{currentStep > 1}}" class="btn btn-secondary" bindtap="onPrevStep">上一步</button>
+      <button wx:if="{{currentStep < 3}}" class="btn btn-primary" bindtap="onNextStep">
+        {{currentStep === 1 ? '下一步：AI 自动配置' : '下一步：验证连接'}}
+      </button>
+      <button wx:else class="btn btn-primary" bindtap="onGoBatchUpload">去批量上传打开预览</button>
+    </view>
+  </view>
+
+  <dark-modal
+    visible="{{!!batchDialog}}"
+    title="{{batchDialog.title}}"
+    content="{{batchDialog.content}}"
+    showCancel="{{batchDialog.showCancel}}"
+    cancelText="{{batchDialog.cancelText}}"
+    confirmText="{{batchDialog.confirmText}}"
+    destructive="{{batchDialog.destructive}}"
+    flat="{{true}}"
+    bind:cancel="cancelDialog"
+    bind:confirm="confirmDialog"
+  />
+</view>

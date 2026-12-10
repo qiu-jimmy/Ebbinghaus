@@ -171,3 +171,14 @@
   </view>
 </view>
 
+<dark-modal
+  visible="{{darkModal.visible}}"
+  title="{{darkModal.title}}"
+  content="{{darkModal.content}}"
+  showCancel="{{true}}"
+  cancelText="取消"
+  confirmText="{{darkModal.confirmText}}"
+  bind:cancel="onDarkModalCancel"
+  bind:confirm="onDarkModalConfirm"
+/>
+

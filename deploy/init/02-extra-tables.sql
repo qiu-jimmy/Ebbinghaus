@@ -47,3 +47,11 @@ CREATE TABLE IF NOT EXISTS reminder_settings (
     KEY idx_reminder_settings_user_id (user_id),
     CONSTRAINT reminder_settings_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS mcp_credentials (
+    user_id BIGINT NOT NULL,
+    token_digest BINARY(32) NOT NULL,
+    token_encrypted VARBINARY(128) NULL,
+    PRIMARY KEY (user_id),
+    CONSTRAINT mcp_credentials_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

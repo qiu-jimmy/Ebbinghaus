@@ -6,8 +6,8 @@
 </view>
 <view class="tutorial-container" style="margin-top: {{navBarHeight}}px;">
   <view class="hero-card">
-    <view class="hero-title">批量上传教程（强烈建议看视频）</view>
-    <text class="hero-desc">按照以下步骤准备好 Word 文件，确保批量上传顺利完成。</text>
+    <view class="hero-title">批量上传教程</view>
+    <text class="hero-desc">按以下步骤准备文件，再上传预览。</text>
   </view>
 
   <view class="step-card" wx:for="{{steps}}" wx:key="index">
@@ -17,16 +17,6 @@
       <text class="step-desc">{{item.desc}}</text>
     </view>
   </view>
-  <view class="container">
- <video
-   id="myVideo"
-   src="https://recall-qzm.oss-cn-beijing.aliyuncs.com/BatchUploadVideo/studio_video_1764039284132.mp4"
-   controls
-   loop
-   style="width: 100%;"
->
- </video>
-</view>
   <view class="tip-card">
     <view class="tip-title">规则 & 常见问题</view>
     <view class="tip-item">

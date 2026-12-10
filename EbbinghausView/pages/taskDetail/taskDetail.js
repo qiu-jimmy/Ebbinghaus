@@ -235,49 +235,54 @@ Page({
       return;
     }
 
-    wx.showModal({
-      title: '确认删除',
-      content: '删除后不可恢复，确定删除该内容吗？',
-      confirmColor: '#f56c6c',
-      success: (res) => {
-        if (!res.confirm) return;
+    this._pendingDeleteItemId = memoryItemId;
+    this.setData({ deleteModalVisible: true });
+  },
 
-        // 读取登录token
-        const userInfo = wx.getStorageSync('userInfo');
-        const token = userInfo ? userInfo.token : null;
-        if (!token) {
-          wx.showToast({ title: '请先登录', icon: 'none' });
-          return;
+  onDeleteModalCancel() {
+    this._pendingDeleteItemId = null;
+    this.setData({ deleteModalVisible: false });
+  },
+
+  onDeleteModalConfirm() {
+    const memoryItemId = this._pendingDeleteItemId;
+    this._pendingDeleteItemId = null;
+    this.setData({ deleteModalVisible: false });
+    if (!memoryItemId) return;
+
+    const userInfo = wx.getStorageSync('userInfo');
+    const token = userInfo ? userInfo.token : null;
+    if (!token) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+
+    wx.showLoading({ title: '删除中...', mask: true });
+
+    const url = api.BASE_URL + `/memoryItems/deleteMemoryItem?memoryItemId=${memoryItemId}`;
+    wx.request({
+      url: url,
+      method: 'DELETE',
+      header: {
+        'Content-Type': 'application/json',
+        'satoken': token
+      },
+      success: (resp) => {
+        wx.hideLoading();
+        if (resp.statusCode === 200 && resp.data && resp.data.code === 1) {
+          wx.showToast({ title: '删除成功', icon: 'success', duration: 1200 });
+          setTimeout(() => {
+            wx.navigateBack();
+          }, 1200);
+        } else {
+          const msg = (resp.data && resp.data.msg) ? resp.data.msg : '删除失败';
+          wx.showToast({ title: msg, icon: 'none' });
         }
-
-        wx.showLoading({ title: '删除中...', mask: true });
-
-        const url = api.BASE_URL + `/memoryItems/deleteMemoryItem?memoryItemId=${memoryItemId}`;
-        wx.request({
-          url: url,
-          method: 'DELETE',
-          header: {
-            'Content-Type': 'application/json',
-            'satoken': token
-          },
-          success: (resp) => {
-            wx.hideLoading();
-            if (resp.statusCode === 200 && resp.data && resp.data.code === 1) {
-              wx.showToast({ title: '删除成功', icon: 'success', duration: 1200 });
-              setTimeout(() => {
-                wx.navigateBack();
-              }, 1200);
-            } else {
-              const msg = (resp.data && resp.data.msg) ? resp.data.msg : '删除失败';
-              wx.showToast({ title: msg, icon: 'none' });
-            }
-          },
-          fail: (err) => {
-            wx.hideLoading();
-            console.error('删除请求失败:', err);
-            wx.showToast({ title: '网络错误', icon: 'none' });
-          }
-        });
+      },
+      fail: (err) => {
+        wx.hideLoading();
+        console.error('删除请求失败:', err);
+        wx.showToast({ title: '网络错误', icon: 'none' });
       }
     });
   },

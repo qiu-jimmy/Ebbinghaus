@@ -75,6 +75,13 @@
       </view>
     </view>
 
+    <view class="card-menu-item" bindtap="navigateToMcpConnect">
+      <text class="card-menu-label">MCP 连接</text>
+      <view class="chevron-wrap">
+        <view class="chevron-icon"></view>
+      </view>
+    </view>
+
     <view class="card-menu-item card-menu-item-last" bindtap="navigateToTutorial">
       <text class="card-menu-label">使用教程</text>
       <view class="chevron-wrap">

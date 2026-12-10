@@ -78,5 +78,16 @@
   <view class="save-tip">
     <text class="tip-text">模式切换后将立即生效，并应用于所有记忆任务</text>
   </view>
+
+  <dark-modal
+    visible="{{switchModalVisible}}"
+    title="切换复习模式"
+    content="{{switchModalContent}}"
+    showCancel="{{true}}"
+    cancelText="取消"
+    confirmText="确定"
+    bind:cancel="onSwitchModalCancel"
+    bind:confirm="onSwitchModalConfirm"
+  />
 </view>
 

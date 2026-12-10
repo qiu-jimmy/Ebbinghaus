@@ -1,7 +1,8 @@
 {
   "navigationStyle": "custom",
   "usingComponents": {
-    "fui-icon": "/components/firstui/fui-icon/fui-icon"
+    "fui-icon": "/components/firstui/fui-icon/fui-icon",
+    "dark-modal": "/components/dark-modal/dark-modal"
   }
 }
 

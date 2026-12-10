@@ -23,6 +23,7 @@ public interface MemoryCategoryService {
     List<MemoryCategoryVO> searchCategory(String keyword);
 
     void addCategory(CategoryDTO categoryDTO);
+    Long addCategory(Long userId, CategoryDTO categoryDTO);
 
     List<MemoryCategoriesItems> deleteCategory(Long deleteCategoryID);
 

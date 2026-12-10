@@ -1,0 +1,11 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "MCP 连接",
+  "navigationBarBackgroundColor": "#18191B",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#18191B",
+  "usingComponents": {
+    "fui-icon": "/components/firstui/fui-icon/fui-icon",
+    "dark-modal": "/components/dark-modal/dark-modal"
+  }
+}

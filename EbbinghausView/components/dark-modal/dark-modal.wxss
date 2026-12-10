@@ -80,3 +80,21 @@
   background: #1E967D;
   color: #FFFFFF;
 }
+
+.dm-mask--flat {
+  backdrop-filter: none;
+}
+
+.dm-mask--flat .dm-btn {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.dm-mask--flat .dm-btn-confirm {
+  color: #46cfaf;
+}
+
+.dm-mask--destructive .dm-btn-confirm {
+  color: #dba198;
+}

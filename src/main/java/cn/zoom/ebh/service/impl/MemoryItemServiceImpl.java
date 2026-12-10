@@ -160,7 +160,12 @@ public class MemoryItemServiceImpl implements MemoryItemService {
      */
     @Transactional
     public void AddMemoryItems(MemoryItemDTO memoryItemDTO) {
-        Long userId = getUserIdBySaToken();
+        addMemoryItem(getUserIdBySaToken(), memoryItemDTO, LocalDate.now());
+    }
+
+    @Override
+    @Transactional
+    public Long addMemoryItem(Long userId, MemoryItemDTO memoryItemDTO, LocalDate today) {
         // 插入记忆内容memory_items表
         MemoryItem memoryItem = new MemoryItem();
         memoryItem.setUserId(userId);
@@ -169,7 +174,7 @@ public class MemoryItemServiceImpl implements MemoryItemService {
         memoryItem.setHint(memoryItemDTO.getHint());
         memoryItem.setTitle(memoryItemDTO.getTitle());
         memoryItem.setCreatedAt(memoryItemDTO.getCreatedAt());
-        memoryItem.setUpdatedAt(LocalDate.now());
+        memoryItem.setUpdatedAt(today);
         memoryItem.setStatus(1); // 1为启用，0为禁用
 //        long timeId = getCurrentTimeStamp();
 //        memoryItem.setId(timeId);
@@ -192,15 +197,15 @@ public class MemoryItemServiceImpl implements MemoryItemService {
         ebbinghausPlan.setFirstReviewDate(memoryItemDTO.getCreatedAt());
         ebbinghausPlan.setCreatedAt(LocalDateTime.now());
         ebbinghausPlan.setUpdatedAt(LocalDateTime.now());
-        if(memoryItemDTO.getCreatedAt().isAfter(LocalDate.now())){
+        if(memoryItemDTO.getCreatedAt().isAfter(today)){
             ebbinghausPlan.setFirstReviewDate(memoryItemDTO.getCreatedAt());
             ebbinghausPlan.setCurrentStage(0);
         }else {
-            ebbinghausPlan.setFirstReviewDate(LocalDate.now());
+            ebbinghausPlan.setFirstReviewDate(today);
             ebbinghausPlan.setCurrentStage(1);
         }
         // 判断今天需不需要复习
-        if (memoryItemDTO.getNeedReview() == true && memoryItemDTO.getCreatedAt().equals(LocalDate.now())){
+        if (Boolean.TRUE.equals(memoryItemDTO.getNeedReview()) && memoryItemDTO.getCreatedAt().equals(today)) {
             ebbinghausPlan.setCurrentStage(0);
             DailyReviewPlan dailyReviewPlan = new DailyReviewPlan();
             dailyReviewPlan.setUserId(userId);
@@ -209,7 +214,7 @@ public class MemoryItemServiceImpl implements MemoryItemService {
             dailyReviewPlan.setReviewStage(1);
             dailyReviewPlan.setCreatedAt(LocalDateTime.now());
             dailyReviewPlan.setUpdatedAt(LocalDateTime.now());
-            dailyReviewPlan.setReviewDate(LocalDate.now());
+            dailyReviewPlan.setReviewDate(today);
             dailyReviewPlan.setIsCompleted(false);
             dailyReviewPlanMapper.insert(dailyReviewPlan);
             // 更新redis
@@ -232,6 +237,7 @@ public class MemoryItemServiceImpl implements MemoryItemService {
             cached.setPlanedNums(cached.getPlanedNums() + 1);
             redisTemplate.opsForValue().set(key, cached, 5, TimeUnit.MINUTES);
         }
+        return timeId;
     }
 
     /**

@@ -2,15 +2,42 @@
 /* 复用 addMemory 页面样式，保持一致体验 */
 @import "../addMemory/addMemory.wxss";
 
+.preview-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  box-sizing: border-box;
+  background: #18191b;
+  overflow: hidden;
+}
+
+.preview-scroll {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+}
+
+.preview-validation-target {
+  box-shadow: inset 0 0 0 2rpx #37d4b6;
+  border-radius: 12rpx;
+}
+
+.preview-validation-hint {
+  display: block;
+  color: #6de3ca;
+  margin: 8rpx 0;
+  font-size: 24rpx;
+}
+
 /* ========== 底部切换按钮区域 ========== */
 
 .bottom-nav-section {
-  position: fixed;
-  bottom: 0;
-  left: 0;
+  flex-shrink: 0;
   width: 100%;
   background: #1F2022;
   padding: 24rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
   z-index: 100;
   display: flex;
@@ -72,37 +99,245 @@
   color: #D7D8DA;
 }
 
-/* 调整内容容器，为底部操作区域和导航栏留出空间 */
-.content-container {
-  padding-bottom: 280rpx !important;
-}
-
-/* ========== 确定上传按钮 ========== */
+/* ========== 上传按钮 ========== */
 .upload-btn {
   width: 100%;
-  height: 80rpx;
+  height: 84rpx;
   background: #1E967D;
   border-radius: 16rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 24rpx;
+  margin-top: 20rpx;
   transition: all 0.3s ease;
 }
 
-.upload-btn:active {
-  background: #228A71;
-  opacity: 0.9;
-  transform: scale(0.98);
+.upload-btn--disabled {
+  background: #2C2E31;
+  border: 1rpx solid #3D4045;
 }
 
 .upload-btn-text {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 600;
-  font-size: 32rpx;
+  font-size: 30rpx;
   line-height: 38rpx;
   color: #FFFFFF;
+}
+
+.preview-add-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32rpx;
+}
+
+.preview-text-action {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0 12rpx;
+  line-height: 84rpx;
+  border-radius: 0;
+  background: transparent;
+  color: #d8dce2;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.preview-text-action::after {
+  border: none;
+}
+
+.preview-text-action.button-hover {
+  background: transparent;
+  opacity: .7;
+}
+
+.preview-text-action--image {
+  color: #46cfaf;
+}
+
+.preview-text-action--discard {
+  margin: 8rpx auto 0;
+  color: #d39a92;
+  font-size: 26rpx;
+  font-weight: 400;
+}
+
+/* ========== 部分解析失败文件提示条 ========== */
+.failed-banner {
+  width: 730rpx;
+  background: rgba(224, 83, 60, 0.14);
+  border: 1rpx solid rgba(224, 83, 60, 0.45);
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 24rpx;
+  box-sizing: border-box;
+}
+
+.failed-banner__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.failed-banner__title {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #FFB4A6;
+  flex: 1;
+}
+
+.failed-banner__toggle {
+  font-size: 24rpx;
+  color: #FFD166;
+  flex-shrink: 0;
+}
+
+.failed-banner__list {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.failed-banner__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.failed-banner__file {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.failed-banner__reason {
+  font-size: 22rpx;
+  color: #D7B8B2;
+}
+
+/* ========== 信息卡片头部与本地图片状态卡片 ========== */
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.card-header-row .card-label {
+  margin-bottom: 0;
+}
+
+.source-file-tag {
+  font-size: 22rpx;
+  color: #8F949A;
+  max-width: 420rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.module-image-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12rpx;
+  padding-top: 52rpx;
+  box-sizing: border-box;
+}
+
+.module-image {
+  width: 100% !important;
+  min-height: 120rpx;
+  border-radius: 12rpx;
+  display: block;
+  background-color: #141517;
+}
+
+.loading-image-card {
+  width: 100%;
+  min-height: 160rpx;
+  background: #171A1C;
+  border: 1rpx dashed rgba(30, 150, 125, 0.45);
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx;
+  box-sizing: border-box;
+}
+
+.loading-image-card__text {
+  font-size: 25rpx;
+  color: #8CDAC6;
+}
+
+.local-preview-badge {
+  align-self: flex-start;
+  font-size: 20rpx;
+  color: #6AD2B8;
+  background: rgba(30, 150, 125, 0.16);
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+}
+
+.expired-image-card {
+  width: 100%;
+  background: #231D1D;
+  border: 1rpx dashed rgba(255, 138, 117, 0.6);
+  border-radius: 14rpx;
+  padding: 28rpx 24rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12rpx;
+}
+
+.expired-image-card__title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #FF9B8A;
+}
+
+.expired-image-card__desc {
+  font-size: 23rpx;
+  color: #B9B2B1;
+  line-height: 1.5;
+}
+
+.expired-image-card__actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 12rpx;
+}
+
+.expired-btn {
+  padding: 12rpx 28rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.expired-btn--reselect {
+  background: #1E967D;
+  color: #FFFFFF;
+}
+
+.expired-btn--delete {
+  background: rgba(224, 83, 60, 0.2);
+  color: #FF8A75;
+  border: 1rpx solid rgba(224, 83, 60, 0.45);
 }
 
 /* ========== 分类选择弹出框（复用内容管理页面样式） ========== */

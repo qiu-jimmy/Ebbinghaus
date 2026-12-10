@@ -57,31 +57,29 @@ Page({
     }
 
     const modeText = mode === 'single' ? '单次记忆' : '轮询记忆';
-    
-    wx.showModal({
-      title: '切换复习模式',
-      content: `确定要切换到"${modeText}"模式吗？`,
-      confirmText: '确定',
-      confirmColor: '#1E967D',
-      success: function(res) {
-        if (res.confirm) {
-          // 保存到本地存储
-          wx.setStorageSync('reviewMode', mode);
-          
-          that.setData({
-            currentMode: mode
-          });
-          
-          wx.showToast({
-            title: '模式已切换',
-            icon: 'success',
-            duration: 1500
-          });
+    this._pendingSwitchMode = mode;
+    this.setData({
+      switchModalVisible: true,
+      switchModalContent: `确定要切换到「${modeText}」模式吗？`
+    });
+  },
 
-          // 可以在这里添加向后端同步模式设置的逻辑
-          // that.syncModeToServer(mode);
-        }
-      }
+  onSwitchModalCancel: function() {
+    this._pendingSwitchMode = null;
+    this.setData({ switchModalVisible: false });
+  },
+
+  onSwitchModalConfirm: function() {
+    const mode = this._pendingSwitchMode;
+    this._pendingSwitchMode = null;
+    this.setData({ switchModalVisible: false });
+    if (!mode) return;
+    wx.setStorageSync('reviewMode', mode);
+    this.setData({ currentMode: mode });
+    wx.showToast({
+      title: '模式已切换',
+      icon: 'success',
+      duration: 1500
     });
   },
 

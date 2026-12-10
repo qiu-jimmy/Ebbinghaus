@@ -7,6 +7,7 @@ import cn.zoom.ebh.vo.MemoryItemsListVO;
 
 import java.util.HashMap;
 import java.util.List;
+import java.time.LocalDate;
 
 /**
  * 记忆内容服务接口
@@ -17,6 +18,7 @@ public interface MemoryItemService {
      * @param memoryItem
      */
     void AddMemoryItems(MemoryItemDTO memoryItem);
+    Long addMemoryItem(Long userId, MemoryItemDTO memoryItem, LocalDate today);
 
     /**
      * 获取记忆内容列表

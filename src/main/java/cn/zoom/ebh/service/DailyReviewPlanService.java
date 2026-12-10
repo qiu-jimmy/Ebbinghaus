@@ -1,6 +1,6 @@
 package cn.zoom.ebh.service;
 
-import cn.zoom.ebh.entity.DailyReviewPlan;
+import java.time.LocalDate;
 
 /**
  * 每日预复习计划表 Service 接口
@@ -8,6 +8,7 @@ import cn.zoom.ebh.entity.DailyReviewPlan;
 public interface DailyReviewPlanService {
 
     void generateDailyReviewPlan();
+    void generateDailyReviewPlan(Long userId, LocalDate today);
 }
 
 

@@ -34,6 +34,13 @@ Page({
 		selectedCurveDetail: null,
 		// 添加内容弹窗
 		showAddContentPopup: false,
+		// 暗黑确认弹窗
+		darkModal: {
+			visible: false,
+			title: '',
+			content: '',
+			confirmText: '确认'
+		},
 		// 搜索
 		searchQuery: '',
 		// 用户选中与 UI 状态缓存（用于页面返回时恢复选中状态）
@@ -296,85 +303,86 @@ Page({
 		}
 		
 		// 确认停止记忆
-		wx.showModal({
-			title: '确认停止记忆',
-			content: '确定要停止选中内容的记忆规划吗？',
-			confirmColor: '#228A71',
+		this._pendingModalAction = { type: 'stop', selectionMap };
+		this.setData({
+			darkModal: {
+				visible: true,
+				title: '确认停止记忆',
+				content: '确定要停止选中内容的记忆规划吗？',
+				confirmText: '确认停止'
+			}
+		});
+	},
+
+	executeStopMemory(selectionMap) {
+		const token = this.getUserToken({ redirectOnEmpty: true, toastOnEmpty: true });
+		if (!token) {
+			return;
+		}
+		
+		// 将 selectionMap 转换为后端需要的格式（保持字符串形式以避免精度丢失）
+		const categoryIdAndMemoryItemIds = {};
+		Object.keys(selectionMap).forEach(catId => {
+			const memoryItemIds = selectionMap[catId].filter(id => id !== null && id !== undefined && id !== '');
+			if (memoryItemIds.length > 0) {
+				categoryIdAndMemoryItemIds[String(catId)] = memoryItemIds.map(id => String(id));
+			}
+		});
+		
+		wx.showLoading({
+			title: '停止中...',
+			mask: true
+		});
+		
+		wx.request({
+			url: `${api.BASE_URL}/memoryItems/batchStopMemoryItemsButton`,
+			method: 'POST',
+			header: {
+				'Content-Type': 'application/json',
+				'satoken': token
+			},
+			data: {
+				categoryIdAndMemoryItemIds: categoryIdAndMemoryItemIds
+			},
 			success: (res) => {
-				if (!res.confirm) {
-					return;
-				}
-				
-				const token = this.getUserToken({ redirectOnEmpty: true, toastOnEmpty: true });
-				if (!token) {
-					return;
-				}
-				
-				// 将 selectionMap 转换为后端需要的格式（保持字符串形式以避免精度丢失）
-				const categoryIdAndMemoryItemIds = {};
-				Object.keys(selectionMap).forEach(catId => {
-					const memoryItemIds = selectionMap[catId].filter(id => id !== null && id !== undefined && id !== '');
-					if (memoryItemIds.length > 0) {
-						categoryIdAndMemoryItemIds[String(catId)] = memoryItemIds.map(id => String(id));
+				const body = typeof res.data === 'string' ? (() => {
+					try {
+						return JSON.parse(res.data);
+					} catch (e) {
+						return {};
 					}
-				});
+				})() : (res.data || {});
 				
-				wx.showLoading({
-					title: '停止中...',
-					mask: true
-				});
-				
-				wx.request({
-					url: `${api.BASE_URL}/memoryItems/batchStopMemoryItemsButton`,
-					method: 'POST',
-					header: {
-						'Content-Type': 'application/json',
-						'satoken': token
-					},
-					data: {
-						categoryIdAndMemoryItemIds: categoryIdAndMemoryItemIds
-					},
-					success: (res) => {
-						const body = typeof res.data === 'string' ? (() => {
-							try {
-								return JSON.parse(res.data);
-							} catch (e) {
-								return {};
-							}
-						})() : (res.data || {});
-						
-						if (res.statusCode === 200 && body.code === 1) {
-							wx.showToast({
-								title: '停止成功',
-								icon: 'success',
-								duration: 2000
-							});
+				if (res.statusCode === 200 && body.code === 1) {
+					wx.showToast({
+						title: '停止成功',
+						icon: 'success',
+						duration: 2000
+					});
 
-							// 停止记忆成功后，智能更新reviewQueue缓存，从中移除停止记忆的内容
-							this.updateReviewQueueAfterStopMemory(categoryIdAndMemoryItemIds);
+					// 停止记忆成功后，智能更新reviewQueue缓存，从中移除停止记忆的内容
+					this.updateReviewQueueAfterStopMemory(categoryIdAndMemoryItemIds);
 
-							// 重新拉取内容管理数据，刷新未选/已选状态
-							this.fetchContentManageData();
-						} else {
-							const msg = body.msg || body.message || '停止失败';
-							wx.showToast({
-								title: msg,
-								icon: 'none',
-								duration: 2000
-							});
-						}
-					},
-					fail: () => {
-						wx.showToast({
-							title: '网络请求失败',
-							icon: 'none',
-							duration: 2000
-						});
-					},
-					complete: () => {
-						wx.hideLoading();
-					}
+					// 重新拉取内容管理数据，刷新未选/已选状态
+					this.fetchContentManageData();
+				} else {
+					const msg = body.msg || body.message || '停止失败';
+					wx.showToast({
+						title: msg,
+						icon: 'none',
+						duration: 2000
+					});
+				}
+			},
+			fail: () => {
+				wx.showToast({
+					title: '网络请求失败',
+					icon: 'none',
+					duration: 2000
 				});
+			},
+			complete: () => {
+				wx.hideLoading();
 			}
 		});
 	},
@@ -405,90 +413,110 @@ Page({
 		}
 		
 		// 确认删除
-		wx.showModal({
-			title: '确认删除',
-			content: '删除后不可恢复，确定删除选中的内容吗？',
-			confirmColor: '#ce3e12',
+		this._pendingModalAction = { type: 'delete', selectionMap, activeTab };
+		this.setData({
+			darkModal: {
+				visible: true,
+				title: '确认删除',
+				content: '删除后不可恢复，确定删除选中的内容吗？',
+				confirmText: '确认删除'
+			}
+		});
+	},
+
+	onDarkModalCancel() {
+		this._pendingModalAction = null;
+		this.setData({ 'darkModal.visible': false });
+	},
+
+	onDarkModalConfirm() {
+		const pending = this._pendingModalAction;
+		this._pendingModalAction = null;
+		this.setData({ 'darkModal.visible': false });
+		if (!pending) {
+			return;
+		}
+		if (pending.type === 'stop') {
+			this.executeStopMemory(pending.selectionMap);
+		} else if (pending.type === 'delete') {
+			this.executeDeleteReview(pending.selectionMap, pending.activeTab);
+		}
+	},
+
+	executeDeleteReview(selectionMap, activeTab) {
+		const token = this.getUserToken({ redirectOnEmpty: true, toastOnEmpty: true });
+		if (!token) {
+			return;
+		}
+		
+		// 将 selectionMap 转换为后端需要的格式（保持字符串形式以避免精度丢失）
+		const categoryIdAndMemoryItemIds = {};
+		Object.keys(selectionMap).forEach(catId => {
+			const memoryItemIds = selectionMap[catId].filter(id => id !== null && id !== undefined && id !== '');
+			if (memoryItemIds.length > 0) {
+				categoryIdAndMemoryItemIds[String(catId)] = memoryItemIds.map(id => String(id));
+			}
+		});
+		
+		// 根据当前标签页确定 hasReviewPlan
+		// 如果在"未选"标签页点击则传 false，如果在"已选"标签页点击则传 true
+		const hasReviewPlan = activeTab === 'selected';
+		
+		wx.showLoading({
+			title: '删除中...',
+			mask: true
+		});
+		
+		wx.request({
+			url: `${api.BASE_URL}/memoryItems/deleteMemoryItemsButton`,
+			method: 'DELETE',
+			header: {
+				'Content-Type': 'application/json',
+				'satoken': token
+			},
+			data: {
+				categoryIdAndMemoryItemIds: categoryIdAndMemoryItemIds,
+				hasReviewPlan: hasReviewPlan
+			},
 			success: (res) => {
-				if (!res.confirm) {
-					return;
-				}
-				
-				const token = this.getUserToken({ redirectOnEmpty: true, toastOnEmpty: true });
-				if (!token) {
-					return;
-				}
-				
-				// 将 selectionMap 转换为后端需要的格式（保持字符串形式以避免精度丢失）
-				const categoryIdAndMemoryItemIds = {};
-				Object.keys(selectionMap).forEach(catId => {
-					const memoryItemIds = selectionMap[catId].filter(id => id !== null && id !== undefined && id !== '');
-					if (memoryItemIds.length > 0) {
-						categoryIdAndMemoryItemIds[String(catId)] = memoryItemIds.map(id => String(id));
+				const body = typeof res.data === 'string' ? (() => {
+					try {
+						return JSON.parse(res.data);
+					} catch (e) {
+						return {};
 					}
-				});
+				})() : (res.data || {});
 				
-				// 根据当前标签页确定 hasReviewPlan
-				// 如果在"未选"标签页点击则传 false，如果在"已选"标签页点击则传 true
-				const hasReviewPlan = activeTab === 'selected';
-				
-				wx.showLoading({
-					title: '删除中...',
-					mask: true
-				});
-				
-				wx.request({
-					url: `${api.BASE_URL}/memoryItems/deleteMemoryItemsButton`,
-					method: 'DELETE',
-					header: {
-						'Content-Type': 'application/json',
-						'satoken': token
-					},
-					data: {
-						categoryIdAndMemoryItemIds: categoryIdAndMemoryItemIds,
-						hasReviewPlan: hasReviewPlan
-					},
-					success: (res) => {
-						const body = typeof res.data === 'string' ? (() => {
-							try {
-								return JSON.parse(res.data);
-							} catch (e) {
-								return {};
-							}
-						})() : (res.data || {});
-						
-						if (res.statusCode === 200 && body.code === 1) {
-							wx.showToast({
-								title: '删除成功',
-								icon: 'success',
-								duration: 2000
-							});
+				if (res.statusCode === 200 && body.code === 1) {
+					wx.showToast({
+						title: '删除成功',
+						icon: 'success',
+						duration: 2000
+					});
 
-							// 删除成功后，从reviewQueue缓存中移除已删除的内容
-							this.updateReviewQueueAfterDelete(categoryIdAndMemoryItemIds);
+					// 删除成功后，从reviewQueue缓存中移除已删除的内容
+					this.updateReviewQueueAfterDelete(categoryIdAndMemoryItemIds);
 
-							// 重新拉取内容管理数据，刷新未选/已选状态
-							this.fetchContentManageData();
-						} else {
-							const msg = body.msg || body.message || '删除失败';
-							wx.showToast({
-								title: msg,
-								icon: 'none',
-								duration: 2000
-							});
-						}
-					},
-					fail: () => {
-						wx.showToast({
-							title: '网络请求失败',
-							icon: 'none',
-							duration: 2000
-						});
-					},
-					complete: () => {
-						wx.hideLoading();
-					}
+					// 重新拉取内容管理数据，刷新未选/已选状态
+					this.fetchContentManageData();
+				} else {
+					const msg = body.msg || body.message || '删除失败';
+					wx.showToast({
+						title: msg,
+						icon: 'none',
+						duration: 2000
+					});
+				}
+			},
+			fail: () => {
+				wx.showToast({
+					title: '网络请求失败',
+					icon: 'none',
+					duration: 2000
 				});
+			},
+			complete: () => {
+				wx.hideLoading();
 			}
 		});
 	},

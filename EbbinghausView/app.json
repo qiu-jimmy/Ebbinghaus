@@ -22,7 +22,8 @@
     "pages/batchUploadTutorial/batchUploadTutorial",
     "pages/previewMemory/previewMemory",
     "pages/tutorialArticle/tutorialArticle",
-    "pages/reviewMode/reviewMode"
+    "pages/reviewMode/reviewMode",
+    "pages/mcpConnect/mcpConnect"
   ],
   "window": {
     "navigationBarTextStyle": "white",
@@ -58,5 +59,6 @@
   "style": "v2",
   "componentFramework": "glass-easel",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": true
 }

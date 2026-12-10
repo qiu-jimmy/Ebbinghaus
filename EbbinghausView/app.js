@@ -1,3 +1,4 @@
+const previewDraft = require('./utils/previewDraft.js');
 // app.js
 const api = require('./utils/api.js');
 
@@ -14,6 +15,11 @@ App({
   },
   
   onLaunch() {
+    try {
+      previewDraft.cleanupOrphans();
+    } catch (error) {
+      console.warn('未能清理预览残留目录', error);
+    }
     // 拦截全局wx.request与wx.showToast，实现静默续期并杜绝token暴露
     this.interceptWxRequest();
     this.interceptWxToast();

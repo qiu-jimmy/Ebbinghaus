@@ -21,4 +21,6 @@ public class RedisConstants {
     public static final String STUDY_TIME = "user:studyTime:";
     // 今天记忆数
     public static final String MEMORY_NUM = "user:memory:num";
+
+    public static final String UPLOAD_QUOTA_KEY_PREFIX = "upload:quota:monthly:";
 }
